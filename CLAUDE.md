@@ -130,7 +130,7 @@ migi github/           ← Claude Code 的 project folder 選這層
    - 連線身分是 **`supabase_read_only_user`** —— 唯讀是**在連線層強制**的，不只是旗標。
      實測 `update ... where 1=0`（一列都不會動）也直接拋 `25006 cannot execute
      UPDATE in a read-only transaction`。
-   - Token 只開 **Database → READ**，鎖定單一專案，30 天到期。
+   - Token 只開 **Database → READ**，鎖定單一專案，**90 天到期**（2026-12-02 使用者從 30 天改成 90 天）。
      ⚠ **到期就讓它過期，不要無腦續** —— 那是唯一會自動縮小暴露面的機制。
    ⚠ 已知代價：Claude 看得到會員真實資料（手機、消費、餘額）。唯讀擋「改」不擋「看」。
    ⚠ **token 無法避免進入對話紀錄** —— 編輯 `.mcp.json` 時環境會自動把差異顯示給
@@ -1560,6 +1560,25 @@ migi github/           ← Claude Code 的 project folder 選這層
       ✅ **同日已把預設反過來（全關）＋ 錯誤儀表 ⑰⑱ 常駐** —— 見硬規則 2.7。
     · ✅ `closed_by_staff_id` 的欄位說明已更正成「稽核用，不是獎金歸屬」（隨 `配桌完成記當班店員.sql`，線上查證過）。
     📌 對比表在 `migi-assets/README.md` 的「深色」一節 —— **新增深色 token 前先量，不要用挑的**。
+
+    ### 🖥 13.10 後台介面 token（`surface`／`shell`，v1.17.0，2026-12-02 使用者）
+    > 「APP 標準色全平台通用；POS 即時桌況 UI/UX 當作未來 POS 與管理後台共用 token」
+    ```
+    color 群組        App 標準色，全平台一份（沒改任何值）
+    surface（--sf-*）  後台語意色：工作區、側邊欄、卡片、文字、選中、強調、開關…，值一律引用 color／dark，不寫新色碼
+                      每個都有 $dark ⇒ 輸出 [data-theme="dark"] {…}，掛在哪一層哪一層變深
+    shell             側邊欄寬 224、左右留白 24、導覽一列 40、桌卡高 158、間距 10
+    ```
+    · 🔴 **只有 surface 群組可以有深色值**，`--white`／`--ink` 這種字面名字不准（`check.mjs` 擋）——同 13.9 的理由
+    · **POS**（`migi-pos` 611b04b）：即時桌況新版外觀上線 —— 左上 MIGI 字標、白色頂列、側邊欄線條圖示、
+      左下「職稱 → 名字膠囊 → 交班登出 › → 版本號 ↻」、桌卡畫客人名字（`player_names`）、平板一排四張、
+      右上「重新整理」拿掉（本來就自動更新）、換成「深色模式」開關（這一台記住，`localStorage.migi_pos_theme`）
+      ⚠ **深色只在即時桌況那一頁**：其他頁還在讀 `--white`／`--ink`，掛上去會一半深一半淺。其他頁改讀 `--sf-*` 之後，
+        把 `PosApp` 外框 `data-theme` 那行的 `page === "board"` 條件拿掉就是全站深色
+    · **管理後台**（`migi-admin` 68925ee）：外殼（側邊欄、頂列、左下職稱）換成同一套，樣式在 `styles.css` 的 `.adm-*`；各頁內容沒動、不做深色
+    · **會員 App、智慧計分板不動**（使用者 12-02 明講）—— 它們仍停在 v1.12.0／v1.16.0
+    · 預覽與定案過程：https://claude.ai/artifact/JbBYiUvzFVUHfShNiaUZiD（「即時桌況」那一段，淺色／深色開關切換）
+      🗑 試過沒選：左下寫職稱＋「交接班」大按鈕、深色開關放左下、只有太陽月亮沒有字的滑桿、側邊欄頂列另一層深灰的深色版
 
 12. **每次 session 開始跑一次 `sql/checks/錯誤儀表.sql`。**（2026-08-28 起，MCP 直接跑）
     埋點的寫入端做好了（migi-web 2026-07、POS 2026-08-26），但**讀取端是零** ——
