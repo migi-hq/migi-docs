@@ -1,5 +1,29 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-03 增補 196（歸檔 `2026-12-03_營收與費用登記.sql`）
+> **基準：`sql/applied/` 有 519 個檔案**。驗證 8/8，提交後查過線上；行為 18/18（`sql/checks/2026-12-03_驗營收與費用登記.sql`，回滾後樣本 0 列）。
+> 函式 485 → **489**，表 88 → **90**。
+> · 用途：管理後台「營收與費用」頁手動登記每日營收、費用、開店投資（使用者要補過去兩年的帳，一間店、每天一筆、自己打）。
+>   🔴 **過去的營收不補成訂單**：這兩張表跟 `orders` 完全分開（訂單會連動會員等級、發票、來店紀錄）
+> · 新表 `fin_categories`（主檔 16 列，`code` 主鍵）：`kind` ∈ `revenue`／`expense`／`capex`、`label`、`sort`、`is_active`
+>   · 營收 4：`venue_fee`／`fnb`／`retail`／`other` —— **代碼跟 `products.revenue_type` 同一組**（日後兩邊的數字才接得起來）
+>   · 費用 8：`cogs` 進貨成本／`payroll` 人事／`rent` 租金／`utilities` 水電瓦斯網路／`marketing` 行銷／`maintenance` 設備維修與耗材／`fees` 系統與手續費／`admin` 管理雜支
+>   · 開店投資 4：`cap_fitout` 裝修／`cap_equipment` 設備／`cap_deposit` 押金／`cap_opening` 開辦費（押金是一個類別，不另開欄位）
+> · 新表 `fin_entries`：`org_id`／`store_id`／`entry_date`／`kind`／`category_code`／`amount`（bigint，≥ 0）／`note`／
+>   `created_by_staff_id`／`updated_by_staff_id`／`created_at`／`updated_at`／`deleted_at`（軟刪）
+>   · 部分唯一索引 `uq_fin_revenue_day (store_id, entry_date, category_code) WHERE kind = 'revenue' AND deleted_at IS NULL`：每日營收一天一類一格；費用與開店投資同一天可以很多筆
+>   · 索引 `ix_fin_entries_store_date`
+>   · 「沒填」與「0」是兩件事：沒有那一列 ＝ 還沒補；金額 0 ＝ 那天確實沒有收入（公休）
+> · 兩張表 RLS 開、0 policy，`anon`／`authenticated` 對表沒有任何權限 —— 只能走下面四支
+> · 新函式（全部 DEFINER、`can('finance.write')` ＝ 總部與老闆、操作者從 `current_staff()` 取、只授權 `authenticated`）：
+>   · `admin_fin_month_tx(p_store, p_month)` → `{ok, month, today, categories, revenue[], expenses[], capex[]（整間店）, months[]（每個月補了幾天、營收與費用合計）}`
+>   · `admin_fin_set_revenue_tx(p_store, p_date, p_code, p_amount)`：寫一格；`p_amount` 給 null ＝ 清空那一格。擋未來日期與 2015 年以前（`bad_date`）、不是營收類別（`bad_category`）、負數（`bad_amount`）
+>   · `admin_fin_save_entry_tx(p_id, p_store, p_date, p_code, p_amount, p_note)`：新增（`p_id` null）或修改費用／開店投資；種類由類別帶出、金額要大於 0、備註去頭尾空白最多 200 字
+>   · `admin_fin_delete_entry_tx(p_id)`：軟刪，找不到回 `not_found`
+> · ⏳ 還沒做：每月損益、切換日（上線前讀 `fin_entries`、上線後讀 `orders`）、回本進度、月結鎖定、匯出給會計師
+> · 📌 順帶補記兩份先前歸檔時沒寫增補的：`2026-11-19_報價自動套用優惠券.sql`（`pos_quote_tx` 多 `p_auto_coupons`、新增 `_auto_coupons`，函式 484 → 485）、
+>   `2026-11-20_陳81評價改回還沒評.sql`（只改資料）
+>
 > ### 🆕 2026-11-18 增補 195（歸檔 `2026-11-18_同桌文字評價.sql`、`2026-11-18_萱設成名人玩家.sql`）
 > **基準：`sql/applied/` 有 515 個檔案**。驗證 8/8，提交後查過線上。函式 477 → **484**，表 87 → **88**。
 > · 新表 `member_reviews`（同桌文字評價）：`session_id`／`rater_id`／`target_id`／`good`／`body`（1～30 字）／`reported_at`／`removed_at`／`removed_by_staff_id`；
