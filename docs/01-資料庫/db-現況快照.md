@@ -1,5 +1,16 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-04 增補 205（歸檔 `2026-12-04_POS營收起算日.sql`）
+> **基準：`sql/applied/` 有 528 個檔案**。驗證 4/4，提交後查過線上。表 92、函式 500（不變）。
+> · 🆕 `orgs.pos_revenue_from date`（可空）：POS 營收起算日。null ＝ 訂單一律不算營收（現在）；有值 ＝ 那天（營業日）起才算
+> · `_fin_pnl_core`：營收只算起算日之後的訂單；月份起點仍算第一筆訂單（不管起算日）
+> · `admin_fin_set_month_revenue_tx`：整個月都在起算日之後、又有訂單才回 has_orders
+> · `_ops_report_core`：`insert into _os` 多一行 `_biz_date(o.paid_at) >= coalesce(pos_revenue_from, '9999-12-31')`（文字替換只改這一行）
+>
+> ### 🆕 2026-12-04 增補 204（歸檔 `2026-12-04_開店投資也能管理分類.sql`）
+> **基準：527 個檔案**。驗證 3/3，提交後查過線上。`admin_fin_categories_tx()` → **`admin_fin_categories_tx(p_kind text)`**（DROP 重建、只給 authenticated）；
+> save／active／delete 三支改成費用與開店投資都能管（種類跟著大類，開店投資 cost_behavior 一律 null、科目只能選 kind = capex 的）
+
 > ### 🆕 2026-12-04 增補 203（歸檔 `2026-12-04_暫停每日報表LINE推播.sql`）
 > **基準：`sql/applied/` 有 526 個檔案**。驗證 1/1，提交後查過線上。只改排程：`daily-report`（每天 22:30 UTC ＝ 台北 06:30）active = false，結構不變。
 
