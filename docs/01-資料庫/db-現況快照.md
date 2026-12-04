@@ -1,5 +1,10 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-04 增補 207（歸檔 `2026-12-04_會員消費紀錄也看POS營收起算日.sql`）
+> **基準：`sql/applied/` 有 530 個檔案**。驗證 4/4，提交後查過線上（起算日在 `_member_orders_core` 出現 1 次、只有一個版本；訂單沒被動）。表 92、函式 500（不變）。
+> · `_member_orders_core`（會員 App 錢包「最近消費」＋ POS 會員查詢「最近消費」共用）：消費單那一段多 `_biz_date(o.paid_at) >= coalesce(pos_revenue_from, '9999-12-31')` ⇒ 起算日沒設時一筆訂單都不列
+> · 儲值單那一段不變；POS 桌帳收據 `get_session_member_orders_tx` 不變
+>
 > ### 🆕 2026-12-04 增補 206（歸檔 `2026-12-04_終身價值也看POS營收起算日.sql`）
 > **基準：`sql/applied/` 有 529 個檔案**。驗證 2/2，提交後查過線上（`_ops_report_core` 裡起算日出現 2 次、只有一個版本；付款訂單 145 筆沒被動）。表 92、函式 500（不變）。
 > · `_ops_report_core` 的客人終身價值（lifetime）讀訂單那一行多 `_biz_date(o.paid_at) >= coalesce(pos_revenue_from, '9999-12-31')` ⇒ 累計營收、平均每位貢獻跟著起算日；客人數、回頭率不受影響
