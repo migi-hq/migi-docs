@@ -173,7 +173,7 @@ select 序, 項目, 內容 from (
           **四個數字一個都沒動** —— 而那是一次真正的安全性變更。
           → 所以第 ⑦ 段數的是**授權**：明確授權 anon 的支數，
             以及「只靠 PUBLIC 進來」的支數（**那個應該永遠是 0**）。 */
-  select 6, '⑥ 結構物件數 vs baseline（2026-10-05：表65 函式325 索引117 policy33；帶can 期望 21）',
+  select 6, '⑥ 結構物件數 vs baseline（2026-12-04：表93 函式503 索引153 policy33；帶can 期望 21）',
          (select '表 ' || (select count(*)::text from pg_class c
                             join pg_namespace n on n.oid=c.relnamespace
                            where n.nspname='public' and c.relkind='r')
@@ -209,9 +209,15 @@ select 序, 項目, 內容 from (
                       else '' end
               || case when (select count(*) from pg_class c
                              join pg_namespace n on n.oid=c.relnamespace
-                            where n.nspname='public' and c.relkind='r') = 65
+                            where n.nspname='public' and c.relkind='r') = 93
                        and (select count(*) from pg_proc p
-                             where p.pronamespace='public'::regnamespace and p.prokind='f') = 325
+                             where p.pronamespace='public'::regnamespace and p.prokind='f') = 503
+                       and (select count(*) from pg_index x
+                              join pg_class t on t.oid=x.indrelid
+                              join pg_namespace n on n.oid=t.relnamespace
+                             where n.nspname='public'
+                               and not exists (select 1 from pg_constraint con
+                                                where con.conindid=x.indexrelid)) = 153
                        and (select count(*) from pg_policies where schemaname='public') = 33
                       then E'\n  ✅ 與 baseline 相同'
                       else E'\n  ⚠ 與 baseline 不同 —— 重跑 sql/checks/匯出完整結構baseline.sql'
