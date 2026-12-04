@@ -1,5 +1,10 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-05 增補 217（歸檔 `2026-12-05_折舊殘值改成0.sql`）
+> **基準：`sql/applied/` 有 540 個檔案**。驗證 6/6，提交後查過線上。表、函式數不變（510）。
+> · `_fin_dep_residual` 改成一律回 0（原本成本÷(年數+1)，是實務慣例不是法條）；全系統只有這一支決定殘值
+> · 自由店照年數攤四項：每月折舊 44,433 → 53,319；12 月累計 1,546,251、帳面 1,652,914；每月損益的折舊與攤提加總 1,857,963
+>
 > ### 🆕 2026-12-04 增補 216（歸檔 `2026-12-04_資產清冊.sql`）
 > **基準：`sql/applied/` 有 539 個檔案**。驗證 10/10，提交後查過線上。表 93 → 94、函式 +8。
 > · 🆕 表 `fin_assets`（財產目錄：code 唯一／name／spec／qty／unit／account → fin_accounts／treatment ∈ depreciate·expensed／acquired_on／in_service_on／useful_years（depreciate 才有）／status ∈ in_use·disposed·sold／disposed_on 可空／disposal_note／location／note），RLS 開、0 policy
