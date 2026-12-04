@@ -1,5 +1,14 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-04 增補 208（歸檔 `2026-12-04_營收起算日併入上線日.sql`）
+> **基準：`sql/applied/` 有 531 個檔案**。驗證 7/7，提交後查過線上。表 92、函式 500（不變）。
+> · 🗑 **`orgs.pos_revenue_from` 已刪**（增補 205 加的），併入 `orgs.live_from`
+> · `_fin_pnl_core`：`cut` 改讀 live_from（欄位名 `lv`）、`os_all` 多帶 `paid_at`、營收只算 `paid_at >= lv`
+> · `admin_fin_set_month_revenue_tx`：`v_cut := _biz_date(live_from)`
+> · `_member_orders_core`、`_ops_report_core`（2 處）：`o.paid_at >= coalesce(live_from, 'infinity')`
+> · ⇒ 「從哪天起訂單是真的」全庫只剩 live_from（同 `v_real_*`、`_tier_spend`）；上線日設成那天台北 06:00
+> · ⚠ 增補 205–207 寫的 `pos_revenue_from` 已經不存在
+>
 > ### 🆕 2026-12-04 增補 207（歸檔 `2026-12-04_會員消費紀錄也看POS營收起算日.sql`）
 > **基準：`sql/applied/` 有 530 個檔案**。驗證 4/4，提交後查過線上（起算日在 `_member_orders_core` 出現 1 次、只有一個版本；訂單沒被動）。表 92、函式 500（不變）。
 > · `_member_orders_core`（會員 App 錢包「最近消費」＋ POS 會員查詢「最近消費」共用）：消費單那一段多 `_biz_date(o.paid_at) >= coalesce(pos_revenue_from, '9999-12-31')` ⇒ 起算日沒設時一筆訂單都不列
