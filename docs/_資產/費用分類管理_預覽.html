@@ -1,0 +1,180 @@
+<title>費用分類管理</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap">
+<style>
+/* 管理後台「每月費用登記」的「管理分類」預覽（2026-12-04）。
+   世界級做法（QuickBooks、Xero）：可以新增、改名；用過的不能刪，只能停用 —— 刪掉的話舊帳就沒有類別。
+   大類固定 6 個（照餐飲業損益表順序），只有細項能新增、改名、改會計科目、停用。
+   一列一個入口：點細項就在原地展開來改。顏色只用後台介面 token（--sf-*），字級照 MIGI 9 階。 */
+:root {
+  color-scheme: light;
+  --white: #FFFFFF; --ink: #2E2B2C; --brand: #FAD6DC; --brand-tint: #FFECF1; --brand-light: #FFE7EE;
+  --accent-deep: #974B5F; --gray-1: #5C5754; --gray-2: #726D69; --gray-3: #ECEAE9;
+  --gray-4: #F2F0EE; --divider: #DED9D5; --field-bg: #F8F7F6; --page-bg: #F6F5F4;
+  --sf-bg: var(--page-bg); --sf-card: var(--white); --sf-raise: var(--field-bg); --sf-line: var(--gray-3);
+  --sf-text: var(--ink); --sf-text-2: var(--gray-1); --sf-mute: var(--gray-2); --sf-sel: var(--brand);
+  --sf-tag: var(--gray-4); --sf-tag-fg: var(--gray-1); --sf-strong: var(--ink); --sf-strong-fg: var(--white);
+  --sf-accent: var(--accent-deep); --sf-use: var(--brand-tint); --sf-use-bd: var(--brand);
+}
+body { background: var(--white); color: var(--ink); font-size: 14px; line-height: 1.5;
+  font-family: 'Inter', 'Noto Sans TC', -apple-system, 'PingFang TC', 'Microsoft JhengHei', sans-serif; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+.wrap { max-width: 1080px; margin: 0 auto; padding-inline: 20px; padding-block: 28px 56px; display: flex; flex-direction: column; gap: 18px; }
+.intro h1 { font-size: 22px; font-weight: 700; margin: 0 0 6px; }
+.intro p { margin: 0; color: var(--gray-1); max-width: 70ch; }
+
+.frame { border: 1px solid var(--divider); border-radius: 14px; overflow: clip; background: var(--sf-bg); position: relative; min-height: 640px; }
+.f-top { background: var(--white); border-bottom: 1px solid var(--sf-line); padding: 14px 24px; }
+.f-top h2 { font-size: 22px; font-weight: 700; margin: 0; }
+.f-body { padding: 20px 24px 28px; display: flex; flex-direction: column; gap: 16px; }
+.card { background: var(--sf-card); border: 1px solid var(--sf-line); border-radius: 10px; }
+.entry { padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.lab { font-size: 13px; font-weight: 600; color: var(--sf-text-2); display: flex; gap: 8px; align-items: center; }
+.grow { flex: 1; }
+.cats { display: flex; gap: 8px; flex-wrap: wrap; }
+.cat { border: 1px solid var(--sf-line); background: var(--sf-card); border-radius: 999px; padding: 8px 16px; font-size: 14px; font-weight: 600; color: var(--sf-text-2); }
+.dim { opacity: .55; }
+.lnk { border: 1px solid var(--sf-line); background: var(--sf-card); border-radius: 999px; padding: 4px 12px; font-size: 12px; font-weight: 600; }
+.lnk:hover { border-color: var(--sf-text); }
+
+/* 側邊面板 */
+.scrim { position: absolute; inset: 0; background: rgba(46, 43, 44, .28); }
+.panel { position: absolute; top: 0; right: 0; bottom: 0; width: min(460px, 100%); background: var(--sf-card); border-left: 1px solid var(--sf-line);
+  display: flex; flex-direction: column; box-shadow: -8px 0 24px rgba(0, 0, 0, .08); }
+.p-head { display: flex; align-items: center; gap: 10px; padding: 16px 18px; border-bottom: 1px solid var(--sf-line); }
+.p-head h3 { margin: 0; font-size: 18px; font-weight: 700; }
+.x { width: 32px; height: 32px; border: 1px solid var(--sf-line); background: var(--sf-card); border-radius: 999px; font-size: 18px; line-height: 1; }
+.p-body { overflow: auto; padding: 8px 18px 24px; display: flex; flex-direction: column; gap: 16px; }
+.grp h4 { margin: 10px 0 6px; font-size: 13px; font-weight: 700; color: var(--sf-text); display: flex; align-items: baseline; gap: 8px; }
+.grp h4 span { font-size: 12px; font-weight: 400; color: var(--sf-mute); }
+.item { width: 100%; border: 0; border-top: 1px solid var(--sf-line); background: none; text-align: left; padding: 9px 4px;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; align-items: center; }
+.item:hover { background: var(--sf-raise); }
+.item[aria-expanded="true"] { background: var(--sf-raise); }
+.item .nm { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.item .ac { font-size: 12px; color: var(--sf-mute); white-space: nowrap; }
+.item .n { font-size: 12px; color: var(--sf-mute); font-variant-numeric: tabular-nums; min-width: 44px; text-align: right; }
+.item.off .nm { color: var(--sf-mute); text-decoration: line-through; text-decoration-color: var(--divider); }
+.tag { font-style: normal; font-size: 11px; font-weight: 700; border-radius: 999px; padding: 1px 8px; background: var(--sf-tag); color: var(--sf-tag-fg); margin-left: 6px; }
+.ed { background: var(--sf-raise); padding: 4px 4px 12px; display: flex; flex-direction: column; gap: 10px; }
+.fld { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: var(--sf-mute); }
+.inp { border: 1px solid var(--sf-line); background: var(--sf-card); border-radius: 8px; padding: 8px 10px; font-size: 14px; outline: none; }
+.inp:focus { border-color: var(--sf-text); box-shadow: inset 0 0 0 1px var(--sf-text); }
+.seg { display: flex; gap: 6px; }
+.seg button { border: 1px solid var(--sf-line); background: var(--sf-card); border-radius: 999px; padding: 5px 14px; font-size: 13px; font-weight: 600; color: var(--sf-text-2); }
+.seg button[aria-pressed="true"] { background: var(--sf-sel); border-color: var(--sf-sel); color: var(--sf-text); }
+.acts { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.btn { border: 0; background: var(--sf-strong); color: var(--sf-strong-fg); border-radius: 999px; padding: 7px 18px; font-size: 13px; font-weight: 700; }
+.warn { border-color: var(--sf-accent); color: var(--sf-accent); }
+.add { border: 1px dashed var(--sf-line); background: none; border-radius: 8px; padding: 8px 10px; font-size: 13px; font-weight: 600; color: var(--sf-text-2); width: 100%; text-align: left; margin-top: 6px; }
+.add:hover { border-color: var(--sf-text); color: var(--sf-text); }
+.msg { font-size: 13px; color: var(--sf-accent); font-weight: 600; min-height: 0; }
+
+@media (max-width: 620px) { .f-top, .f-body { padding-inline: 12px; } .panel { width: 100%; } }
+</style>
+
+<div class="wrap">
+  <header class="intro">
+    <h1>費用分類管理</h1>
+    <p>每月費用登記的登記卡右上角「管理分類」打開這個面板。點細項就在原地改；用過的只能停用，沒用過的才能刪。資料是假的，可以實際操作。</p>
+  </header>
+
+  <div class="frame" id="frame">
+    <div class="f-top"><h2>每月費用登記</h2></div>
+    <div class="f-body">
+      <div class="card entry">
+        <div class="lab">登記一筆費用<span class="grow"></span><button type="button" class="lnk" id="openP">管理分類</button></div>
+        <div class="cats dim" id="grps"></div>
+      </div>
+    </div>
+    <div id="pane"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var GROUPS = [['grp_cogs', '銷貨成本'], ['grp_labor', '人事'], ['grp_ops', '營運'], ['grp_mkt', '行銷'], ['grp_occ', '場地'], ['grp_adm', '管理']];
+  var ACC = ['進貨（銷貨成本）', '薪資支出', '保險費', '退休金', '伙食費', '職工福利', '訓練費', '水電瓦斯費', '郵電費', '修繕費', '廣告費', '租金支出', '稅捐', '勞務費', '文具用品', '旅費', '運費', '交際費', '捐贈', '其他費用'];
+  var raw = {
+    grp_cogs: [['飲料進貨', 0, 'v', 12], ['餐點與甜點進貨', 0, 'v', 9], ['零嘴進貨', 0, 'v', 6], ['周邊商品進貨', 0, 'v', 0]],
+    grp_labor: [['正職薪資', 1, 'f', 12], ['兼職時薪', 1, 'v', 4], ['獎金', 1, 'v', 2], ['勞健保（公司負擔）', 2, 'f', 12], ['勞退提撥', 3, 'f', 12], ['員工伙食', 4, 'f', 0], ['員工福利', 5, 'f', 0], ['教育訓練', 6, 'f', 0]],
+    grp_ops: [['電費', 7, 'v', 12], ['水費與瓦斯', 7, 'v', 12], ['網路與電話', 8, 'f', 12], ['簡訊與推播', 8, 'v', 3], ['刷卡與行動支付手續費', 19, 'v', 8], ['系統與軟體月費', 19, 'f', 12], ['牌具與桌墊耗損', 19, 'v', 2], ['杯具紙巾等耗材', 19, 'v', 5], ['清潔用品', 19, 'v', 4], ['清潔外包', 13, 'f', 0], ['設備維修', 9, 'v', 3]],
+    grp_mkt: [['廣告投放', 10, 'v', 6], ['印刷、招牌、文宣', 10, 'f', 1], ['活動與贈品', 10, 'v', 0]],
+    grp_occ: [['租金', 11, 'f', 12], ['管理費', 11, 'f', 12], ['營業場所保險', 2, 'f', 1], ['房屋稅與其他稅捐', 12, 'f', 1]],
+    grp_adm: [['記帳與會計師', 13, 'f', 12], ['律師與顧問', 13, 'f', 0], ['文具與辦公用品', 14, 'f', 3], ['交通差旅', 15, 'v', 0], ['運費', 16, 'v', 2], ['交際', 17, 'v', 0], ['捐贈', 18, 'v', 0], ['其他雜支', 19, 'v', 4]]
+  };
+  var items = [], seq = 1;
+  GROUPS.forEach(function (g) { raw[g[0]].forEach(function (r) { items.push({ id: 'i' + (seq++), grp: g[0], name: r[0], acc: ACC[r[1]], beh: r[2], n: r[3], on: true }); }); });
+
+  var st = { open: false, ed: null, adding: null, msg: '' };
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  document.getElementById('grps').innerHTML = GROUPS.map(function (g) { return '<span class="cat">' + g[1] + '</span>'; }).join('');
+
+  function editor(x) {
+    var isNew = !x.id;
+    return '<div class="ed" data-ed="' + (x.id || 'new') + '">'
+      + '<label class="fld">名稱<input class="inp" name="name" maxlength="20" value="' + esc(x.name || '') + '"></label>'
+      + '<label class="fld">會計科目<select class="inp" name="acc">' + ACC.map(function (a) { return '<option' + (a === x.acc ? ' selected' : '') + '>' + a + '</option>'; }).join('') + '</select></label>'
+      + '<div class="fld">固定或變動<div class="seg"><button type="button" data-beh="f" aria-pressed="' + (x.beh === 'f') + '">固定</button><button type="button" data-beh="v" aria-pressed="' + (x.beh !== 'f') + '">變動</button></div></div>'
+      + (st.msg ? '<div class="msg">' + esc(st.msg) + '</div>' : '')
+      + '<div class="acts"><button type="button" class="btn" data-save>' + (isNew ? '新增' : '保存修改') + '</button><button type="button" class="lnk" data-cancel>取消</button><span class="grow"></span>'
+      + (isNew ? '' : !x.on ? '<button type="button" class="lnk" data-on>重新啟用</button>'
+         : x.n > 0 ? '<button type="button" class="lnk warn" data-off>停用</button>'
+         : '<button type="button" class="lnk warn" data-del>刪除</button>')
+      + '</div></div>';
+  }
+
+  function draw() {
+    var pane = document.getElementById('pane');
+    if (!st.open) { pane.innerHTML = ''; return; }
+    var h = '<div class="scrim" data-close></div><aside class="panel" role="dialog" aria-label="管理分類"><div class="p-head"><h3>管理分類</h3><span class="grow"></span><button type="button" class="x" data-close aria-label="關閉">×</button></div><div class="p-body">';
+    GROUPS.forEach(function (g) {
+      var list = items.filter(function (x) { return x.grp === g[0]; }).sort(function (a, b) { return (b.on - a.on); });
+      h += '<section class="grp"><h4>' + g[1] + '<span>' + list.filter(function (x) { return x.on; }).length + ' 項</span></h4>';
+      list.forEach(function (x) {
+        var open = st.ed === x.id;
+        h += '<button type="button" class="item' + (x.on ? '' : ' off') + '" data-item="' + x.id + '" aria-expanded="' + open + '">'
+          + '<span class="nm">' + esc(x.name) + (x.on ? '' : '<i class="tag">已停用</i>') + '</span><span class="ac">' + esc(x.acc) + '</span><span class="n">' + x.n + ' 筆</span></button>';
+        if (open) h += editor(x);
+      });
+      if (st.adding === g[0]) h += editor({ grp: g[0], name: '', acc: '其他費用', beh: 'v' });
+      else h += '<button type="button" class="add" data-add="' + g[0] + '">＋ 新增細項</button>';
+      h += '</section>';
+    });
+    pane.innerHTML = h + '</div></aside>';
+    var f = pane.querySelector('[data-ed] [name="name"]'); if (f) { f.focus({ preventScroll: true }); if (st.adding) f.select(); }
+  }
+
+  function readEd() {
+    var ed = document.querySelector('[data-ed]');
+    return { name: ed.querySelector('[name="name"]').value.trim(), acc: ed.querySelector('[name="acc"]').value,
+             beh: ed.querySelector('[data-beh][aria-pressed="true"]').dataset.beh };
+  }
+
+  document.getElementById('frame').addEventListener('click', function (e) {
+    var t = e.target.closest('button, [data-close]'); if (!t) return;
+    if (t.id === 'openP') { st.open = true; st.ed = null; st.adding = null; draw(); return; }
+    if (t.hasAttribute('data-close')) { st.open = false; draw(); return; }
+    if (t.dataset.item) { st.ed = st.ed === t.dataset.item ? null : t.dataset.item; st.adding = null; st.msg = ''; draw(); return; }
+    if (t.dataset.add) { st.adding = t.dataset.add; st.ed = null; st.msg = ''; draw(); return; }
+    if (t.dataset.beh) { t.parentNode.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b === t)); }); return; }
+    if (t.hasAttribute('data-cancel')) { st.ed = null; st.adding = null; st.msg = ''; draw(); return; }
+    var cur = items.filter(function (x) { return x.id === st.ed; })[0];
+    if (t.hasAttribute('data-save')) {
+      var v = readEd();
+      if (!v.name) { st.msg = '名稱不能空白'; draw(); return; }
+      var dup = items.some(function (x) { return x.name === v.name && x !== cur; });
+      if (dup) { st.msg = '已經有同名的細項'; draw(); return; }
+      if (cur) { cur.name = v.name; cur.acc = v.acc; cur.beh = v.beh; st.ed = null; }
+      else { items.push({ id: 'i' + (seq++), grp: st.adding, name: v.name, acc: v.acc, beh: v.beh, n: 0, on: true }); st.adding = null; }
+      st.msg = ''; draw(); return;
+    }
+    if (t.hasAttribute('data-off')) { cur.on = false; st.ed = null; draw(); return; }
+    if (t.hasAttribute('data-on')) { cur.on = true; st.ed = null; draw(); return; }
+    if (t.hasAttribute('data-del')) { items = items.filter(function (x) { return x !== cur; }); st.ed = null; draw(); return; }
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && st.open) { st.open = false; draw(); } });
+
+  st.open = true; draw();
+})();
+</script>

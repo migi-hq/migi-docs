@@ -1,5 +1,15 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-04 增補 199（歸檔 `2026-12-04_每月損益.sql`）
+> **基準：`sql/applied/` 有 522 個檔案**。驗證 4/4，提交後查過線上；行為 6/6（`sql/checks/2026-12-04_驗每月損益.sql`，回滾後樣本 0 列）。
+> 函式 493 → **496**，表 91（不變）。
+> · `_fin_pnl_core(org, store)`（內部）：每個月一列 `{month, src, rev_total, rev{四類}, discount, exp_total, exp{大類}}`
+>   · src：`sys` 有訂單（已付款、排除測試帳號、營業日，同報表 `_ops_report_core` 的 `_os`；營收 ＝ payable，四類是品項小計、另列折扣）／
+>     `man` 沒訂單有補登／`mix` 兩樣都有（相加）／`miss` 都沒有（rev_total ＝ null）
+>   · 起點：最早一筆 fin_entries（含開店投資）或最早一筆訂單的月份；終點：這個月。store 給 null ＝ 全部實體門市
+> · `admin_fin_pnl_tx(store)`：can('finance.read')；`admin_fin_set_month_revenue_tx(store, month, amounts jsonb)`：can('finance.write')，
+>   有系統訂單的月份回 `has_orders`；存法 ＝ 那個月原本的營收登記標刪除，再在 1 號寫四列
+
 > ### 🆕 2026-12-04 增補 198（歸檔 `2026-12-04_費用分類改三層.sql`）
 > **基準：`sql/applied/` 有 521 個檔案**。驗證 7/7，提交後查過線上；行為 6/6（`sql/checks/2026-12-04_驗費用分類三層.sql`，回滾後樣本 0 列）。
 > 函式 493（不變，只改既有的），表 91（不變）。
