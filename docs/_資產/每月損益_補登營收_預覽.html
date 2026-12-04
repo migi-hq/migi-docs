@@ -71,18 +71,22 @@ button { cursor: pointer; }
 .tr .r { text-align: right; }
 .tr.missing { background: var(--sf-sel-tint); }
 .tr.flash { box-shadow: inset 3px 0 0 var(--sf-strong); background: var(--sf-raise); }
-.tog { width: 26px; height: 26px; border: 0; background: none; border-radius: 6px; color: var(--sf-mute); font-size: 12px; padding: 0; }
-.tog:hover { background: var(--sf-raise); color: var(--sf-text); }
-.tog[aria-expanded="true"] { transform: rotate(90deg); }
+/* 一列 ＝ 一顆按鈕（點哪裡都是展開）；箭頭只是記號 */
+.tr.row { width: 100%; border: 0; border-top: 1px solid var(--sf-line); background: var(--sf-card); text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.tr.row:hover { background: var(--sf-raise); }
+.tr.row.missing:hover { box-shadow: inset 3px 0 0 var(--sf-accent); background: var(--sf-sel-tint); }
+.tr.row:focus-visible { outline: 2px solid var(--sf-text); outline-offset: -2px; }
+.tr.row[aria-expanded="true"] { background: var(--sf-raise); }
+.chev { width: 26px; text-align: center; color: var(--sf-mute); font-size: 12px; transition: transform .15s ease; }
+.tr.row[aria-expanded="true"] .chev { transform: rotate(90deg); color: var(--sf-text); }
+.fillhint { font-size: 13px; font-weight: 700; color: var(--sf-accent); }
+.xl { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; border-top: 1px solid var(--sf-line); padding-top: 10px; font-size: 13px; color: var(--sf-text-2); }
+.xl b { color: var(--sf-text); font-variant-numeric: tabular-nums; }
+.lnk { border: 0; background: none; padding: 0; font: inherit; font-size: 13px; font-weight: 700; color: var(--sf-text); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .mo { font-weight: 600; }
 .src { justify-self: start; border-radius: 999px; padding: 1px 10px; font-size: 12px; font-weight: 600; white-space: nowrap; background: var(--sf-tag); color: var(--sf-tag-fg); }
 .src.man { background: var(--sf-card); border: 1px solid var(--sf-line); }
 .src.miss { background: var(--sf-sel); color: var(--sf-text); }
-.cell { border: 0; background: none; padding: 4px 6px; margin: 0 -6px; border-radius: 6px; text-align: right; font-variant-numeric: tabular-nums; width: calc(100% + 12px); }
-.cell:hover { background: var(--sf-raise); }
-.cell.edit { text-decoration: underline dotted var(--sf-mute); text-underline-offset: 4px; }
-.fill { border: 1px dashed var(--sf-accent); background: var(--sf-card); color: var(--sf-accent); border-radius: 999px; padding: 3px 12px; font-size: 12px; font-weight: 700; justify-self: end; white-space: nowrap; }
-.fill:hover { background: var(--sf-accent); color: var(--sf-strong-fg); border-style: solid; }
 .neg { color: var(--sf-accent); }
 .dash { color: var(--hint); }
 
@@ -128,7 +132,6 @@ button { cursor: pointer; }
   .tr > :nth-child(7) { display: none; }
   .tr [data-l] { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .tr [data-l]::before { content: attr(data-l); font-size: 12px; color: var(--sf-mute); font-weight: 400; }
-  .cell { width: auto; margin: 0; }
   .xp { padding-left: 14px; }
   .xp .kv { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -137,7 +140,7 @@ button { cursor: pointer; }
 <div class="wrap">
   <header class="intro">
     <h1>報表 › 每月損益（預覽）</h1>
-    <p>報表庫裡的一份新報表：每個月的營收扣掉費用。沒有訂單資料的月份，營收那一格點開直接補四類金額；有訂單的月份從 POS 算，不能改。費用那一格點了會開「每月費用登記」。可以實際操作，資料是假的，假設今天是 2026 年 11 月 28 日。</p>
+    <p>報表庫裡的一份新報表：每個月的營收扣掉費用。一列一個入口：點那一列任何地方就展開。沒有訂單資料的月份，展開就是補四類營收；有訂單的月份從 POS 算，展開只能看。費用明細在展開後最下面那一行，會開「每月費用登記」。可以實際操作，資料是假的，假設今天是 2026 年 11 月 28 日。</p>
   </header>
 
   <div class="frame">
@@ -153,9 +156,10 @@ button { cursor: pointer; }
     <section>
       <h3>補登營收怎麼走</h3>
       <ul>
-        <li>粉底那幾列是<b>還沒補</b>的月份，營收那一格是「補營收」按鈕；上面的提示可以直接跳到下一個。</li>
+        <li>粉底那幾列是<b>還沒補</b>的月份，點那一列就是補；上面的提示可以直接跳到下一個。</li>
         <li>點開後一次填四類（檯費、餐飲、周邊、其他），Enter 跳下一格，最後一格按 Enter 就存。沒有的類別填 0 或留白。</li>
-        <li>補過的月份標<b>補登</b>，營收數字底下有虛線，點了可以再改。標<b>系統</b>的月份營收從訂單算，展開只能看。</li>
+        <li>補過的月份標<b>補登</b>，點那一列可以再改。標<b>系統</b>的月份營收從訂單算，展開只能看。</li>
+        <li><b>一列只有一個入口</b>：整列都能點、做的都是展開。箭頭只是記號，列裡的數字不會另外跳去別的地方。</li>
       </ul>
     </section>
     <section>
@@ -163,7 +167,7 @@ button { cursor: pointer; }
       <ul>
         <li>不寫「上線前／上線後」：有沒有訂單資料，系統自己知道，畫面只標每一列的來源。</li>
         <li>還沒補的月份<b>不算進合計</b>，損益也寫「—」不寫負數 —— 營收空著時算出來的損益是錯的。</li>
-        <li>費用不在這裡改：點了開「每月費用登記」那一個月，一筆一筆的明細在那裡。</li>
+        <li>費用不在這裡改：展開後最下面「看這個月的費用明細」會開「每月費用登記」那一個月，一筆一筆的明細在那裡。</li>
       </ul>
     </section>
   </div>
@@ -172,7 +176,8 @@ button { cursor: pointer; }
 <script>
 (function () {
   var REV = [['venue_fee', '檯費'], ['fnb', '餐飲'], ['retail', '周邊'], ['other', '其他']];
-  var CATS = [['cogs', '進貨成本'], ['payroll', '人事'], ['rent', '租金'], ['utilities', '水電瓦斯網路'], ['marketing', '行銷'], ['maintenance', '設備維修與耗材'], ['fees', '系統與手續費'], ['admin', '管理雜支']];
+  // 費用大類（同 2026-12-04 上線的費用分類：照餐飲業損益表順序）
+  var CATS = [['cogs', '銷貨成本'], ['labor', '人事'], ['ops', '營運'], ['mkt', '行銷'], ['occ', '場地'], ['adm', '管理']];
   var LIB = [
     [null, [['overview', '總覽']]],
     ['A 每日營運', [['daily', '每日彙總']]],
@@ -202,9 +207,9 @@ button { cursor: pointer; }
       if (m === 1 || m === 2) base += 38000;                  // 過年月比較好
       var rev = { venue_fee: Math.round(base * 0.63 / 10) * 10, fnb: Math.round(base * 0.27 / 10) * 10,
                   retail: Math.round(base * 0.06 / 10) * 10, other: Math.round(base * 0.04 / 10) * 10 };
-      var exp = { cogs: Math.round((rev.fnb + rev.retail) * 0.38 / 10) * 10, payroll: 118000 + (i > 9 ? 22000 : 0),
-                  rent: 85000, utilities: 16800 + wob * 420, marketing: i < 3 ? 26000 : 7500 + (i % 4) * 900,
-                  maintenance: 3200 + (i % 5) * 650, fees: 2400 + Math.round(base * 0.012 / 10) * 10, admin: 2600 + (i % 3) * 380 };
+      var exp = { cogs: Math.round((rev.fnb + rev.retail) * 0.38 / 10) * 10, labor: 118000 + (i > 9 ? 22000 : 0),
+                  ops: 16800 + wob * 420 + 3200 + (i % 5) * 650 + 2400 + Math.round(base * 0.012 / 10) * 10,
+                  mkt: i < 3 ? 26000 : 7500 + (i % 4) * 900, occ: 85000, adm: 2600 + (i % 3) * 380 };
       var src = mk >= ORDERS_FROM ? 'sys' : (MISSING[mk] ? 'miss' : 'man');
       data[mk] = { src: src, rev: src === 'miss' ? null : rev, exp: exp };
       if (mk === TODAY_MK) break;
@@ -240,19 +245,18 @@ button { cursor: pointer; }
     var cls = 'tr' + (d.src === 'miss' ? ' missing' : '') + (st.flash === mk ? ' flash' : '');
     var open = st.open === mk;
     var srcTxt = { sys: '系統', man: '補登', miss: '還沒補' }[d.src];
-    var revCell = d.src === 'miss'
-      ? '<div data-l="營收" class="r"><button type="button" class="fill" data-fill="' + mk + '">＋ 補營收</button></div>'
-      : '<div data-l="營收" class="r"><button type="button" class="cell' + (d.src === 'man' ? ' edit' : '') + '" data-open="' + mk + '" title="' + (d.src === 'man' ? '點了可以修改' : '展開四類') + '">' + fmt(rv) + '</button></div>';
     var p = rv == null ? null : rv - ex;
-    tr += '<div class="' + cls + '" id="row-' + mk + '">'
-      + '<button type="button" class="tog" data-open="' + mk + '" aria-expanded="' + open + '" aria-label="展開 ' + mLabel(mk) + '">▶</button>'
-      + '<div class="mo">' + (+mk.slice(5)) + ' 月</div>'
+    /* 一列 ＝ 一個入口（整列是一顆按鈕）：點哪裡都是展開。箭頭只是「這列能展開」的記號，不是另一顆按鈕；
+       列裡不再放別的可以點的東西（費用明細的入口在展開後的最下面一行） */
+    tr += '<button type="button" class="' + cls + ' row" id="row-' + mk + '" data-open="' + mk + '" aria-expanded="' + open + '">'
+      + '<span class="chev" aria-hidden="true">▶</span>'
+      + '<span class="mo">' + (+mk.slice(5)) + ' 月</span>'
       + '<span class="src ' + d.src + '">' + srcTxt + '</span>'
-      + revCell
-      + '<div data-l="費用" class="r"><button type="button" class="cell" data-exp="' + mk + '" title="開「每月費用登記」">' + fmt(ex) + '</button></div>'
-      + '<div data-l="損益" class="r">' + (p == null ? '<span class="dash">—</span>' : '<b class="' + (p < 0 ? 'neg' : '') + '">' + fmt(p) + '</b>') + '</div>'
-      + '<div class="r">' + (p == null ? '<span class="dash">—</span>' : '<span class="' + (p < 0 ? 'neg' : '') + '">' + Math.round(p * 1000 / rv) / 10 + '%</span>') + '</div>'
-      + '</div>';
+      + '<span data-l="營收" class="r">' + (d.src === 'miss' ? '<span class="fillhint">點這一列補營收</span>' : fmt(rv)) + '</span>'
+      + '<span data-l="費用" class="r">' + fmt(ex) + '</span>'
+      + '<span data-l="損益" class="r">' + (p == null ? '<span class="dash">—</span>' : '<b class="' + (p < 0 ? 'neg' : '') + '">' + fmt(p) + '</b>') + '</span>'
+      + '<span class="r">' + (p == null ? '<span class="dash">—</span>' : '<span class="' + (p < 0 ? 'neg' : '') + '">' + Math.round(p * 1000 / rv) / 10 + '%</span>') + '</span>'
+      + '</button>';
     if (open) tr += xpHtml(mk);
     return tr;
   }
@@ -261,7 +265,7 @@ button { cursor: pointer; }
     var d = data[mk];
     if (d.src === 'sys') {
       return '<div class="xp"><div class="kv">' + REV.map(function (r) { return '<div class="k">' + r[1] + '<b>' + fmt(d.rev[r[0]]) + '</b></div>'; }).join('') + '</div>'
-        + '<div class="note">這個月有系統訂單，營收從訂單算出來，不能在這裡改。逐筆明細在「銷售摘要」。</div></div>';
+        + '<div class="note">這個月有系統訂單，營收從訂單算出來，不能在這裡改。逐筆明細在「銷售摘要」。</div>' + expLink(mk) + '</div>';
     }
     var v = d.rev || {};
     return '<div class="xp" data-form="' + mk + '"><div class="kv">'
@@ -269,7 +273,12 @@ button { cursor: pointer; }
         return '<label class="k">' + r[1] + '<input class="inp" inputmode="numeric" data-k="' + r[0] + '" data-i="' + i + '" value="' + (v[r[0]] != null ? v[r[0]] : '') + '" placeholder="0"></label>';
       }).join('')
       + '</div><div class="ft"><span class="grow">' + mLabel(mk) + ' 營收合計 <b data-total>' + fmt(sum(d.rev || {})) + '</b>　沒有的類別填 0 或留白</span>'
-      + '<button type="button" class="btn-line" data-cancel>取消</button><button type="button" class="btn" data-save="' + mk + '">' + (d.src === 'man' ? '存修改' : '存起來') + '</button></div></div>';
+      + '<button type="button" class="btn-line" data-cancel>取消</button><button type="button" class="btn" data-save="' + mk + '">' + (d.src === 'man' ? '保存修改' : '保存') + '</button></div>'
+      + expLink(mk) + '</div>';
+  }
+  // 費用明細的唯一入口：展開後最下面一行（正式版開「每月費用登記」並切到這個月）
+  function expLink(mk) {
+    return '<div class="xl"><span>這個月費用 <b>' + fmt(sum(data[mk].exp)) + '</b></span><button type="button" class="lnk" data-exp="' + mk + '">看這個月的費用明細 ›</button></div>';
   }
 
   function drawRep() {
@@ -308,7 +317,7 @@ button { cursor: pointer; }
     var mk = st.jump, d = data[mk];
     $('rep').innerHTML = '<div><button type="button" class="btn-line" data-back>‹ 回到每月損益</button></div>'
       + '<div class="jump"><h4>每月費用登記 · ' + mLabel(mk) + '</h4>'
-      + '<p>正式版點費用會直接開「每月費用登記」並切到這個月，一筆一筆的明細與修改都在那裡。這裡只列八類的合計。</p>'
+      + '<p>正式版點費用會直接開「每月費用登記」並切到這個月，一筆一筆的明細與修改都在那裡。這裡只列六個大類的合計。</p>'
       + '<div class="jl">' + CATS.map(function (c) { return '<div><span>' + c[1] + '</span><b>' + fmt(d.exp[c[0]]) + '</b></div>'; }).join('') + '</div>'
       + '<div class="jl"><div><span>這個月費用合計</span><b>' + fmt(sum(d.exp)) + '</b></div></div></div>';
   }
