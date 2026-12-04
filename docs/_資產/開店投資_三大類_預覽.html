@@ -1,0 +1,222 @@
+<title>開店投資三大類</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap">
+<style>
+/* 管理後台「開店投資」改版預覽（2026-12-04）。
+   從 4 項延伸成 3 大類 11 項，跟每月費用登記同一套三層：大類 → 細項 → 會計科目（照經濟部會計科目代碼表）。
+   分法對照 QuickBooks 的固定資產分類（Leasehold Improvements／Machinery & equipment／Furniture & Fixtures）。
+   顏色只用後台介面 token（--sf-*），字級照 MIGI 9 階。資料是假的，可以實際操作。 */
+:root {
+  color-scheme: light;
+  --white: #FFFFFF; --ink: #2E2B2C; --brand: #FAD6DC; --brand-tint: #FFECF1; --brand-light: #FFE7EE;
+  --accent-deep: #974B5F; --gray-1: #5C5754; --gray-2: #726D69; --gray-3: #ECEAE9;
+  --gray-4: #F2F0EE; --divider: #DED9D5; --field-bg: #F8F7F6; --page-bg: #F6F5F4;
+  --sf-bg: var(--page-bg); --sf-card: var(--white); --sf-raise: var(--field-bg); --sf-line: var(--gray-3);
+  --sf-text: var(--ink); --sf-text-2: var(--gray-1); --sf-mute: var(--gray-2); --sf-sel: var(--brand);
+  --sf-tag: var(--gray-4); --sf-tag-fg: var(--gray-1); --sf-strong: var(--ink); --sf-strong-fg: var(--white);
+  --sf-accent: var(--accent-deep); --sf-use: var(--brand-tint); --sf-use-bd: var(--brand);
+}
+body { background: var(--white); color: var(--ink); font-size: 14px; line-height: 1.5;
+  font-family: 'Inter', 'Noto Sans TC', -apple-system, 'PingFang TC', 'Microsoft JhengHei', sans-serif; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+.wrap { max-width: 1080px; margin: 0 auto; padding-inline: 20px; padding-block: 28px 56px; display: flex; flex-direction: column; gap: 18px; }
+.intro h1 { font-size: 22px; font-weight: 700; margin: 0 0 6px; }
+.intro p { margin: 0; color: var(--gray-1); max-width: 72ch; }
+.frame { border: 1px solid var(--divider); border-radius: 14px; overflow: clip; background: var(--sf-bg); }
+.f-top { background: var(--white); border-bottom: 1px solid var(--sf-line); padding: 14px 24px; }
+.f-top h2 { font-size: 22px; font-weight: 700; margin: 0; }
+.f-body { padding: 20px 24px 28px; display: flex; flex-direction: column; gap: 16px; }
+.card { background: var(--sf-card); border: 1px solid var(--sf-line); border-radius: 10px; padding: 16px 20px; display: flex; flex-direction: column; gap: 14px; }
+.entry { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.entry.editing { border-color: var(--sf-accent); box-shadow: inset 0 0 0 1px var(--sf-accent); }
+.lab { font-size: 13px; font-weight: 600; color: var(--sf-text-2); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.lab .dim { font-weight: 400; color: var(--sf-mute); }
+.grow { flex: 1; }
+.cats { display: flex; gap: 8px; flex-wrap: wrap; }
+.cat { border: 1px solid var(--sf-line); background: var(--sf-card); border-radius: 999px; padding: 8px 16px; font-size: 14px; font-weight: 600; color: var(--sf-text-2); }
+.cat:hover { border-color: var(--sf-text); }
+.cat[aria-pressed="true"] { background: var(--sf-strong); border-color: var(--sf-strong); color: var(--sf-strong-fg); }
+.cat.sub { padding: 6px 13px; font-size: 13px; }
+.cat.sub[aria-pressed="true"] { background: var(--sf-sel); border-color: var(--sf-sel); color: var(--sf-text); }
+.items { padding-top: 12px; border-top: 1px dashed var(--sf-line); }
+.hint { font-size: 13px; color: var(--sf-mute); padding-top: 12px; border-top: 1px dashed var(--sf-line); }
+.acc { font-size: 12px; color: var(--sf-mute); }
+.fields { display: grid; grid-template-columns: 180px 170px minmax(0, 1fr); gap: 12px; }
+.fld { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: var(--sf-mute); }
+.inp { border: 1px solid var(--sf-line); background: var(--sf-raise); border-radius: 8px; padding: 0 11px; height: 46px; font-size: 14px; outline: none; }
+.inp:focus { border-color: var(--sf-text); background: var(--sf-card); }
+.amt { text-align: right; font-weight: 700; font-size: 18px; font-variant-numeric: tabular-nums; }
+.foot { display: flex; gap: 12px; align-items: center; }
+.btn { border: 0; background: var(--sf-strong); color: var(--sf-strong-fg); border-radius: 999px; height: 46px; padding: 0 30px; font-size: 15px; font-weight: 700; }
+.lnk { border: 1px solid var(--sf-line); background: var(--sf-card); border-radius: 999px; padding: 4px 12px; font-size: 12px; font-weight: 600; }
+.lnk:hover { border-color: var(--sf-text); }
+.lnk.warn { border-color: var(--sf-accent); color: var(--sf-accent); }
+.msg { font-size: 13px; color: var(--sf-accent); font-weight: 600; min-height: 18px; }
+.sums { display: flex; gap: 8px; flex-wrap: wrap; }
+.pill { border-radius: 999px; padding: 3px 12px; font-size: 13px; font-weight: 600; white-space: nowrap; background: var(--sf-tag); color: var(--sf-tag-fg); }
+.pill b { font-weight: 700; margin-left: 4px; }
+.pill.all { background: var(--sf-strong); color: var(--sf-strong-fg); }
+.pill.dep { background: transparent; border: 1px solid var(--sf-text); color: var(--sf-text); }
+.gh { font-size: 13px; font-weight: 700; display: flex; gap: 8px; align-items: baseline; margin-top: 6px; }
+.gh span { font-weight: 400; font-size: 12px; color: var(--sf-mute); }
+.gh b { margin-left: auto; font-variant-numeric: tabular-nums; }
+.row { display: grid; grid-template-columns: 96px 170px minmax(0, 1fr) 120px auto; gap: 12px; align-items: center; padding: 9px 6px;
+  border-top: 1px solid var(--sf-line); font-size: 14px; }
+.row.on { background: var(--sf-raise); box-shadow: inset 3px 0 0 var(--sf-accent); }
+.dt { color: var(--sf-text-2); font-size: 13px; font-variant-numeric: tabular-nums; }
+.cp { justify-self: start; }
+.nt { color: var(--sf-text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.am { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+.acts { display: flex; gap: 6px; justify-content: flex-end; }
+@media (max-width: 760px) {
+  .f-body { padding: 16px 12px 24px; }
+  .fields { grid-template-columns: 1fr 1fr; } .fields .note { grid-column: 1 / -1; }
+  .row { grid-template-columns: 80px minmax(0, 1fr) auto; } .row .nt { grid-column: 1 / -1; order: 5; } .row .acts { grid-column: 1 / -1; }
+}
+</style>
+
+<div class="wrap">
+  <header class="intro">
+    <h1>開店投資：三大類</h1>
+    <p>從裝修、設備、押金、開辦費 4 項，延伸成固定資產、押金、開辦與無形 3 大類共 11 項。跟每月費用登記同一套：先點大類、再點細項，會計科目系統帶。資料是假的，可以實際操作。</p>
+  </header>
+
+  <div class="frame">
+    <div class="f-top"><h2>開店投資</h2></div>
+    <div class="f-body">
+      <form class="card entry" id="entry" novalidate>
+        <div class="lab"><span id="mode">登記一筆開店投資</span><span class="dim">點大類 → 細項 → 打金額 → Enter</span></div>
+        <div class="cats" id="grps"></div>
+        <div id="items"></div>
+        <div class="fields">
+          <label class="fld">金額<input class="inp amt" id="amt" inputmode="numeric" autocomplete="off" placeholder="0"></label>
+          <label class="fld">日期<input class="inp" id="date" type="date" max="2026-12-04"></label>
+          <label class="fld note">項目<input class="inp" id="note" maxlength="200" placeholder="例：麻將桌 14 張"></label>
+        </div>
+        <div class="foot"><span class="grow"></span><button type="button" class="lnk" id="cancel" hidden>取消</button><button type="submit" class="btn" id="go">登記</button></div>
+        <div class="msg" id="msg" role="status"></div>
+      </form>
+
+      <section class="card" id="list"></section>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  // 經濟部會計科目代碼表的名稱（括號是代碼）。冷氣、家具、開辦費這三個要請會計師確認
+  var GROUPS = [
+    { code: 'cg_fixed', label: '固定資產', items: [
+      ['cap_fitout', '裝修工程', '租賃權益改良（152）'],
+      ['cap_tables', '麻將桌與營業設備', '機（器）具及設備（144～146）'],
+      ['cap_aircon', '冷氣與空調', '機（器）具及設備（144～146）'],
+      ['cap_kitchen', '廚房與吧台設備', '機（器）具及設備（144～146）'],
+      ['cap_it', '電腦、收銀與平板', '機（器）具及設備（144～146）'],
+      ['cap_furniture', '家具與招牌', '生財器具'],
+      ['cap_cip', '開店前付的訂金', '未完工程及預付購置設備款（156）'] ] },
+    { code: 'cg_deposit', label: '押金', items: [
+      ['cap_deposit', '店面押金', '存出保證金（186）'],
+      ['cap_util_dep', '水電、瓦斯押金', '存出保證金（186）'] ] },
+    { code: 'cg_intang', label: '開辦與無形', items: [
+      ['cap_opening', '開辦費', '開辦費（177）'],
+      ['cap_franchise', '加盟金、授權金', '特許權（173）'] ] }
+  ];
+  var ITEM = {}, PARENT = {};
+  GROUPS.forEach(function (g) { g.items.forEach(function (i) { ITEM[i[0]] = { label: i[1], acc: i[2] }; PARENT[i[0]] = g.code; }); });
+
+  var seq = 1;
+  var rows = [
+    ['2024-01-15', 'cap_cip', 300000, '裝修訂金'],
+    ['2024-02-28', 'cap_fitout', 950000, '隔間、地板、水電'],
+    ['2024-02-01', 'cap_deposit', 204000, '店面押金 3 個月'],
+    ['2024-02-03', 'cap_util_dep', 6000, '台電、瓦斯押金'],
+    ['2024-03-02', 'cap_tables', 588000, '電動麻將桌 14 張'],
+    ['2024-03-05', 'cap_aircon', 186000, '分離式冷氣 4 台'],
+    ['2024-03-06', 'cap_kitchen', 72000, '冰箱、製冰機'],
+    ['2024-03-08', 'cap_it', 58000, '收銀機、平板 4 台'],
+    ['2024-03-10', 'cap_furniture', 96000, '沙發、招牌'],
+    ['2024-03-12', 'cap_opening', 45000, '公司設立、開幕前人事']
+  ].map(function (r) { return { id: 'r' + (seq++), date: r[0], code: r[1], amount: r[2], note: r[3] }; });
+
+  var st = { grp: '', code: '', id: null };
+  var $ = function (id) { return document.getElementById(id); };
+  var fmt = function (n) { return Number(n).toLocaleString('en-US'); };
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+
+  function drawEntry() {
+    var cur = (st.code && PARENT[st.code]) || st.grp;
+    $('grps').innerHTML = GROUPS.map(function (g) { return '<button type="button" class="cat" data-grp="' + g.code + '" aria-pressed="' + (cur === g.code) + '">' + g.label + '</button>'; }).join('');
+    if (!cur) {
+      $('items').innerHTML = '<div class="hint">先點上面一個大類，再選細項。單件 8 萬元以下、或用不到兩年的東西（牌具、桌墊、杯子），記在每月費用登記。</div>';
+    } else {
+      var g = GROUPS.filter(function (x) { return x.code === cur; })[0];
+      $('items').innerHTML = '<div class="cats items">' + g.items.map(function (i) {
+        return '<button type="button" class="cat sub" data-code="' + i[0] + '" aria-pressed="' + (st.code === i[0]) + '">' + i[1] + '</button>'; }).join('') + '</div>'
+        + (st.code ? '<div class="acc">會計科目：' + esc(ITEM[st.code].acc) + '</div>' : '');
+    }
+    $('mode').textContent = st.id ? '修改這一筆' : '登記一筆開店投資';
+    $('go').textContent = st.id ? '保存修改' : '登記';
+    $('cancel').hidden = !st.id;
+    $('entry').classList.toggle('editing', !!st.id);
+  }
+
+  function drawList() {
+    var total = 0, h = '';
+    var sums = GROUPS.map(function (g) {
+      var list = rows.filter(function (r) { return PARENT[r.code] === g.code; }).sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+      var s = list.reduce(function (a, r) { return a + r.amount; }, 0); total += s;
+      return { g: g, list: list, s: s };
+    });
+    // 押金那一顆用外框、寫「退得回來」；沒有金額的大類不畫
+    h += '<div class="lab">已登記的開店投資</div><div class="sums"><span class="pill all">投資合計<b>$' + fmt(total) + '</b></span>'
+      + sums.filter(function (x) { return x.s; }).map(function (x) {
+          return x.g.code === 'cg_deposit' ? '<span class="pill dep">押金（退得回來）<b>$' + fmt(x.s) + '</b></span>'
+                                           : '<span class="pill">' + x.g.label + '<b>$' + fmt(x.s) + '</b></span>'; }).join('') + '</div>';
+    sums.forEach(function (x) {
+      if (!x.list.length) return;
+      h += '<div class="gh">' + x.g.label + '<span>' + x.list.length + ' 筆</span><b>$' + fmt(x.s) + '</b></div>';
+      x.list.forEach(function (r) {
+        h += '<div class="row' + (st.id === r.id ? ' on' : '') + '"><span class="dt">' + r.date.replace(/-/g, '/') + '</span>'
+          + '<span class="pill cp">' + esc(ITEM[r.code].label) + '</span><span class="nt">' + esc(r.note || '') + '</span>'
+          + '<span class="am">' + fmt(r.amount) + '</span><span class="acts"><button type="button" class="lnk" data-edit="' + r.id + '">修改</button>'
+          + '<button type="button" class="lnk" data-del="' + r.id + '">刪除</button></span></div>';
+      });
+    });
+    if (!rows.length) h += '<div class="hint">還沒有登記開店投資。</div>';
+    $('list').innerHTML = h;
+  }
+
+  function reset() { st = { grp: '', code: '', id: null }; $('amt').value = ''; $('note').value = ''; }
+
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('button'); if (!t) return;
+    if (t.dataset.grp) { st.grp = t.dataset.grp; if (PARENT[st.code] !== st.grp) st.code = ''; $('msg').textContent = ''; drawEntry(); return; }
+    if (t.dataset.code) { st.code = t.dataset.code; $('msg').textContent = ''; drawEntry(); $('amt').focus(); return; }
+    if (t.dataset.edit) {
+      var r = rows.filter(function (x) { return x.id === t.dataset.edit; })[0];
+      st = { grp: PARENT[r.code], code: r.code, id: r.id }; $('amt').value = fmt(r.amount); $('date').value = r.date; $('note').value = r.note || '';
+      $('msg').textContent = ''; drawEntry(); drawList(); $('amt').focus(); window.scrollTo({ top: 0, behavior: 'smooth' }); return;
+    }
+    if (t.dataset.del) {
+      if (t.dataset.ask) { rows = rows.filter(function (x) { return x.id !== t.dataset.del; }); $('msg').textContent = '已刪除。'; drawList(); return; }
+      t.dataset.ask = '1'; t.textContent = '確定刪除'; t.classList.add('warn'); return;
+    }
+    if (t.id === 'cancel') { reset(); $('msg').textContent = ''; drawEntry(); drawList(); }
+  });
+
+  $('entry').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var n = Number(($('amt').value || '').replace(/[,\s$]/g, ''));
+    if (!st.code) { $('msg').textContent = st.grp ? '再點一個細項。' : '先點一個大類，再點細項。'; return; }
+    if (!(n > 0)) { $('msg').textContent = '金額要填大於 0 的數字。'; $('amt').focus(); return; }
+    if (!$('date').value) { $('msg').textContent = '請填日期。'; return; }
+    var lbl = ITEM[st.code].label;
+    if (st.id) { var r = rows.filter(function (x) { return x.id === st.id; })[0]; r.code = st.code; r.amount = n; r.date = $('date').value; r.note = $('note').value.trim(); $('msg').textContent = '改好了。'; }
+    else { rows.push({ id: 'r' + (seq++), date: $('date').value, code: st.code, amount: n, note: $('note').value.trim() }); $('msg').textContent = '已登記：' + lbl + ' $' + fmt(n) + '。'; }
+    var keepDate = $('date').value; reset(); $('date').value = keepDate; drawEntry(); drawList();
+  });
+
+  $('date').value = '2024-03-15';
+  drawEntry(); drawList();
+})();
+</script>
