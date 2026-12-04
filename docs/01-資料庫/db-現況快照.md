@@ -1,5 +1,19 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-04 增補 198（歸檔 `2026-12-04_費用分類改三層.sql`）
+> **基準：`sql/applied/` 有 521 個檔案**。驗證 7/7，提交後查過線上；行為 6/6（`sql/checks/2026-12-04_驗費用分類三層.sql`，回滾後樣本 0 列）。
+> 函式 493（不變，只改既有的），表 91（不變）。
+> · 使用者：「我要一次到尾，費用分類也要細分，參考世界級企業」。分層對照商品（大分類 → 子分類 → 營收類別 ＋ 開關）
+> · `fin_categories` 加 `parent_code`（細項 → 大類）、`is_group`、`account`（會計科目，🔴 草稿待會計師確認）、`cost_behavior`（fixed／variable）；
+>   CHECK `fin_categories_behavior_check`、`fin_categories_group_check`（大類只能是費用、不掛在別的大類下）
+> · 大類 6（照 USAR 損益表順序）：`grp_cogs` 銷貨成本／`grp_labor` 人事／`grp_ops` 營運／`grp_mkt` 行銷／`grp_occ` 場地／`grp_adm` 管理
+> · 細項 38（前綴 `cogs_`4／`pay_`8／`ops_`11／`mkt_`3／`occ_`4／`adm_`8），一個細項只對一個會計科目
+> · 🗑 12-03 的舊 8 類（cogs／payroll／rent／utilities／marketing／maintenance／fees／admin）**已刪除**（一筆都沒用過）
+>   ⇒ `sql/checks/2026-12-04_驗每月費用登記.sql` 用舊代碼，之後跑不動
+> · 開店投資補會計科目（租賃權益改良、生財器具、存出保證金為資產；開辦費為費用），營收補「營業收入」
+> · `admin_fin_month_tx` 的 categories 多回 `parent`／`group`／`account`／`behavior`；`admin_fin_save_entry_tx` 只收細項（不能記在大類上）
+> · `_fin_pending` 改成**同細項就算對上**（照筆數一筆抵一筆，不再比備註）
+
 > ### 🆕 2026-12-04 增補 197（歸檔 `2026-12-04_每月費用登記_固定費用與提醒.sql`）
 > **基準：`sql/applied/` 有 520 個檔案**。驗證 8/8，提交後查過線上；行為 11/11（`sql/checks/2026-12-04_驗每月費用登記.sql`，回滾後樣本 0 列）。
 > 函式 489 → **493**，表 90 → **91**。
