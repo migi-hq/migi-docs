@@ -1,5 +1,12 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-04 增補 210（歸檔 `2026-12-04_匯入自由店期初與營運支出.sql`）
+> **基準：`sql/applied/` 有 533 個檔案**。驗證 7/7，提交後查過線上。表、函式數不變（只動約束與資料）。
+> · `fin_entries_source_check` 改成 `source ∈ ('manual','carried','import')` —— `import` ＝ 從 Excel 匯入的舊帳，整批認得回來
+> · 🆕 費用細項 `adm_royalty`「加盟月費」（`grp_adm`、sort 6090、科目 權利金、固定）
+> · 資料：MAYU 高雄自由店 2024-03-29～2026-12-03，開店投資 93 筆 3,910,328 ＋ 每月費用 1,024 筆 2,310,086 ＝ 6,220,414；`is_fixed = false`、登記人記老闆
+> · 撤掉整批：`update fin_entries set deleted_at = now() where source = 'import' and store_id = '22222222-2222-2222-2222-222222222222'`
+>
 > ### 🆕 2026-12-04 增補 209（歸檔 `2026-12-04_LINE大頭貼每日同步.sql`）
 > **基準：`sql/applied/` 有 532 個檔案**。驗證 5/5，第一次手動觸發後查過線上（169 位：查到 146、換網址 145、不是好友 23）。表 93、函式 503。
 > · 🆕 表 `line_avatar_checks(member_id pk → members, checked_at, result ∈ ok／no_picture／not_friend／error, detail, changed_at)`，RLS 開、0 policy
