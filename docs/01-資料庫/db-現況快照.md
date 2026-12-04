@@ -1,5 +1,9 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-05 增補 220（歸檔 `2026-12-05_每月費用依期間查詢.sql`）
+> **基準：`sql/applied/` 有 543 個檔案**。驗證 3/3，提交後查過線上。函式 510 → 511。
+> · 🆕 `admin_fin_range_tx(p_store uuid, p_from date, p_to date)`：STABLE、DEFINER、finance.read，只給 authenticated；回 `{ok, from, to, expenses:[{id,date,code,amount,note,fixed}]}`（含頭尾兩天）。只讀，不呼叫 `_fin_carry`
+>
 > ### 🆕 2026-12-05 增補 219（歸檔 `2026-12-05_開店投資備註與科目整理.sql`）
 > **基準：`sql/applied/` 有 542 個檔案**。驗證 6/6，提交後查過線上。只動資料。
 > · 開店投資 47 筆：改名 36、換細項 10（付款細項跟所屬財產科目對齊，對不上 8 → 0；兩張運費單改資訊設備）；金額不動 3,615,877
