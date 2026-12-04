@@ -47,7 +47,7 @@ Supabase Dashboard → 右上頭像 → **Account Settings** → **Access Tokens
 | 欄位 | 值 | 為什麼 |
 |---|---|---|
 | Name | `migi-claude-readonly` | 🔴 **token 是唯一能事後撤銷的把手** —— 取 `token1` 之後不會知道那是給誰的 |
-| Expires in | **30 days** | 7 天太頻繁會讓人放棄；永久 token 是「一旦外洩就永遠外洩」。過期只是 MCP 停擺，重發即可 |
+| Expires in | **90 days**（2026-12-02 使用者從 30 天改成 90 天） | 7 天太頻繁會讓人放棄；永久 token 是「一旦外洩就永遠外洩」。過期只是 MCP 停擺，重發即可。<br>⚠ 30 天那把在 12-02 前後過期，過期後錯誤儀表就沒人跑了 —— 改 90 天是用較長的暴露時間換較少中斷 |
 | Resource access | **Project** → `migi` | 在 token 層再鎖一次專案，與 `--project-ref` **雙重保險** |
 | Permissions | **只開 `Database` → READ** | 見下 |
 
