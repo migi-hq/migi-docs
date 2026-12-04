@@ -1,5 +1,10 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-05 增補 221（歸檔 `2026-12-05_進貨運費跟著東西記.sql`）
+> **基準：`sql/applied/` 有 544 個檔案**。驗證 5/5，提交後查過線上。只動資料。
+> · 紙杯運費 42 筆 8,820：運費 → 營業耗材；辦公椅運費 2,005 → 修繕費（改名「辦公椅零件運費」）；`adm_freight` 剩 0 筆
+> · `adm_freight` 說明改成「寄東西出去的運費。買東西的運費跟著那樣東西記」
+>
 > ### 🆕 2026-12-05 增補 220（歸檔 `2026-12-05_每月費用依期間查詢.sql`）
 > **基準：`sql/applied/` 有 543 個檔案**。驗證 3/3，提交後查過線上。函式 510 → 511。
 > · 🆕 `admin_fin_range_tx(p_store uuid, p_from date, p_to date)`：STABLE、DEFINER、finance.read，只給 authenticated；回 `{ok, from, to, expenses:[{id,date,code,amount,note,fixed}]}`（含頭尾兩天）。只讀，不呼叫 `_fin_carry`
