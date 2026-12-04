@@ -1,0 +1,381 @@
+<title>每月損益</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap">
+<style>
+/* 管理後台「報表 › 每月損益」預覽（2026-12-04）。
+   照《後台模組延伸提案》第 7 組 ERP 輕量 › 費用與損益 › 每月損益：放進報表庫當一份新報表。
+   補登營收就在這份報表裡：沒有訂單資料的月份，營收那一格點開直接補四類金額；有訂單的月份從 POS 算，不能改。
+   每一列只標來源（系統／補登／還沒補），不出現「上線前／上線後」的字或開關。
+   顏色照 @migi/assets 的標準色與後台介面 token（--sf-*）；後台不做深色，所以只有淺色。 */
+:root {
+  color-scheme: light;
+  --white: #FFFFFF; --ink: #2E2B2C; --brand: #FAD6DC; --brand-tint: #FFECF1;
+  --accent-deep: #974B5F; --gray-1: #5C5754; --gray-2: #726D69; --gray-3: #ECEAE9;
+  --gray-4: #F2F0EE; --divider: #DED9D5; --hint: #B4AEA9; --field-bg: #F8F7F6; --page-bg: #F6F5F4;
+  --sf-bg: var(--page-bg); --sf-panel: var(--white); --sf-card: var(--white); --sf-raise: var(--field-bg); --sf-line: var(--gray-3);
+  --sf-text: var(--ink); --sf-text-2: var(--gray-1); --sf-mute: var(--gray-2); --sf-sel: var(--brand); --sf-sel-tint: var(--brand-tint);
+  --sf-tag: var(--gray-4); --sf-tag-fg: var(--gray-1); --sf-strong: var(--ink); --sf-strong-fg: var(--white);
+  --sf-accent: var(--accent-deep);
+}
+body { background: var(--white); color: var(--ink); font-size: 14px; line-height: 1.5;
+  font-family: 'Inter', 'Noto Sans TC', -apple-system, 'PingFang TC', 'Microsoft JhengHei', sans-serif; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-inline: 20px; padding-block: 28px 56px; display: flex; flex-direction: column; gap: 18px; }
+.intro h1 { font-size: 22px; font-weight: 700; margin: 0 0 6px; text-wrap: balance; }
+.intro p { margin: 0; color: var(--gray-1); max-width: 72ch; }
+
+/* 後台畫面的框 */
+.frame { border: 1px solid var(--divider); border-radius: 14px; overflow: clip; background: var(--sf-bg); }
+.f-top { background: var(--sf-panel); border-bottom: 1px solid var(--sf-line); padding: 14px 24px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.f-top h2 { font-size: 21px; font-weight: 700; margin: 0; }
+.f-top span { font-size: 12px; color: var(--sf-mute); }
+.sel { margin-left: auto; border: 1px solid var(--sf-line); background: var(--sf-card); border-radius: 999px; padding: 6px 14px; font-size: 13px; font-weight: 600; }
+.f-main { display: grid; grid-template-columns: 196px minmax(0, 1fr); min-height: 560px; }
+
+/* 報表庫目錄 */
+.lib { border-right: 1px solid var(--sf-line); background: var(--sf-panel); padding: 14px 10px 20px; display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
+.lib h4 { margin: 10px 8px 2px; font-size: 11px; font-weight: 600; color: var(--sf-mute); letter-spacing: .04em; }
+.lib h4:first-child { margin-top: 0; }
+.lib button { border: 0; background: none; text-align: left; padding: 5px 8px; border-radius: 6px; color: var(--sf-text-2); display: flex; align-items: center; gap: 6px; }
+.lib button:hover { background: var(--sf-raise); }
+.lib button[aria-current="true"] { background: var(--sf-sel); color: var(--sf-text); font-weight: 600; }
+.lib .new { font-style: normal; font-size: 11px; font-weight: 700; border-radius: 999px; padding: 0 6px; background: var(--sf-strong); color: var(--sf-strong-fg); }
+
+/* 單一報表 */
+.rep { padding: 20px 24px 28px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.rh { display: flex; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.rh h3 { margin: 0; font-size: 18px; font-weight: 700; }
+.rh p { margin: 2px 0 0; font-size: 13px; color: var(--sf-text-2); max-width: 60ch; }
+.rh .grow { flex: 1; min-width: 220px; }
+.years { display: flex; gap: 4px; background: var(--sf-card); border: 1px solid var(--sf-line); border-radius: 999px; padding: 3px; }
+.years button { border: 0; background: none; border-radius: 999px; padding: 4px 14px; font-size: 13px; font-weight: 600; color: var(--sf-text-2); font-variant-numeric: tabular-nums; }
+.years button[aria-pressed="true"] { background: var(--sf-strong); color: var(--sf-strong-fg); }
+
+.chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip { background: var(--sf-card); border: 1px solid var(--sf-line); border-radius: 999px; padding: 5px 14px; font-size: 12px; color: var(--sf-text-2); font-variant-numeric: tabular-nums; }
+.chip b { font-size: 15px; color: var(--sf-text); margin-left: 6px; }
+.chip b.neg { color: var(--sf-accent); }
+
+.alert { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; background: var(--sf-sel-tint); border: 1px solid var(--sf-sel); border-radius: 10px; padding: 10px 14px; font-size: 13px; }
+.alert b { font-weight: 700; }
+.alert .grow { flex: 1; min-width: 200px; }
+.btn-line { border: 1px solid var(--sf-line); background: var(--sf-card); border-radius: 999px; padding: 4px 12px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.btn-line:hover { border-color: var(--sf-text); }
+.btn-line.strong { background: var(--sf-strong); border-color: var(--sf-strong); color: var(--sf-strong-fg); }
+
+/* 表格（用 grid 排，手機寬度時換成兩行） */
+.tbl { background: var(--sf-card); border: 1px solid var(--sf-line); border-radius: 10px; overflow: clip; }
+.tr { display: grid; grid-template-columns: 30px 92px 84px repeat(3, minmax(0, 1fr)) 72px; gap: 10px; align-items: center; padding: 0 14px; min-height: 46px; border-top: 1px solid var(--sf-line); font-variant-numeric: tabular-nums; }
+.tr.th { min-height: 38px; border-top: 0; font-size: 12px; font-weight: 600; color: var(--sf-mute); background: var(--sf-raise); }
+.tr.tot { font-weight: 700; border-top: 0; border-bottom: 2px solid var(--sf-text); min-height: 50px; }
+.tr .r { text-align: right; }
+.tr.missing { background: var(--sf-sel-tint); }
+.tr.flash { box-shadow: inset 3px 0 0 var(--sf-strong); background: var(--sf-raise); }
+.tog { width: 26px; height: 26px; border: 0; background: none; border-radius: 6px; color: var(--sf-mute); font-size: 12px; padding: 0; }
+.tog:hover { background: var(--sf-raise); color: var(--sf-text); }
+.tog[aria-expanded="true"] { transform: rotate(90deg); }
+.mo { font-weight: 600; }
+.src { justify-self: start; border-radius: 999px; padding: 1px 10px; font-size: 12px; font-weight: 600; white-space: nowrap; background: var(--sf-tag); color: var(--sf-tag-fg); }
+.src.man { background: var(--sf-card); border: 1px solid var(--sf-line); }
+.src.miss { background: var(--sf-sel); color: var(--sf-text); }
+.cell { border: 0; background: none; padding: 4px 6px; margin: 0 -6px; border-radius: 6px; text-align: right; font-variant-numeric: tabular-nums; width: calc(100% + 12px); }
+.cell:hover { background: var(--sf-raise); }
+.cell.edit { text-decoration: underline dotted var(--sf-mute); text-underline-offset: 4px; }
+.fill { border: 1px dashed var(--sf-accent); background: var(--sf-card); color: var(--sf-accent); border-radius: 999px; padding: 3px 12px; font-size: 12px; font-weight: 700; justify-self: end; white-space: nowrap; }
+.fill:hover { background: var(--sf-accent); color: var(--sf-strong-fg); border-style: solid; }
+.neg { color: var(--sf-accent); }
+.dash { color: var(--hint); }
+
+/* 展開：四類明細或補登表單 */
+.xp { border-top: 1px solid var(--sf-line); background: var(--sf-raise); padding: 14px 14px 16px 54px; display: flex; flex-direction: column; gap: 10px; }
+.xp .kv { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.xp .k { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: var(--sf-mute); min-width: 0; }
+.xp .k b { font-size: 15px; color: var(--sf-text); font-variant-numeric: tabular-nums; }
+.inp { border: 1px solid var(--sf-line); background: var(--sf-card); border-radius: 8px; padding: 6px 10px; height: 40px; font-size: 15px; font-weight: 700; text-align: right; outline: none; min-width: 0; width: 100%; box-sizing: border-box; font-variant-numeric: tabular-nums; }
+.inp:focus { border-color: var(--sf-text); box-shadow: inset 0 0 0 1px var(--sf-text); }
+.xp .ft { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13px; color: var(--sf-text-2); }
+.xp .ft .grow { flex: 1; min-width: 180px; }
+.xp .ft b { color: var(--sf-text); font-variant-numeric: tabular-nums; }
+.xp .note { font-size: 12px; color: var(--sf-mute); }
+.msg { font-size: 13px; color: var(--sf-accent); font-weight: 600; }
+.btn { border: 0; background: var(--sf-strong); color: var(--sf-strong-fg); border-radius: 999px; padding: 0 20px; height: 38px; font-size: 14px; font-weight: 700; white-space: nowrap; }
+
+/* 點費用之後切到的說明（正式版直接開「每月費用登記」） */
+.jump { background: var(--sf-card); border: 1px solid var(--sf-text); box-shadow: inset 0 0 0 1px var(--sf-text); border-radius: 10px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; }
+.jump h4 { margin: 0; font-size: 16px; }
+.jump p { margin: 0; font-size: 13px; color: var(--sf-text-2); }
+.jl { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 6px 18px; }
+.jl div { display: flex; justify-content: space-between; border-top: 1px solid var(--sf-line); padding: 6px 0; font-size: 13px; font-variant-numeric: tabular-nums; }
+.jl span { color: var(--sf-text-2); }
+
+.notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; }
+.notes section { border: 1px solid var(--gray-3); border-radius: 12px; padding: 12px 16px; }
+.notes h3 { font-size: 13px; margin: 0 0 6px; color: var(--gray-2); font-weight: 600; }
+.notes ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--gray-1); }
+.notes b { color: var(--ink); }
+
+@media (max-width: 860px) {
+  .f-top { padding: 12px 14px; }
+  .f-main { grid-template-columns: minmax(0, 1fr); }
+  .lib { border-right: 0; border-bottom: 1px solid var(--sf-line); flex-direction: row; overflow-x: auto; padding: 8px 10px; gap: 4px; }
+  .lib h4 { display: none; }
+  .lib button { white-space: nowrap; flex: none; }
+  .rep { padding: 14px 12px 20px; }
+  .tr { grid-template-columns: 26px minmax(0, 1fr) auto; grid-template-areas: "t m s" ". r r" ". e e" ". p p"; row-gap: 2px; padding: 8px 12px; }
+  .tr.th { display: none; }
+  .tr > :nth-child(1) { grid-area: t; } .tr > :nth-child(2) { grid-area: m; } .tr > :nth-child(3) { grid-area: s; }
+  .tr > :nth-child(4) { grid-area: r; } .tr > :nth-child(5) { grid-area: e; } .tr > :nth-child(6) { grid-area: p; }
+  .tr > :nth-child(7) { display: none; }
+  .tr [data-l] { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .tr [data-l]::before { content: attr(data-l); font-size: 12px; color: var(--sf-mute); font-weight: 400; }
+  .cell { width: auto; margin: 0; }
+  .xp { padding-left: 14px; }
+  .xp .kv { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+</style>
+
+<div class="wrap">
+  <header class="intro">
+    <h1>報表 › 每月損益（預覽）</h1>
+    <p>報表庫裡的一份新報表：每個月的營收扣掉費用。沒有訂單資料的月份，營收那一格點開直接補四類金額；有訂單的月份從 POS 算，不能改。費用那一格點了會開「每月費用登記」。可以實際操作，資料是假的，假設今天是 2026 年 11 月 28 日。</p>
+  </header>
+
+  <div class="frame">
+    <div class="f-top"><h2>報表</h2><span>管理後台 · BI 報表（左邊的側邊欄省略）</span>
+      <select class="sel" aria-label="門市"><option>MIGI 高雄自由店</option></select></div>
+    <div class="f-main">
+      <nav class="lib" id="lib" aria-label="報表庫"></nav>
+      <div class="rep" id="rep"></div>
+    </div>
+  </div>
+
+  <div class="notes">
+    <section>
+      <h3>補登營收怎麼走</h3>
+      <ul>
+        <li>粉底那幾列是<b>還沒補</b>的月份，營收那一格是「補營收」按鈕；上面的提示可以直接跳到下一個。</li>
+        <li>點開後一次填四類（檯費、餐飲、周邊、其他），Enter 跳下一格，最後一格按 Enter 就存。沒有的類別填 0 或留白。</li>
+        <li>補過的月份標<b>補登</b>，營收數字底下有虛線，點了可以再改。標<b>系統</b>的月份營收從訂單算，展開只能看。</li>
+      </ul>
+    </section>
+    <section>
+      <h3>幾個刻意的決定</h3>
+      <ul>
+        <li>不寫「上線前／上線後」：有沒有訂單資料，系統自己知道，畫面只標每一列的來源。</li>
+        <li>還沒補的月份<b>不算進合計</b>，損益也寫「—」不寫負數 —— 營收空著時算出來的損益是錯的。</li>
+        <li>費用不在這裡改：點了開「每月費用登記」那一個月，一筆一筆的明細在那裡。</li>
+      </ul>
+    </section>
+  </div>
+</div>
+
+<script>
+(function () {
+  var REV = [['venue_fee', '檯費'], ['fnb', '餐飲'], ['retail', '周邊'], ['other', '其他']];
+  var CATS = [['cogs', '進貨成本'], ['payroll', '人事'], ['rent', '租金'], ['utilities', '水電瓦斯網路'], ['marketing', '行銷'], ['maintenance', '設備維修與耗材'], ['fees', '系統與手續費'], ['admin', '管理雜支']];
+  var LIB = [
+    [null, [['overview', '總覽']]],
+    ['A 每日營運', [['daily', '每日彙總']]],
+    ['B 銷售', [['sales', '銷售摘要'], ['trend', '銷售趨勢'], ['items', '品項銷售'], ['discounts', '折扣與優惠']]],
+    ['C 收款與預收', [['payments', '付款方式'], ['wallet', '錢包負債']]],
+    ['D 桌與產能', [['capacity', '產能總覽'], ['heat', '時段熱度'], ['tables', '每一桌'], ['turnover', '收桌與翻桌']]],
+    ['E 配桌與預約', [['funnel', '配桌漏斗']]],
+    ['F 客人與會員', [['visits', '來客'], ['cohorts', '新客回訪'], ['segments', '會員等級與段位'], ['lifetime', '客人終身價值']]],
+    ['G 會員來源', [['acquisition', '來源漏斗']]],
+    ['H 員工', [['staff', '店員業績']]],
+    ['I 例外與損失', [['voids', '作廢與取消']]],
+    ['J 財務', [['pnl', '每月損益', true]]],
+    ['報表設定', [['targets', '報表目標'], ['dailyline', 'LINE 日報']]]
+  ];
+
+  // ── 假資料：2024-12 開幕；2026-09 起有系統訂單；有三個月營收還沒補 ──
+  var FIRST = '2024-12', ORDERS_FROM = '2026-09', TODAY_MK = '2026-11';
+  var MISSING = { '2025-03': 1, '2025-04': 1, '2026-02': 1 };
+  var months = [], data = {};
+  (function () {
+    var y = 2024, m = 12, i = 0;
+    while (true) {
+      var mk = y + '-' + (m < 10 ? '0' : '') + m;
+      months.push(mk);
+      var wob = ((i * 37) % 11) - 5;                         // 固定的上下起伏，每次開都一樣
+      var base = Math.round((210000 + i * 9200 + wob * 6100) / 100) * 100;
+      if (m === 1 || m === 2) base += 38000;                  // 過年月比較好
+      var rev = { venue_fee: Math.round(base * 0.63 / 10) * 10, fnb: Math.round(base * 0.27 / 10) * 10,
+                  retail: Math.round(base * 0.06 / 10) * 10, other: Math.round(base * 0.04 / 10) * 10 };
+      var exp = { cogs: Math.round((rev.fnb + rev.retail) * 0.38 / 10) * 10, payroll: 118000 + (i > 9 ? 22000 : 0),
+                  rent: 85000, utilities: 16800 + wob * 420, marketing: i < 3 ? 26000 : 7500 + (i % 4) * 900,
+                  maintenance: 3200 + (i % 5) * 650, fees: 2400 + Math.round(base * 0.012 / 10) * 10, admin: 2600 + (i % 3) * 380 };
+      var src = mk >= ORDERS_FROM ? 'sys' : (MISSING[mk] ? 'miss' : 'man');
+      data[mk] = { src: src, rev: src === 'miss' ? null : rev, exp: exp };
+      if (mk === TODAY_MK) break;
+      m++; if (m > 12) { m = 1; y++; } i++;
+    }
+  })();
+
+  var st = { r: 'pnl', year: '2026', open: null, flash: null, jump: null, msg: '' };
+  var $ = function (id) { return document.getElementById(id); };
+  var fmt = function (n) { return (n < 0 ? '−$' : '$') + Math.abs(n).toLocaleString('en-US'); };
+  var sum = function (o) { var s = 0; for (var k in o) s += o[k]; return s; };
+  var mLabel = function (mk) { return mk.slice(0, 4) + ' 年 ' + (+mk.slice(5)) + ' 月'; };
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var years = function () { var s = {}; months.forEach(function (mk) { s[mk.slice(0, 4)] = 1; }); return Object.keys(s).sort().reverse(); };
+  var missingAll = function () { return months.filter(function (mk) { return data[mk].src === 'miss'; }); };
+
+  function drawLib() {
+    var h = '';
+    LIB.forEach(function (g) {
+      if (g[0]) h += '<h4>' + g[0] + '</h4>';
+      g[1].forEach(function (it) {
+        h += '<button type="button" data-r="' + it[0] + '" aria-current="' + (st.r === it[0]) + '">' + it[1] + (it[2] ? '<i class="new">新</i>' : '') + '</button>';
+      });
+    });
+    var lib = $('lib'); lib.innerHTML = h;
+    // 窄螢幕時目錄是一條橫向捲動列：把選中的那一份捲進畫面
+    var cur = lib.querySelector('[aria-current="true"]');
+    if (cur && lib.scrollWidth > lib.clientWidth) lib.scrollLeft = cur.offsetLeft - lib.offsetLeft - 10;
+  }
+
+  function rowHtml(mk) {
+    var d = data[mk], tr = '', rv = d.rev ? sum(d.rev) : null, ex = sum(d.exp);
+    var cls = 'tr' + (d.src === 'miss' ? ' missing' : '') + (st.flash === mk ? ' flash' : '');
+    var open = st.open === mk;
+    var srcTxt = { sys: '系統', man: '補登', miss: '還沒補' }[d.src];
+    var revCell = d.src === 'miss'
+      ? '<div data-l="營收" class="r"><button type="button" class="fill" data-fill="' + mk + '">＋ 補營收</button></div>'
+      : '<div data-l="營收" class="r"><button type="button" class="cell' + (d.src === 'man' ? ' edit' : '') + '" data-open="' + mk + '" title="' + (d.src === 'man' ? '點了可以修改' : '展開四類') + '">' + fmt(rv) + '</button></div>';
+    var p = rv == null ? null : rv - ex;
+    tr += '<div class="' + cls + '" id="row-' + mk + '">'
+      + '<button type="button" class="tog" data-open="' + mk + '" aria-expanded="' + open + '" aria-label="展開 ' + mLabel(mk) + '">▶</button>'
+      + '<div class="mo">' + (+mk.slice(5)) + ' 月</div>'
+      + '<span class="src ' + d.src + '">' + srcTxt + '</span>'
+      + revCell
+      + '<div data-l="費用" class="r"><button type="button" class="cell" data-exp="' + mk + '" title="開「每月費用登記」">' + fmt(ex) + '</button></div>'
+      + '<div data-l="損益" class="r">' + (p == null ? '<span class="dash">—</span>' : '<b class="' + (p < 0 ? 'neg' : '') + '">' + fmt(p) + '</b>') + '</div>'
+      + '<div class="r">' + (p == null ? '<span class="dash">—</span>' : '<span class="' + (p < 0 ? 'neg' : '') + '">' + Math.round(p * 1000 / rv) / 10 + '%</span>') + '</div>'
+      + '</div>';
+    if (open) tr += xpHtml(mk);
+    return tr;
+  }
+
+  function xpHtml(mk) {
+    var d = data[mk];
+    if (d.src === 'sys') {
+      return '<div class="xp"><div class="kv">' + REV.map(function (r) { return '<div class="k">' + r[1] + '<b>' + fmt(d.rev[r[0]]) + '</b></div>'; }).join('') + '</div>'
+        + '<div class="note">這個月有系統訂單，營收從訂單算出來，不能在這裡改。逐筆明細在「銷售摘要」。</div></div>';
+    }
+    var v = d.rev || {};
+    return '<div class="xp" data-form="' + mk + '"><div class="kv">'
+      + REV.map(function (r, i) {
+        return '<label class="k">' + r[1] + '<input class="inp" inputmode="numeric" data-k="' + r[0] + '" data-i="' + i + '" value="' + (v[r[0]] != null ? v[r[0]] : '') + '" placeholder="0"></label>';
+      }).join('')
+      + '</div><div class="ft"><span class="grow">' + mLabel(mk) + ' 營收合計 <b data-total>' + fmt(sum(d.rev || {})) + '</b>　沒有的類別填 0 或留白</span>'
+      + '<button type="button" class="btn-line" data-cancel>取消</button><button type="button" class="btn" data-save="' + mk + '">' + (d.src === 'man' ? '存修改' : '存起來') + '</button></div></div>';
+  }
+
+  function drawRep() {
+    if (st.r !== 'pnl') {
+      var nm = ''; LIB.forEach(function (g) { g[1].forEach(function (it) { if (it[0] === st.r) nm = it[1]; }); });
+      $('rep').innerHTML = '<div class="rh"><div class="grow"><h3>' + nm + '</h3><p>這份是現有的報表，預覽只做「每月損益」。</p></div></div>'
+        + '<div><button type="button" class="btn-line strong" data-r="pnl">回到每月損益</button></div>';
+      return;
+    }
+    if (st.jump) { drawJump(); return; }
+    var ys = years(), ms = months.filter(function (mk) { return mk.slice(0, 4) === st.year; });
+    var tRev = 0, tExp = 0, nMiss = 0;
+    ms.forEach(function (mk) { var d = data[mk]; if (d.rev) { tRev += sum(d.rev); tExp += sum(d.exp); } else nMiss++; });
+    var tP = tRev - tExp, allMiss = missingAll();
+    var h = '<div class="rh"><div class="grow"><h3>每月損益</h3><p>每個月賺多少：營收扣掉費用。沒有訂單資料的月份，營收直接在這裡補。</p></div>'
+      + '<div class="years" role="group" aria-label="年份">' + ys.map(function (y) { return '<button type="button" data-y="' + y + '" aria-pressed="' + (y === st.year) + '">' + y + '</button>'; }).join('') + '</div></div>';
+    h += '<div class="chips"><span class="chip">營收<b>' + fmt(tRev) + '</b></span><span class="chip">費用<b>' + fmt(tExp) + '</b></span>'
+      + '<span class="chip">損益<b class="' + (tP < 0 ? 'neg' : '') + '">' + fmt(tP) + '</b></span>'
+      + '<span class="chip">損益率<b class="' + (tP < 0 ? 'neg' : '') + '">' + (tRev ? Math.round(tP * 1000 / tRev) / 10 + '%' : '—') + '</b></span></div>';
+    if (allMiss.length) {
+      h += '<div class="alert"><span class="grow">還有 <b>' + allMiss.length + ' 個月</b>營收沒補：' + allMiss.map(mLabel).join('、') + '。沒補的月份不算進合計。</span>'
+        + '<button type="button" class="btn-line strong" data-next>補下一個 ›</button></div>';
+    }
+    h += '<div class="tbl"><div class="tr th"><span></span><span>月份</span><span>來源</span><span class="r">營收</span><span class="r">費用</span><span class="r">損益</span><span class="r">損益率</span></div>';
+    h += '<div class="tr tot"><span></span><span>' + st.year + ' 年合計</span><span class="src">' + (nMiss ? '缺 ' + nMiss + ' 個月' : ms.length + ' 個月') + '</span>'
+      + '<div data-l="營收" class="r">' + fmt(tRev) + '</div><div data-l="費用" class="r">' + fmt(tExp) + '</div>'
+      + '<div data-l="損益" class="r ' + (tP < 0 ? 'neg' : '') + '">' + fmt(tP) + '</div><div class="r">' + (tRev ? Math.round(tP * 1000 / tRev) / 10 + '%' : '—') + '</div></div>';
+    ms.forEach(function (mk) { h += rowHtml(mk); });
+    h += '</div>';
+    $('rep').innerHTML = h;
+    var f = document.querySelector('[data-form] .inp');
+    if (f && st.focus) { f.focus({ preventScroll: true }); st.focus = false; }
+  }
+
+  function drawJump() {
+    var mk = st.jump, d = data[mk];
+    $('rep').innerHTML = '<div><button type="button" class="btn-line" data-back>‹ 回到每月損益</button></div>'
+      + '<div class="jump"><h4>每月費用登記 · ' + mLabel(mk) + '</h4>'
+      + '<p>正式版點費用會直接開「每月費用登記」並切到這個月，一筆一筆的明細與修改都在那裡。這裡只列八類的合計。</p>'
+      + '<div class="jl">' + CATS.map(function (c) { return '<div><span>' + c[1] + '</span><b>' + fmt(d.exp[c[0]]) + '</b></div>'; }).join('') + '</div>'
+      + '<div class="jl"><div><span>這個月費用合計</span><b>' + fmt(sum(d.exp)) + '</b></div></div></div>';
+  }
+
+  function draw() { drawLib(); drawRep(); }
+
+  function openRow(mk) {
+    st.open = st.open === mk ? null : mk; st.msg = ''; st.flash = null;
+    st.focus = st.open && data[mk].src !== 'sys';
+    draw();
+  }
+
+  function liveTotal(form) {
+    var s = 0; form.querySelectorAll('.inp').forEach(function (x) { var n = parseInt(x.value.replace(/[^\d]/g, ''), 10); if (!isNaN(n)) s += n; });
+    var t = form.querySelector('[data-total]'); if (t) t.textContent = fmt(s);
+  }
+
+  function save(mk) {
+    var form = document.querySelector('[data-form="' + mk + '"]');
+    var v = {}, any = false, bad = false;
+    form.querySelectorAll('.inp').forEach(function (x) {
+      var s = x.value.trim().replace(/,/g, '');
+      if (s === '') { v[x.dataset.k] = 0; return; }
+      if (!/^\d+$/.test(s)) { bad = true; return; }
+      v[x.dataset.k] = +s; any = true;
+    });
+    var say = function (m) {      // 只換訊息，不重畫，打到一半的數字才不會被洗掉
+      var el = form.querySelector('.msg');
+      if (!el) { el = document.createElement('span'); el.className = 'msg'; form.querySelector('[data-cancel]').before(el); }
+      el.textContent = m;
+    };
+    if (bad) { say('金額只能填數字'); return; }
+    if (!any) { say('至少填一類金額'); return; }
+    data[mk].rev = v; data[mk].src = 'man';
+    st.open = null; st.msg = ''; st.flash = mk;
+    drawRep();
+    var row = $('row-' + mk); if (row) row.scrollIntoView({ block: 'nearest' });
+  }
+
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('button'); if (!t) return;
+    if (t.dataset.r) { st.r = t.dataset.r; st.jump = null; draw(); return; }
+    if (t.dataset.y) { st.year = t.dataset.y; st.open = null; st.flash = null; drawRep(); return; }
+    if (t.dataset.open) { openRow(t.dataset.open); return; }
+    if (t.dataset.fill) { openRow(t.dataset.fill); return; }
+    if (t.dataset.exp) { st.jump = t.dataset.exp; drawRep(); return; }
+    if (t.hasAttribute('data-back')) { var mk = st.jump; st.jump = null; drawRep(); var row = $('row-' + mk); if (row) row.scrollIntoView({ block: 'nearest' }); return; }
+    if (t.hasAttribute('data-cancel')) { st.open = null; st.msg = ''; drawRep(); return; }
+    if (t.dataset.save) { save(t.dataset.save); return; }
+    if (t.hasAttribute('data-next')) {
+      var all = missingAll(); if (!all.length) return;
+      var nx = all.filter(function (mk) { return mk.slice(0, 4) === st.year && mk !== st.open; })[0] || all[0];
+      st.year = nx.slice(0, 4); st.open = nx; st.msg = ''; st.flash = null; st.focus = true; drawRep();
+      var r2 = $('row-' + nx); if (r2) r2.scrollIntoView({ block: 'center' });
+    }
+  });
+  document.addEventListener('input', function (e) { var f = e.target.closest('[data-form]'); if (f) liveTotal(f); });
+  document.addEventListener('keydown', function (e) {
+    var x = e.target; if (!x.classList || !x.classList.contains('inp')) return;
+    var form = x.closest('[data-form]');
+    if (e.key === 'Escape') { st.open = null; st.msg = ''; drawRep(); return; }
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    var nxt = form.querySelector('.inp[data-i="' + (+x.dataset.i + 1) + '"]');
+    if (nxt) nxt.focus(); else save(form.dataset.form);
+  });
+
+  draw();
+})();
+</script>

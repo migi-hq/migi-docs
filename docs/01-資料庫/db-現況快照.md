@@ -1,5 +1,20 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-04 增補 197（歸檔 `2026-12-04_每月費用登記_固定費用與提醒.sql`）
+> **基準：`sql/applied/` 有 520 個檔案**。驗證 8/8，提交後查過線上；行為 11/11（`sql/checks/2026-12-04_驗每月費用登記.sql`，回滾後樣本 0 列）。
+> 函式 489 → **493**，表 90 → **91**。
+> · 用途：管理後台「每月費用登記」（12-03 的「營收與費用」改版，卡片式）的三個功能：每月固定自動帶入、還沒登記的提醒、記住上次的類別
+> · `fin_entries` 加三欄：`is_fixed`（每月固定，只有費用，CHECK `fin_entries_fixed_expense_only`）、
+>   `from_entry_id`（從上個月哪一筆來）、`source` ∈ `manual`／`carried`（CHECK `fin_entries_source_check`）
+>   · 唯一索引 `uq_fin_carry (from_entry_id) where source = 'carried'`：一筆固定費用只往下帶一次，**刪掉的也算** ⇒ 刪了不會長回來
+> · 新表 `fin_entry_skips`（`entry_id` 主鍵 ＝ 上個月那一筆、`store_id`、`skipped_by_staff_id`）：提醒按「這個月沒有」。RLS 開、0 條 policy
+> · 內部函式（前端叫不到，只有 postgres／service_role）：
+>   `_fin_carry(store, upto)` 從最早一筆固定費用一路帶到那個月（還沒到那一天的不帶、月底帶到月底、那個月已有同類別同備註的不帶）
+>   `_fin_pending(store, month)` 上個月非固定、這個月沒被指著也沒有同類別同備註、沒按跳過的
+>   `_fin_recall(store, month)` 登記過的備註各留最近一筆（開頭「N 月」換成這個月）
+> · `admin_fin_month_tx` **改成 volatile**（打開月份時先叫 `_fin_carry`，會寫入），多回 `carried`／`pending`／`recall`，費用每筆多 `fixed`／`from`／`source`
+> · `admin_fin_save_entry_tx` **DROP 重建，8 個參數**（多 `p_fixed`、`p_from`，都有預設值）；新增 `admin_fin_skip_tx(p_entry)`。授權只給 authenticated，函式裡 `can('finance.write')`
+
 > ### 🆕 2026-12-03 增補 196（歸檔 `2026-12-03_營收與費用登記.sql`）
 > **基準：`sql/applied/` 有 519 個檔案**。驗證 8/8，提交後查過線上；行為 18/18（`sql/checks/2026-12-03_驗營收與費用登記.sql`，回滾後樣本 0 列）。
 > 函式 485 → **489**，表 88 → **90**。
