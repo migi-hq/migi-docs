@@ -1,5 +1,15 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-04 增補 216（歸檔 `2026-12-04_資產清冊.sql`）
+> **基準：`sql/applied/` 有 539 個檔案**。驗證 10/10，提交後查過線上。表 93 → 94、函式 +8。
+> · 🆕 表 `fin_assets`（財產目錄：code 唯一／name／spec／qty／unit／account → fin_accounts／treatment ∈ depreciate·expensed／acquired_on／in_service_on／useful_years（depreciate 才有）／status ∈ in_use·disposed·sold／disposed_on 可空／disposal_note／location／note），RLS 開、0 policy
+> · 🆕 `fin_entries.asset_id` → fin_assets（只限 capex，`fin_entries_asset_capex_only`）；財產成本 ＝ 掛在它底下的付款加總，不另存
+> · 🆕 `_fin_dep_residual(cost, years)`＝成本÷(年數+1)、`_fin_dep_monthly(cost, years)`；`_fin_asset_calc(org, store, asof)` 回 cost/residual/monthly/months/accum/book
+> · 🆕 `admin_fin_assets_tx`／`admin_fin_asset_save_tx`（14 參數，p_entries uuid[] ＝ 整份付款清單）／`admin_fin_asset_status_tx`／`admin_fin_asset_delete_tx`：finance.read／write，只給 authenticated
+> · `_fin_pnl_core` 每月多 `dep`（折舊＋費用化列管當月付款），併進 `exp_total` 與 `exp.dep`；`admin_fin_pnl_tx` 的 groups 多一個 `{code:'dep', label:'折舊與攤提'}`
+> · `admin_fin_delete_entry_tx`：付款掛在財產底下 ⇒ 回 `in_asset` 不刪
+> · 資料：自由店財產 33 項（照年數攤 4：3,199,165／費用化列管 29：311,712，報廢 1），連 46 筆付款；32 筆 capex 改 expense
+>
 > ### 🆕 2026-12-04 增補 215（歸檔 `2026-12-04_牌具改麻將用品.sql`）
 > **基準：`sql/applied/` 有 538 個檔案**。驗證 1/1，提交後查過線上。只動資料：`ops_tiles` 名稱 → 「雜項購置－麻將用品」（子目沒有官方標準，使用者定）
 >
