@@ -252,7 +252,7 @@ button { cursor: pointer; }
       + '<span class="chev" aria-hidden="true">▶</span>'
       + '<span class="mo">' + (+mk.slice(5)) + ' 月</span>'
       + '<span class="src ' + d.src + '">' + srcTxt + '</span>'
-      + '<span data-l="營收" class="r">' + (d.src === 'miss' ? '<span class="fillhint">點這一列補營收</span>' : fmt(rv)) + '</span>'
+      + '<span data-l="營收" class="r">' + (d.src === 'miss' ? '<span class="dash">—</span>' : fmt(rv)) + '</span>'
       + '<span data-l="費用" class="r">' + fmt(ex) + '</span>'
       + '<span data-l="損益" class="r">' + (p == null ? '<span class="dash">—</span>' : '<b class="' + (p < 0 ? 'neg' : '') + '">' + fmt(p) + '</b>') + '</span>'
       + '<span class="r">' + (p == null ? '<span class="dash">—</span>' : '<span class="' + (p < 0 ? 'neg' : '') + '">' + Math.round(p * 1000 / rv) / 10 + '%</span>') + '</span>'
@@ -265,20 +265,20 @@ button { cursor: pointer; }
     var d = data[mk];
     if (d.src === 'sys') {
       return '<div class="xp"><div class="kv">' + REV.map(function (r) { return '<div class="k">' + r[1] + '<b>' + fmt(d.rev[r[0]]) + '</b></div>'; }).join('') + '</div>'
-        + '<div class="note">這個月有系統訂單，營收從訂單算出來，不能在這裡改。逐筆明細在「銷售摘要」。</div>' + expLink(mk) + '</div>';
+        + '<div class="note">營收從訂單算出來。</div>' + expLink(mk) + '</div>';
     }
     var v = d.rev || {};
     return '<div class="xp" data-form="' + mk + '"><div class="kv">'
       + REV.map(function (r, i) {
         return '<label class="k">' + r[1] + '<input class="inp" inputmode="numeric" data-k="' + r[0] + '" data-i="' + i + '" value="' + (v[r[0]] != null ? v[r[0]] : '') + '" placeholder="0"></label>';
       }).join('')
-      + '</div><div class="ft"><span class="grow">' + mLabel(mk) + ' 營收合計 <b data-total>' + fmt(sum(d.rev || {})) + '</b>　沒有的類別填 0 或留白</span>'
+      + '</div><div class="ft"><span class="grow">' + mLabel(mk) + ' 營收合計 <b data-total>' + fmt(sum(d.rev || {})) + '</b></span>'
       + '<button type="button" class="btn-line" data-cancel>取消</button><button type="button" class="btn" data-save="' + mk + '">' + (d.src === 'man' ? '保存修改' : '保存') + '</button></div>'
       + expLink(mk) + '</div>';
   }
   // 費用明細的唯一入口：展開後最下面一行（正式版開「每月費用登記」並切到這個月）
   function expLink(mk) {
-    return '<div class="xl"><span>這個月費用 <b>' + fmt(sum(data[mk].exp)) + '</b></span><button type="button" class="lnk" data-exp="' + mk + '">看這個月的費用明細 ›</button></div>';
+    return '<div class="xl"><button type="button" class="lnk" data-exp="' + mk + '">費用明細 ›</button></div>';
   }
 
   function drawRep() {
@@ -293,13 +293,13 @@ button { cursor: pointer; }
     var tRev = 0, tExp = 0, nMiss = 0;
     ms.forEach(function (mk) { var d = data[mk]; if (d.rev) { tRev += sum(d.rev); tExp += sum(d.exp); } else nMiss++; });
     var tP = tRev - tExp, allMiss = missingAll();
-    var h = '<div class="rh"><div class="grow"><h3>每月損益</h3><p>每個月賺多少：營收扣掉費用。沒有訂單資料的月份，營收直接在這裡補。</p></div>'
+    var h = '<div class="rh"><div class="grow"><h3>每月損益</h3></div>'
       + '<div class="years" role="group" aria-label="年份">' + ys.map(function (y) { return '<button type="button" data-y="' + y + '" aria-pressed="' + (y === st.year) + '">' + y + '</button>'; }).join('') + '</div></div>';
     h += '<div class="chips"><span class="chip">營收<b>' + fmt(tRev) + '</b></span><span class="chip">費用<b>' + fmt(tExp) + '</b></span>'
       + '<span class="chip">損益<b class="' + (tP < 0 ? 'neg' : '') + '">' + fmt(tP) + '</b></span>'
       + '<span class="chip">損益率<b class="' + (tP < 0 ? 'neg' : '') + '">' + (tRev ? Math.round(tP * 1000 / tRev) / 10 + '%' : '—') + '</b></span></div>';
     if (allMiss.length) {
-      h += '<div class="alert"><span class="grow">還有 <b>' + allMiss.length + ' 個月</b>營收沒補：' + allMiss.map(mLabel).join('、') + '。沒補的月份不算進合計。</span>'
+      h += '<div class="alert"><span class="grow">還有 <b>' + allMiss.length + ' 個月</b>營收沒補：' + allMiss.map(mLabel).join('、') + '</span>'
         + '<button type="button" class="btn-line strong" data-next>補下一個 ›</button></div>';
     }
     h += '<div class="tbl"><div class="tr th"><span></span><span>月份</span><span>來源</span><span class="r">營收</span><span class="r">費用</span><span class="r">損益</span><span class="r">損益率</span></div>';
