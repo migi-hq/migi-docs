@@ -1628,7 +1628,21 @@ migi github/           ← Claude Code 的 project folder 選這層
 |---|---|---|
 | `migi_member` | **身分 ＋ 暱稱快取** | 身分 🔴 沒有正本（待辦 14）／暱稱 = `members.display_name` |
 | `migi_avatar_cache` | 頭像 URL | `members.avatar_*` |
-| `migi_line_av_sync` | 上次自動同步 LINE 大頭貼的時間（一天最多一次；只對頭像用 LINE 大頭貼的人） | — 本機（`lib/avatar.js` 的 `autoSyncLineAvatar`，2026-10-20） |
+| `migi_line_av_sync` | 上次自動同步 LINE 大頭貼的時間（一天最多一次；只對頭像用 LINE 大頭貼的人） | — 本機（`lib/avatar.js` 的 `autoSyncLineAvatar`，2026-10-20）。🆕 很久沒開 App 的人改由後端每天同步（見下） |
+
+### 🆕 LINE 大頭貼每日同步（2026-12-04，`sql/applied/2026-12-04_LINE大頭貼每日同步.sql` 5/5）
+起因：頭像用「LINE 大頭貼」的會員，本人在 LINE 換照片後舊網址就 404；只有本人開 App 才會更新，
+很久沒開的人（Paul、宋、花栗鼠、Jun…）掛在排行榜上，每位客人打開成績頁都載不到 ⇒ 錯誤儀表 ① 一天上百筆。
+```
+Edge Function  line-avatar-sync（Verify JWT 關；沿用 LINE_MESSAGING_TOKEN 與 vault 的 push_worker_key）
+排程           pg_cron line-avatar-sync 每天台北 03:10 → _line_avatar_kick()
+誰會被查       頭像用 LINE、超過一天沒開 App、20 小時內沒查過（一輪最多跑 50 秒，沒查完明天接著）
+怎麼更新       官方帳號查好友個人資料（免費、不吃推播則數）→ line_avatar_report_tx → set_line_avatar_tx（只收 LINE 自己的 CDN）
+記錄           line_avatar_checks（每位最後一次結果；0 policy）；錯誤儀表 ㉕ 盯
+```
+· 第一次（12-04 18:53）：169 位，查到 146（換了網址 145），不是好友 23
+· ⚠ 官方帳號給的網址主機是 `sprofile.line-scdn.net`（App 自己同步存的是 `profile.line-scdn.net`），兩種都載得到；兩邊輪流寫不是錯
+· 不是好友的人查不到，舊網址過期就維持預設熊 —— 不要為了它們把 ① 的這類錯誤濾掉（刻意，LINE 圖片伺服器真壞時才看得到）
 | `migi_evt_queue` | 埋點離線佇列 | — 本來就該在本機 |
 | `migi_bear_seen` | 上次打開養成小熊那一頁的時間（隔 3 天以上再打開，小熊說「好久不見！」） | — 本機（`rewards.jsx`，2026-11-08；換手機會重新算，可以接受） |
 | `migi_reload_mark` | 版本重載記號 | — 本機 |

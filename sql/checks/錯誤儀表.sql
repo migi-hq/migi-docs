@@ -863,6 +863,27 @@ select 序, 項目, 內容 from (
             from online_ice_log where created_at > now() - interval '24 hours')
 
   union all
+  /* ㉕ 2026-12-04：LINE 大頭貼每日同步（Edge Function line-avatar-sync，pg_cron 每天台北 03:10）。
+        起因：很久沒開 App 的會員 LINE 大頭貼網址過期，排行榜上的頭像每個人打開成績頁都載不到，灌滿 ①。
+        not_friend 是沒加官方帳號好友或封鎖了 —— 查不到是正常的，不亮燈。 */
+  select 25, '㉕ LINE 大頭貼每日同步（很久沒開 App 的會員，官方帳號替他更新網址）',
+         (select '最後一次 ' || coalesce(to_char(max(checked_at) at time zone 'Asia/Taipei', 'MM-DD HH24:MI'), '從沒跑過')
+                 || '　近 2 天：查到 ' || count(*) filter (where result = 'ok' and checked_at > now() - interval '2 days')
+                 || '（換了網址 ' || count(*) filter (where changed_at > now() - interval '2 days') || '）'
+                 || '　不是好友 ' || count(*) filter (where result = 'not_friend' and checked_at > now() - interval '2 days')
+                 || '　沒有照片 ' || count(*) filter (where result = 'no_picture' and checked_at > now() - interval '2 days')
+                 || '　出錯 ' || count(*) filter (where result = 'error' and checked_at > now() - interval '2 days')
+                 || case when count(*) filter (where result = 'error' and checked_at > now() - interval '2 days') > 0
+                         then E'\n  ⚠ 有查詢出錯：' || coalesce((select string_agg(distinct coalesce(detail, '?'), '、') from line_avatar_checks
+                                                                  where result = 'error' and checked_at > now() - interval '2 days'), '?')
+                              || '（bad_token ＝ LINE_MESSAGING_TOKEN 失效；line_busy ＝ LINE 那邊忙，明天會再查）' else '' end
+                 || case when max(checked_at) < now() - interval '2 days'
+                         then E'\n  🔴 超過兩天沒有跑 —— 看 Edge Function line-avatar-sync 的 Logs，或排程被停了' else '' end
+                 || case when not exists (select 1 from cron.job where jobname = 'line-avatar-sync' and active)
+                         then E'\n  🔴 排程 line-avatar-sync 不見了或被停用' else '' end
+            from line_avatar_checks)
+
+  union all
   select 5, '⑤ 測試標記（修好前的歷史資料仍標成營運）',
          (select 'is_test=true ' || count(*) filter (where is_test)::text ||
                  '　is_test=false ' || count(*) filter (where not is_test)::text ||

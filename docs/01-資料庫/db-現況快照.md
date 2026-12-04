@@ -1,5 +1,12 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-04 增補 209（歸檔 `2026-12-04_LINE大頭貼每日同步.sql`）
+> **基準：`sql/applied/` 有 532 個檔案**。驗證 5/5，第一次手動觸發後查過線上（169 位：查到 146、換網址 145、不是好友 23）。表 93、函式 503。
+> · 🆕 表 `line_avatar_checks(member_id pk → members, checked_at, result ∈ ok／no_picture／not_friend／error, detail, changed_at)`，RLS 開、0 policy
+> · 🆕 `line_avatar_claim_tx(p_key, p_limit)`、`line_avatar_report_tx(p_key, p_member_id, p_result, p_url, p_detail)`：只給 service_role，鑰匙比對 vault `push_worker_key`
+> · 🆕 `_line_avatar_kick()`（pg_net 打 Edge Function `line-avatar-sync`）＋ pg_cron `line-avatar-sync` `10 19 * * *`（台北 03:10）
+> · ⚠ 指向 members 的外鍵多一個（合併會員時要搬）
+>
 > ### 🆕 2026-12-04 增補 208（歸檔 `2026-12-04_營收起算日併入上線日.sql`）
 > **基準：`sql/applied/` 有 531 個檔案**。驗證 7/7，提交後查過線上。表 92、函式 500（不變）。
 > · 🗑 **`orgs.pos_revenue_from` 已刪**（增補 205 加的），併入 `orgs.live_from`
