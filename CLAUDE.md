@@ -6389,6 +6389,8 @@ settled_at 09-03 15:18   ← 8 場全部同一個時間點
         舊版用訂單數人 ⇒ 新客、回流、活躍、客單價都少算約七成。以後寫「來客」相關的查詢照這個定義
     🆕 **11-03 第二批**（`sql/applied/2026-11-03_營運報表第二批.sql` 11/11，提交後查過線上，`migi-admin` 676c499）：明細與匯出 CSV、
       本月目標與兩平線（`report_targets`）、等級段位與終身價值、誰作廢的、每天 06:30 LINE 日報（pg_cron `daily-report`）。
+      ⏸ **2026-12-04 使用者：LINE 日報先暫停**（`sql/applied/2026-12-04_暫停每日報表LINE推播.sql`，排程 active = false，排程與程式都留著；
+        恢復＝`select cron.alter_job((select jobid from cron.job where jobname = 'daily-report'), active := true);`，停用期間不補送）
       🔴 報表的算法只有一份 `_ops_report_core`（前端叫不到），後台與日報都叫它 —— **改報表算法改這一支**
       🔴 作廢稽核是觸發器（`_audit_void`），**不要在作廢函式裡自己寫 voided_by**；11-03 之前的作廢沒有記
       ⚠ 通知種類 `daily_report` 只走 LINE：寫進去就標已讀已完成，`list_notifications_tx` 也排除它
