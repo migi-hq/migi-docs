@@ -1,5 +1,17 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-04 增補 201（歸檔 `2026-12-04_費用分類管理.sql`）
+> **基準：`sql/applied/` 有 524 個檔案**。驗證 5/5，提交後查過線上；行為 13/13（`sql/checks/2026-12-04_驗費用分類管理.sql`，回滾後沒有殘留）。
+> 表 91 → **92**、函式 496 → **500**。
+> · 🆕 `fin_accounts(name pk, kind revenue|expense|capex, sort)`：會計科目清單 31 個（費用 26 照查核準則條名、開店投資 4、營收 1）。RLS 開、0 policy
+> · `fin_categories`：`account` 外鍵到 `fin_accounts(name)`（on update cascade）；費用細項一定要有科目、固定／變動、大類（`fin_categories_expense_item_check`）；
+>   同一種類細項名稱不能重複（`uq_fin_categories_label`，不分大小寫、去頭尾空白）；補稽核欄位 `created_by_staff_id`／`updated_by_staff_id`／`updated_at`
+> · 🆕 `admin_fin_categories_tx()`、`admin_fin_category_save_tx(code, parent, label, account, behavior)`、`admin_fin_category_active_tx(code, active)`、
+>   `admin_fin_category_delete_tx(code)`：全部 can('finance.write')、只給 authenticated；只管費用細項，大類／開店投資／營收回 not_found；
+>   刪除只限從沒登記過（含已刪除的那幾筆）
+> · 改：`admin_fin_month_tx` 類別連停用的也回（多 `active`）；`admin_fin_save_entry_tx` 停用的細項只能用在「改一筆本來就是它的」；
+>   `_fin_carry`／`_fin_pending`／`_fin_recall` 跳過停用的細項
+
 > ### 🆕 2026-12-04 增補 200（歸檔 `2026-12-04_費用會計科目照查核準則更新.sql`）
 > **基準：`sql/applied/` 有 523 個檔案**。驗證 3/3，提交後查過線上。只改資料，表、函式數不變（91／496）。
 > `fin_categories.account` 改成《營利事業所得稅查核準則》第五章第二節的條名：勞退提撥 → 薪資支出（第 71 條）、
