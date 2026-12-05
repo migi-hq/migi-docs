@@ -1,5 +1,12 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-06 增補 242（歸檔 `2026-12-06_維修費在每月費用鎖住.sql`）
+> **基準：`sql/applied/` 有 565 個檔案**。驗證 4/4 ＋ 行為 9/9（`sql/checks/2026-12-06_驗維修費鎖住.sql`），提交後查過線上、測試沒留資料。函式數不變（520）。
+> · `admin_fin_range_tx` 每筆費用多回 `repair`（`asset_id`／`asset_code`／`asset_name`，不是維修費就是 null）
+> · `admin_fin_save_entry_tx`：維修順便記的修繕費不能改金額、細項、門市（`from_repair`），日期與備註可以
+> · `admin_fin_delete_entry_tx`：那一筆不能在每月費用刪（`from_repair`），要到資產清冊刪維修紀錄
+> · 「連著」＝有一筆還沒刪的 `fin_asset_events`（repair）指著它、而且財產還沒被刪；財產刪掉就不再鎖
+>
 > ### 🆕 2026-12-06 增補 241（歸檔 `2026-12-06_財產履歷_移轉維修盤點.sql`）
 > **基準：`sql/applied/` 有 564 個檔案**。驗證 6/6 ＋ 行為 12/12（`sql/checks/2026-12-06_驗財產履歷.sql`），提交後查過線上、測試沒留資料。public 函式 516 → 520。
 > · 🆕 表 `fin_asset_events`（財產履歷，`kind ∈ move|repair|count`；移轉記 from/to 的門市或地點＋移完的 `location`／`custodian`；
