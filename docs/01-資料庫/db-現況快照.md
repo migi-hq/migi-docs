@@ -1,5 +1,15 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-06 增補 241（歸檔 `2026-12-06_財產履歷_移轉維修盤點.sql`）
+> **基準：`sql/applied/` 有 564 個檔案**。驗證 6/6 ＋ 行為 12/12（`sql/checks/2026-12-06_驗財產履歷.sql`），提交後查過線上、測試沒留資料。public 函式 516 → 520。
+> · 🆕 表 `fin_asset_events`（財產履歷，`kind ∈ move|repair|count`；移轉記 from/to 的門市或地點＋移完的 `location`／`custodian`；
+>   維修記 `vendor`／`content`／`amount`／`entry_id`（順便記的修繕費 → fin_entries）；盤點記 `count_id`／`result ∈ found|missing|damaged`；軟刪除）
+> · 🆕 表 `fin_asset_counts`（一次盤點：所屬門市 `store_id`、在哪盤 `place_store_id`／`place_id` 擇一、`count_date`）。在幾項、不在幾項不存數字，從履歷算
+> · 兩張表 RLS 開、0 policy，前端沒有表權限
+> · 🆕 `admin_fin_asset_move_tx(6)`（只換存放地點，所屬門市不變；已報廢的不能移）／`admin_fin_asset_repair_tx(6)`（可順便記 `ops_repair` 到所屬門市）／
+>   `admin_fin_asset_event_delete_tx(id)`（維修順便記的修繕費一起刪）／`admin_fin_count_tx(store, place, date, lines)`（那個地點使用中的財產要全部給結果）
+> · `admin_fin_assets_tx` 多回每項財產的 `events` 與每個地點最近一次盤點 `counts`（簽名沒變）
+>
 > ### 🆕 2026-12-06 增補 240（歸檔 `2026-12-06_地點主檔與財產卡欄位.sql`）
 > **基準：`sql/applied/` 有 563 個檔案**。驗證 8/8 ＋ 行為 12/12（`sql/checks/2026-12-06_驗地點主檔與財產卡.sql`），提交後查過線上、測試沒留資料。
 > · 🆕 表 `places`（地點主檔：倉庫／辦公室／其他，`kind ∈ warehouse|office|other`）；RLS 開、0 policy；同機構名稱不重複（`uq_places_name`）。**門市不在這張表**（在 `stores`）
