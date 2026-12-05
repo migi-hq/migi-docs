@@ -1,5 +1,10 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-06 增補 243（歸檔 `2026-12-06_費用清單回傳來源.sql`）
+> **基準：`sql/applied/` 有 566 個檔案**。驗證 3/3，提交後查過線上。函式數不變（520）。
+> · `admin_fin_range_tx` 每筆費用多回 `source`（manual／carried／import）；畫面的「來源」篩選另外用 `repair` 認出資產維修
+> · 當下分佈：費用 1,269 筆全部是 `import`（過去的帳都是 SQL 匯入的），manual 與 carried 都還是 0
+>
 > ### 🆕 2026-12-06 增補 242（歸檔 `2026-12-06_維修費在每月費用鎖住.sql`）
 > **基準：`sql/applied/` 有 565 個檔案**。驗證 4/4 ＋ 行為 9/9（`sql/checks/2026-12-06_驗維修費鎖住.sql`），提交後查過線上、測試沒留資料。函式數不變（520）。
 > · `admin_fin_range_tx` 每筆費用多回 `repair`（`asset_id`／`asset_code`／`asset_name`，不是維修費就是 null）
