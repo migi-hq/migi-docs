@@ -1,5 +1,14 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-06 增補 240（歸檔 `2026-12-06_地點主檔與財產卡欄位.sql`）
+> **基準：`sql/applied/` 有 563 個檔案**。驗證 8/8 ＋ 行為 12/12（`sql/checks/2026-12-06_驗地點主檔與財產卡.sql`），提交後查過線上、測試沒留資料。
+> · 🆕 表 `places`（地點主檔：倉庫／辦公室／其他，`kind ∈ warehouse|office|other`）；RLS 開、0 policy；同機構名稱不重複（`uq_places_name`）。**門市不在這張表**（在 `stores`）
+> · `fin_assets` 加 9 欄：存放地點 `place_store_id`（→ stores）／`place_id`（→ places），`fin_assets_one_place` 擋兩欄都填；
+>   財產卡 `supplier`／`brand_model`／`serial_no`／`warranty_until`／`invoice_no`／`custodian`／`tag_no`（`uq_fin_assets_tag_no` 同機構不重複）。
+>   `location` 改當「細部位置」。舊的 33 項存放地點補成所屬門市
+> · 🆕 `admin_places_tx()`／`admin_place_save_tx(6)`／`admin_place_delete_tx(id)`（還放著財產的不能刪）
+> · `admin_fin_asset_save_tx` 改簽名 14 → 22 參數（DROP 重建、授權補回 authenticated）；`admin_fin_assets_tx` 多回 `place_id`／`place_name`／七欄／`places`
+>
 > ### 🆕 2026-12-05 增補 239（歸檔 `2026-12-05_伯夷長勝車馬費改細項.sql`）
 > **基準：`sql/applied/` 有 562 個檔案**。驗證 3/3，提交後查過線上。只改資料：
 > 伯夷（網紅）兩筆 6,050、長勝（麻將桌廠商）10,000 從勞務費－律師及顧問改記廣告費－活動及贈品（`mkt_event`），名稱補上身分
