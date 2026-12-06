@@ -1,0 +1,285 @@
+<title>後台首頁三種版面</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  color-scheme: light;
+  --page-bg:#F6F5F4; --white:#FFFFFF; --field-bg:#F8F7F6; --ink:#2E2B2C;
+  --gray-1:#5C5754; --gray-2:#726D69; --gray-3:#ECEAE9; --gray-4:#F2F0EE;
+  --brand:#FAD6DC; --brand-tint:#FFECF1; --accent:#C2607A; --accent-deep:#974B5F;
+  --sf-bg:var(--page-bg); --sf-panel:var(--white); --sf-card:var(--white); --sf-raise:var(--field-bg);
+  --sf-line:var(--gray-3); --sf-text:var(--ink); --sf-text-2:var(--gray-1); --sf-mute:var(--gray-2);
+  --sf-sel:var(--brand); --sf-accent:var(--accent-deep);
+  --r-card:14px; --r-field:12px; --r-sm:8px; --r-pill:999px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#E9E6E3;color:var(--sf-text);font:14px/1.5 Inter,"Noto Sans TC","Microsoft JhengHei",sans-serif;padding-block:20px;padding-inline:16px}
+.pick{max-width:1240px;margin:0 auto 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pick h1{font-size:18px;margin:0 12px 0 0}
+.pick p{margin:0;color:var(--sf-mute);font-size:13px}
+/* 分段切換：同後台 .ui-seg（白底細框、選中黑底、高 34） */
+.seg{display:inline-flex;border:1px solid var(--sf-line);border-radius:var(--r-sm);background:var(--white);overflow:hidden;height:34px}
+.seg button{border:0;background:none;font:inherit;font-size:13px;padding:0 14px;cursor:pointer;color:var(--sf-text-2)}
+.seg button + button{border-left:1px solid var(--sf-line)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--white)}
+.frame{max-width:1240px;margin:0 auto;display:flex;min-height:720px;border-radius:12px;overflow:hidden;box-shadow:0 2px 14px rgba(46,43,44,.08);background:var(--sf-bg)}
+.side{width:200px;flex:none;background:var(--sf-panel);border-right:1px solid var(--sf-line);padding:18px 12px}
+.logo{font-weight:800;letter-spacing:.12em;font-size:20px;margin:0 8px 18px}
+.nav{display:flex;align-items:center;gap:10px;height:36px;padding:0 10px;border-radius:var(--r-sm);color:var(--sf-text-2);font-size:14px}
+.nav.on{background:var(--sf-sel);color:var(--ink);font-weight:600}
+.nav i{width:16px;height:16px;border:1.6px solid currentColor;border-radius:4px;opacity:.7}
+.grp{font-size:11px;color:var(--sf-mute);margin:14px 10px 4px;letter-spacing:.04em}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.top{height:60px;background:var(--white);border-bottom:1px solid var(--sf-line);display:flex;align-items:center;gap:14px;padding:0 24px}
+.top h2{font-size:18px;margin:0}
+.store{border:1px solid var(--sf-line);border-radius:var(--r-sm);padding:5px 12px;font-size:13px;color:var(--sf-text-2)}
+.search{margin-left:auto;display:flex;align-items:center;gap:8px;border:1px solid var(--sf-line);border-radius:var(--r-field);padding:7px 12px;width:300px;color:var(--sf-mute);font-size:13px;background:var(--sf-raise)}
+.body{padding:22px 24px 30px;display:flex;flex-direction:column;gap:18px}
+.card{background:var(--sf-card);border:1px solid var(--sf-line);border-radius:var(--r-card)}
+.sec-t{display:flex;align-items:center;gap:10px;margin:0 0 10px;flex-wrap:wrap}
+.sec-t h3{font-size:16px;margin:0}
+.sec-t small{color:var(--sf-mute);font-size:12px}
+.sec-t [data-x="seg"]{margin-left:auto}
+.num{font-variant-numeric:tabular-nums}
+.up{color:var(--sf-text);font-size:12px}
+.dn{color:var(--sf-accent);font-size:12px}
+.flat{color:var(--sf-mute);font-size:12px}
+.more{color:var(--sf-text-2);font-size:13px;text-decoration:none;border-bottom:1px solid var(--sf-line)}
+
+.todo{display:flex;align-items:center;gap:14px;padding:13px 18px;border-top:1px solid var(--sf-line);cursor:pointer}
+.todo:first-child{border-top:0}
+.todo:hover{background:var(--sf-raise)}
+.todo b{min-width:34px;height:26px;border-radius:var(--r-pill);background:var(--brand);display:inline-flex;align-items:center;justify-content:center;font-size:13px}
+.todo span{flex:1}
+.todo em{font-style:normal;color:var(--sf-mute);font-size:12px}
+.todo .go{flex:none;color:var(--sf-mute)}
+
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.tile{padding:16px 18px}
+.k{color:var(--sf-text-2);font-size:13px}
+.tile .v{font-size:28px;font-weight:700;margin:4px 0 2px}
+.c{font-size:12px;color:var(--sf-mute)}
+
+.two{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;align-items:start}
+.tiles2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.tiles2 .tile{border-top:1px solid var(--sf-line)}
+.tiles2 .tile:nth-child(odd){border-right:1px solid var(--sf-line)}
+.tiles2 .tile:nth-child(-n+2){border-top:0}
+.chart{padding:16px 18px 10px;border-top:1px solid var(--sf-line)}
+.chart svg{width:100%;height:150px;display:block}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--sf-mute);margin-top:4px}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+
+.hello{font-size:22px;font-weight:600;line-height:1.45;margin:2px 0 0}
+.hello .hl{background:linear-gradient(transparent 58%,var(--brand) 58%);padding:0 2px}
+.hello-s{color:var(--sf-mute);font-size:13px;margin:2px 0 0}
+.strip{display:flex;flex-wrap:wrap}
+.strip > div{flex:1 1 140px;padding:14px 18px;border-left:1px solid var(--sf-line)}
+.strip > div:first-child{border-left:0}
+.strip .v{font-size:22px;font-weight:700}
+.cards3{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.tcard{padding:16px 18px;display:flex;flex-direction:column;gap:6px;cursor:pointer}
+.tcard:hover{border-color:var(--sf-text)}
+.tcard .n{font-size:30px;font-weight:700}
+.tcard .l{font-size:14px}
+.tcard .g{color:var(--sf-mute);font-size:12px;margin-top:auto}
+.live{display:flex;gap:24px;flex-wrap:wrap;padding:14px 18px;align-items:center}
+.live b{font-size:20px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--accent);display:inline-block;margin-right:6px}
+.nodata{padding:10px 14px;border-radius:var(--r-sm);background:var(--sf-raise);color:var(--sf-text-2);font-size:12.5px;margin-top:10px}
+.note{max-width:1240px;margin:14px auto 0;color:var(--sf-mute);font-size:12.5px;line-height:1.7}
+[hidden]{display:none!important}
+@media (max-width:900px){.side{display:none}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:1fr}.search{width:auto}.sec-t [data-x="seg"]{margin-left:0}}
+</style>
+
+<div class="pick">
+  <h1>後台首頁 · 三種版面</h1>
+  <div class="seg" id="layout" role="group" aria-label="版面">
+    <button type="button" data-v="a" aria-pressed="true">A　待辦在上</button>
+    <button type="button" data-v="b" aria-pressed="false">B　左右兩欄</button>
+    <button type="button" data-v="c" aria-pressed="false">C　一句話摘要</button>
+  </div>
+  <p id="desc"></p>
+</div>
+
+<div class="frame">
+  <aside class="side">
+    <div class="logo">MIGI</div>
+    <div class="nav on"><i></i>首頁</div>
+    <div class="grp">CRM　會員經營</div>
+    <div class="nav"><i></i>會員</div><div class="nav"><i></i>會員等級</div><div class="nav"><i></i>優惠券</div><div class="nav"><i></i>同桌評價</div>
+    <div class="grp">POS　門市營運</div>
+    <div class="nav"><i></i>銷售摘要</div><div class="nav"><i></i>場次查詢</div><div class="nav"><i></i>智慧計分板</div>
+    <div class="grp">ERP 輕量</div>
+    <div class="nav"><i></i>每月費用登記</div><div class="nav"><i></i>每月損益</div><div class="nav"><i></i>資產清冊</div>
+  </aside>
+  <div class="main">
+    <header class="top">
+      <h2>首頁</h2>
+      <span class="store">MAYU 高雄自由店 ▾</span>
+      <div class="search">⌕　搜尋手機、名字、單號、財產編號</div>
+    </header>
+
+    <!-- ===== A ===== -->
+    <div class="body" data-p="a">
+      <div>
+        <div class="sec-t"><h3>要處理的事</h3><small>4 件 · 點了直接去處理</small></div>
+        <div class="card">
+          <div class="todo"><b>2</b><span>同桌評價有人檢舉</span><em>最早 12/05 22:14</em><span class="go">›</span></div>
+          <div class="todo"><b>1</b><span>智慧計分板異常</span><em>A1-3 離線 2 小時</em><span class="go">›</span></div>
+          <div class="todo"><b>1</b><span>配桌湊滿了但還沒帶到桌</span><em>等了 18 分鐘</em><span class="go">›</span></div>
+          <div class="todo"><b>3</b><span>這個月還沒登記的固定費用</span><em>店租、網路費、加盟月費</em><span class="go">›</span></div>
+        </div>
+      </div>
+      <div>
+        <div class="sec-t"><h3>今天的數字</h3><small data-x="when"></small><span data-x="seg"></span></div>
+        <div class="tiles" data-x="tiles" data-cls="card tile"></div>
+        <div data-x="nodata"></div>
+      </div>
+      <div><a class="more" href="#a">看其他期間、更多數字 → 銷售摘要</a></div>
+    </div>
+
+    <!-- ===== B ===== -->
+    <div class="body" data-p="b" hidden>
+      <div class="two">
+        <div>
+          <div class="sec-t"><h3>今天的數字</h3><small data-x="when"></small><span data-x="seg"></span></div>
+          <div class="card">
+            <div class="tiles2" data-x="tiles" data-cls="tile"></div>
+            <div class="chart">
+              <div class="sec-t" style="margin:0 0 4px"><small>營收累計，每小時</small></div>
+              <svg viewBox="0 0 600 150" preserveAspectRatio="none" aria-label="今天與比較日的營收累計">
+                <line x1="0" y1="140" x2="600" y2="140" stroke="var(--sf-line)"/>
+                <line x1="0" y1="90" x2="600" y2="90" stroke="var(--sf-line)" stroke-dasharray="3 4"/>
+                <line x1="0" y1="40" x2="600" y2="40" stroke="var(--sf-line)" stroke-dasharray="3 4"/>
+                <polyline id="cmpLine" fill="none" stroke="var(--gray-2)" stroke-width="2" stroke-dasharray="5 5" points=""/>
+                <polyline fill="none" stroke="var(--accent)" stroke-width="3" points="0,140 50,137 100,133 150,124 200,111 250,98 300,86 350,76"/>
+                <circle cx="350" cy="76" r="4.5" fill="var(--accent)"/>
+                <text x="358" y="70" font-size="12" fill="var(--sf-text)">$8,420</text>
+              </svg>
+              <div class="legend"><span><i style="background:var(--accent)"></i>今天</span><span id="cmpLegend"></span></div>
+            </div>
+          </div>
+          <div data-x="nodata"></div>
+        </div>
+        <div>
+          <div class="sec-t"><h3>要處理的事</h3><small>4 件</small></div>
+          <div class="card">
+            <div class="todo"><b>2</b><span>評價檢舉</span><span class="go">›</span></div>
+            <div class="todo"><b>1</b><span>計分板異常<br><em>A1-3 離線 2 小時</em></span><span class="go">›</span></div>
+            <div class="todo"><b>1</b><span>配桌還沒帶桌<br><em>等了 18 分鐘</em></span><span class="go">›</span></div>
+            <div class="todo"><b>3</b><span>固定費用沒登記<br><em>店租、網路費、加盟月費</em></span><span class="go">›</span></div>
+          </div>
+          <div class="sec-t" style="margin-top:18px"><h3>現在店裡</h3></div>
+          <div class="card live"><span><span class="dot"></span><b class="num">5</b> / 14 桌在打</span><span><b class="num">3</b> 人在等配桌</span></div>
+        </div>
+      </div>
+      <div><a class="more" href="#b">看其他期間、更多數字 → 銷售摘要</a></div>
+    </div>
+
+    <!-- ===== C ===== -->
+    <div class="body" data-p="c" hidden>
+      <div>
+        <p class="hello" id="hello"></p>
+        <p class="hello-s">12/06（六）· MAYU 高雄自由店</p>
+      </div>
+      <div class="cards3">
+        <div class="card tcard"><span class="n num">2</span><span class="l">同桌評價有人檢舉</span><span class="g">去處理 ›</span></div>
+        <div class="card tcard"><span class="n num">1</span><span class="l">智慧計分板異常</span><span class="g">A1-3 離線 2 小時 ›</span></div>
+        <div class="card tcard"><span class="n num">1</span><span class="l">配桌還沒帶到桌</span><span class="g">等了 18 分鐘 ›</span></div>
+        <div class="card tcard"><span class="n num">3</span><span class="l">固定費用還沒登記</span><span class="g">店租、網路費、加盟月費 ›</span></div>
+      </div>
+      <div>
+        <div class="sec-t"><h3>今天的數字</h3><small data-x="when"></small><span data-x="seg"></span></div>
+        <div class="card strip" data-x="strip"></div>
+        <div data-x="nodata"></div>
+      </div>
+      <div><a class="more" href="#c">看其他期間、更多數字 → 銷售摘要</a></div>
+    </div>
+  </div>
+</div>
+
+<p class="note">數字都是範例。比較一律算到「同一個時間點」為止（今天到 15:20，就拿比較日的 00:00～15:20），不拿今天的一半去比人家一整天 —— Square 曾經這樣做，被店家抱怨早上永遠看起來在退步。比較的選擇這台電腦會記住。</p>
+
+<script>
+/* 範例數字：今天到 15:20 */
+const TODAY = { rev: 8420, guests: 23, util: 41, fresh: 2 };
+const CMP = {
+  yday: { btn: '昨天', name: '昨天（五）', rev: 6230, guests: 17, util: 33, fresh: 1, full: '$11,280',
+          pts: '0,140 50,139 100,136 150,131 200,122 250,112 300,102 350,92 400,80 450,70 500,60 550,52 600,46' },
+  week: { btn: '上週同一天', name: '上週六 11/29', rev: 7518, guests: 20, util: 46, fresh: 2, full: '$13,960',
+          pts: '0,140 50,138 100,135 150,128 200,118 250,104 300,92 350,80 400,62 450,48 500,34 550,22 600,14' },
+  year: { btn: '去年同一天', name: '去年 12/06', rev: null }
+};
+const KPIS = [
+  ['rev', '營收', (v) => '$' + v.toLocaleString(), (a, b) => pct(a, b)],
+  ['guests', '來客', (v) => String(v), (a, b) => cnt(a - b, '')],
+  ['util', '桌時使用率', (v) => v + '%', (a, b) => cnt(a - b, ' 點')],
+  ['fresh', '新客', (v) => String(v), (a, b) => cnt(a - b, '')],
+];
+function pct(a, b) { const d = Math.round((a - b) / b * 100); return d === 0 ? ['flat', '持平'] : [d > 0 ? 'up' : 'dn', (d > 0 ? '▲ ' : '▼ ') + Math.abs(d) + '%']; }
+function cnt(d, u) { return d === 0 ? ['flat', '持平'] : [d > 0 ? 'up' : 'dn', (d > 0 ? '▲ ' : '▼ ') + Math.abs(d) + u]; }
+
+let cmp = 'week';
+try { const s = localStorage.getItem('homeCmp'); if (CMP[s]) cmp = s; } catch (e) {}
+
+function segHtml() {
+  return '<div class="seg" role="group" aria-label="跟哪一天比">' +
+    Object.entries(CMP).map(([k, c]) => `<button type="button" data-cmp="${k}" aria-pressed="${k === cmp}">${c.btn}</button>`).join('') + '</div>';
+}
+function render() {
+  const c = CMP[cmp], has = c.rev != null;
+  document.querySelectorAll('[data-x="when"]').forEach((e) => e.textContent = `12/06（六）到 15:20 · 跟${c.name} 同一時間比`);
+  document.querySelectorAll('[data-x="seg"]').forEach((e) => e.innerHTML = segHtml());
+  const line = (k, fmt, diff) => {
+    if (!has) return '<span class="flat">—</span>';
+    const [cls, t] = diff(TODAY[k], c[k]);
+    return `<span class="${cls}">${t}</span>　${c.name.split(' ')[0]} ${fmt(c[k])}`;
+  };
+  document.querySelectorAll('[data-x="tiles"]').forEach((box) => {
+    box.innerHTML = KPIS.map(([k, label, fmt, diff]) =>
+      `<div class="${box.dataset.cls}"><div class="k">${label}</div><div class="v num">${fmt(TODAY[k])}</div><div class="c">${line(k, fmt, diff)}</div></div>`).join('');
+  });
+  document.querySelectorAll('[data-x="strip"]').forEach((box) => {
+    box.innerHTML = KPIS.map(([k, label, fmt, diff]) => {
+      const d = has ? diff(TODAY[k], c[k]) : ['flat', '—'];
+      return `<div><div class="k">${label}</div><div class="v num">${fmt(TODAY[k])}</div><span class="${d[0]}">${d[1]}</span></div>`;
+    }).join('') + '<div><div class="k">現在店裡</div><div class="v num">5 / 14 桌</div><span class="flat">3 人等配桌</span></div>';
+  });
+  document.querySelectorAll('[data-x="nodata"]').forEach((e) => {
+    e.innerHTML = has ? '' : '<div class="nodata">去年 12/06 沒有每天的資料：上線前的營收是手動補的，只到月份。上線滿一年之後這個選項才有數字。</div>';
+  });
+  document.getElementById('cmpLine').setAttribute('points', has ? c.pts : '');
+  document.getElementById('cmpLegend').innerHTML = has ? `<i style="background:var(--gray-2)"></i>${c.name}（全天 ${c.full}）` : '';
+  const hl = document.getElementById('hello');
+  if (has) {
+    const d = Math.round((TODAY.rev - c.rev) / c.rev * 100);
+    hl.innerHTML = `今天到 15:20 營收 <span class="hl num">$8,420</span>，比${c.name.split(' ')[0]}同一時間${d >= 0 ? '多' : '少'} ${Math.abs(d)}%；有 <span class="hl">4 件事</span>等你處理。`;
+  } else {
+    hl.innerHTML = `今天到 15:20 營收 <span class="hl num">$8,420</span>；有 <span class="hl">4 件事</span>等你處理。`;
+  }
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-cmp]'); if (!b) return;
+  cmp = b.dataset.cmp; try { localStorage.setItem('homeCmp', cmp); } catch (err) {}
+  render();
+});
+
+const D = {
+  a: '待辦一整條放最上面，下面四格今天的數字。最接近 Shopify 首頁：先處理事情、再看數字。',
+  b: '左邊數字加一條「今天對比較日」的營收累計線，右邊待辦與「現在店裡」。接近 Square、Toast 的首頁。',
+  c: '最上面一句話講完今天，待辦做成大卡片，數字收成一條。資訊最少、最好掃。'
+};
+const lay = document.querySelectorAll('#layout button');
+function show(v) {
+  lay.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
+  document.querySelectorAll('[data-p]').forEach((p) => p.hidden = p.dataset.p !== v);
+  document.getElementById('desc').textContent = D[v];
+  try { localStorage.setItem('homeLayout', v); } catch (e) {}
+}
+lay.forEach((b) => b.addEventListener('click', () => show(b.dataset.v)));
+let v0 = 'a';
+const h = location.hash.slice(1);
+if (D[h]) v0 = h; else { try { const s = localStorage.getItem('homeLayout'); if (D[s]) v0 = s; } catch (e) {} }
+render();
+show(v0);
+</script>
