@@ -1613,7 +1613,12 @@ migi github/           ← Claude Code 的 project folder 選這層
           ```
           🔴 報表與清單上不要用滑桿；分段切換旁邊要擺下拉時，兩個都要同高（34）、站在頁面底色上要白底細框
           （`.pl-head .sp-btn`，`migi-admin` 4b358b2）
-        · 點側邊欄「報表」一律回到總覽（12-06「點了報表沒反應」：在每月損益這種報表連結裡點它原本留在同一份）
+        · 🆕 **12-06 側邊欄拿掉「報表」，總覽八格搬到「首頁」**（使用者：「報表這是做啥的，可以精簡嗎」→ 照建議，`migi-admin` e8272e4）：
+          首頁就是預設落地頁，點一格開那一份報表；每一份報表在頂列寫自己的名稱。
+          「報表目標」改名「**營運目標**」，跟 LINE 日報、系統健康一起搬到「系統」組。
+          舊連結 `?nav=reports` 沒指定哪一份（含 LINE 日報只帶 `d=`）一律落在首頁；首頁網址寫 `nav=home`。
+          報表元件只有一個（`Reports.jsx`），開著 overview ＝ 首頁、其餘 ＝ reports（`App.jsx` 的 `onRep` 切 nav）
+          · 比較、指標、天週月、熱度、含不含攤提都是同一種分段切換 `.ui-seg`（`Reports.jsx` 的 `Seg`）
         · 🆕 **「要不要連停用的／除帳的也列出來」一律用狀態下拉**（12-06 使用者從三版預覽選 B，`migi-admin` d7aae8f；
           預覽 https://claude.ai/artifact/WReyWi6KNC5TFqjZ1wTaQf）：資產清冊「使用中 ▼」＝使用中 N／已除帳 N／全部狀態 N，預設使用中，
           跟「全部類別」同一支 `FilterMenu`（選填 `n`／`allCount` 數量、`allLast`「全部」放最後、`flat` 不粗體）。
