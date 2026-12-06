@@ -1632,6 +1632,12 @@ migi github/           ← Claude Code 的 project folder 選這層
           「報表目標」改名「**營運目標**」，跟 LINE 日報、系統健康一起搬到「系統」組。
           舊連結 `?nav=reports` 沒指定哪一份（或 r=overview）落在首頁；首頁網址寫 `nav=home`。首頁是 `pages/Home.jsx`，報表頁是 `Reports.jsx`
           · 比較、指標、天週月、熱度、含不含攤提、首頁的比較日都是同一種分段切換 `.ui-seg`（共用 `lib/Seg.jsx`）
+        · 🆕 **12-06 側邊欄「成績」加麻將報表七份**（使用者：「參考世界級競賽系統」→ 預覽看完「都做」，`migi-admin` a3a7a50，
+          `sql/applied/2026-12-06_麻將報表.sql` 5/5；預覽 https://claude.ai/artifact/5efq6Y3Mj2PgjhPKVfWZvn）：
+          牌型統計／胡牌結構／選手數據榜／莊家與連莊／座位與公平性／對局節奏／紀錄榜（參考 M.League 與天鳳的數據項目）。
+          畫面 `pages/Mahjong.jsx`，報表 key `mj_*`（改 key 會讓存的網址失效），後端 `admin_mahjong_report_tx` 一次回七份。
+          🔴 一局、台數、規定局數、名次門檻**跟會員 App 共用定義**，不要在這支另寫一份；有測試帳號的場次整場排除、好友練習賽不算。
+          期間多「全部」（`MJ_FIRST` ＝ 2026-09-25 計分板上線）；打開時期間還是「今天」就自動換成全部；沒有「比較」
         · 🆕 **「要不要連停用的／除帳的也列出來」一律用狀態下拉**（12-06 使用者從三版預覽選 B，`migi-admin` d7aae8f；
           預覽 https://claude.ai/artifact/WReyWi6KNC5TFqjZ1wTaQf）：資產清冊「使用中 ▼」＝使用中 N／已除帳 N／全部狀態 N，預設使用中，
           跟「全部類別」同一支 `FilterMenu`（選填 `n`／`allCount` 數量、`allLast`「全部」放最後、`flat` 不粗體）。

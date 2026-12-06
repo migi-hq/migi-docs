@@ -1,5 +1,12 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-06 增補 248（歸檔 `2026-12-06_麻將報表.sql`）
+> **基準：`sql/applied/` 有 571 個檔案**。驗證 5/5（③ 正對照：函式算的 6,722 局 ＝ 不經過函式自己數的），提交後查過線上。函式 523 → 525。
+> · 🆕 `admin_mahjong_report_tx(p_from, p_to, p_store)`（DEFINER、`can('ops.read')`、只給 authenticated）→ `_mahjong_report_core`（前端叫不到）
+>   一次回七份：patterns／structure＋tai_dist／players＋overall／dealer＋renz_dist／seats／pace／records
+> · 定義跟會員 App 同一套：一局 ＝ 胡、自摸、流局、包牌（同 `_member_hand_counts`）、台數 `_hand_tai_total`、規定局數 `_hand_min_count()`、名次 5 場
+> · 範圍：開打營業日在期間內；排除好友練習賽、虛擬門市、**有測試帳號的場次整場**
+>
 > ### 🆕 2026-12-06 增補 247（歸檔 `2026-12-06_首頁計分板只算牌局中斷線與全域搜尋.sql`）
 > **基準：`sql/applied/` 有 570 個檔案**。驗證 6/6（④ 是資訊格：自由店沒在牌局裡卻離線的平板 4 台），提交後查過線上。函式 522 → 523。
 > · `admin_home_tx` 的 `todo.devices` 改成只算「坐在開著的牌局裡、超過 10 分鐘沒回報」的平板或手機（第一版連沒在用的平板也算，首頁會永遠掛著 4 台）

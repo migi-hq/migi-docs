@@ -1,0 +1,242 @@
+<title>麻將報表七份</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  color-scheme: light;
+  --page-bg:#F6F5F4; --white:#FFFFFF; --field-bg:#F8F7F6; --ink:#2E2B2C;
+  --gray-1:#5C5754; --gray-2:#726D69; --gray-3:#ECEAE9; --gray-4:#F2F0EE;
+  --brand:#FAD6DC; --brand-tint:#FFECF1; --accent:#C2607A; --accent-deep:#974B5F;
+  --sf-bg:var(--page-bg); --sf-panel:var(--white); --sf-card:var(--white); --sf-raise:var(--field-bg);
+  --sf-line:var(--gray-3); --sf-text:var(--ink); --sf-text-2:var(--gray-1); --sf-mute:var(--gray-2); --sf-sel:var(--brand); --sf-accent:var(--accent-deep);
+}
+*{box-sizing:border-box}
+body{margin:0;background:#E9E6E3;color:var(--sf-text);font:14px/1.5 Inter,"Noto Sans TC","Microsoft JhengHei",sans-serif;padding-block:20px;padding-inline:16px}
+.frame{max-width:1280px;margin:0 auto;display:flex;min-height:760px;border-radius:12px;overflow:hidden;box-shadow:0 2px 14px rgba(46,43,44,.08);background:var(--sf-bg)}
+.side{width:210px;flex:none;background:var(--sf-panel);border-right:1px solid var(--sf-line);padding:18px 12px}
+.logo{font-weight:800;letter-spacing:.12em;font-size:20px;margin:0 8px 14px}
+.grp{font-size:11px;color:var(--sf-mute);margin:14px 10px 4px;letter-spacing:.04em}
+.nav{display:flex;align-items:center;gap:10px;height:34px;padding:0 10px;border-radius:8px;color:var(--sf-text-2);font-size:14px;cursor:pointer;width:100%;border:0;background:none;font-family:inherit;text-align:left}
+.nav:hover{background:var(--sf-raise)}
+.nav.on{background:var(--sf-sel);color:var(--ink);font-weight:600}
+.nav .ic{width:14px;display:inline-flex;justify-content:center;opacity:.7;font-size:11px}
+.nav.old{opacity:.55;cursor:default}
+.nav.old:hover{background:none}
+.new{margin-left:auto;font-size:10px;background:var(--ink);color:var(--white);border-radius:999px;padding:1px 6px}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.top{height:60px;background:var(--white);border-bottom:1px solid var(--sf-line);display:flex;align-items:center;gap:14px;padding:0 24px}
+.top h2{font-size:18px;margin:0}
+.pickbtn{border:1px solid var(--sf-line);border-radius:8px;padding:5px 12px;font-size:13px;color:var(--sf-text-2);background:var(--white)}
+.body{padding:20px 24px 30px;display:flex;flex-direction:column;gap:16px}
+.sub{color:var(--sf-mute);font-size:12.5px}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{border-radius:999px;padding:6px 14px;background:var(--gray-4);font-size:13px;color:var(--sf-text-2)}
+.pill b{color:var(--sf-text);font-size:15px;margin-left:4px;font-variant-numeric:tabular-nums}
+.pill.dark{background:var(--ink);color:#fff}.pill.dark b{color:#fff}
+.card{background:var(--sf-card);border:1px solid var(--sf-line);border-radius:14px;padding:16px 18px}
+.card h3{margin:0 0 10px;font-size:15px}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+th{font-weight:600;color:var(--sf-mute);font-size:12px;text-align:right;padding:6px 10px;border-bottom:1px solid var(--sf-line);white-space:nowrap}
+td{padding:7px 10px;border-bottom:1px solid var(--gray-4);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+td.l{text-align:left;white-space:normal}
+tr:last-child td{border-bottom:0}
+.bar{display:inline-block;height:8px;border-radius:4px;background:var(--accent);vertical-align:middle}
+.barcell{width:34%}
+.barcell span{display:inline-block;width:44px;text-align:right;margin-right:8px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.kpi{background:var(--sf-card);border:1px solid var(--sf-line);border-radius:14px;padding:14px 16px}
+.kpi .k{color:var(--sf-text-2);font-size:13px}.kpi .v{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}.kpi .c{font-size:12px;color:var(--sf-mute)}
+.hist{display:flex;align-items:flex-end;gap:6px;height:170px;padding-top:10px}
+.hist div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:11px;color:var(--sf-mute);font-variant-numeric:tabular-nums}
+.hist i{display:block;width:100%;background:var(--accent);border-radius:4px 4px 0 0}
+.hist em{font-style:normal;color:var(--sf-text);font-size:11px;margin-bottom:3px}
+.hist small{margin-top:4px;color:var(--sf-text-2)}
+.stack{display:flex;height:28px;border-radius:8px;overflow:hidden;margin:6px 0 8px}
+.stack div{display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--ink);white-space:nowrap;overflow:hidden}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--sf-text-2)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle}
+.note{background:var(--sf-raise);border-radius:8px;padding:10px 12px;color:var(--sf-text-2);font-size:12.5px;line-height:1.6}
+.mute{color:var(--sf-mute)}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:999px;background:var(--gray-4);color:var(--sf-text-2);margin-left:6px}
+.footnote{max-width:1280px;margin:14px auto 0;color:var(--sf-mute);font-size:12.5px;line-height:1.7}
+[hidden]{display:none!important}
+@media (max-width:900px){.side{display:none}.grid2,.grid4{grid-template-columns:1fr 1fr}}
+</style>
+
+<div class="frame">
+  <aside class="side">
+    <div class="logo">MIGI</div>
+    <div class="grp">成績</div>
+    <div class="nav old"><span class="ic">▭</span>智慧計分板</div>
+    <div class="nav old"><span class="ic">○</span>計分規則</div>
+    <div class="nav old"><span class="ic">○</span>對局更正</div>
+    <button class="nav" data-r="patterns"><span class="ic">▮</span>牌型統計<span class="new">新</span></button>
+    <button class="nav" data-r="structure"><span class="ic">▮</span>胡牌結構<span class="new">新</span></button>
+    <button class="nav" data-r="players"><span class="ic">▮</span>選手數據榜<span class="new">新</span></button>
+    <button class="nav" data-r="dealer"><span class="ic">▮</span>莊家與連莊<span class="new">新</span></button>
+    <button class="nav" data-r="seats"><span class="ic">▮</span>座位與公平性<span class="new">新</span></button>
+    <button class="nav" data-r="pace"><span class="ic">▮</span>對局節奏<span class="new">新</span></button>
+    <button class="nav" data-r="records"><span class="ic">▮</span>紀錄榜<span class="new">新</span></button>
+    <div class="nav old"><span class="ic">○</span>排行榜與指標</div>
+    <div class="nav old"><span class="ic">○</span>公平性</div>
+    <div class="nav old"><span class="ic">○</span>牌譜</div>
+  </aside>
+  <div class="main">
+    <header class="top"><h2 id="title"></h2><span class="pickbtn">MAYU 高雄自由店 ▾</span><span class="pickbtn">全部期間 2026/09/25 – 12/06 ▾</span></header>
+
+    <!-- ① 牌型統計 -->
+    <div class="body" data-p="patterns">
+      <div class="pills"><span class="pill dark">有選牌型的胡牌<b>6,185</b></span><span class="pill">沒台（沒選任何牌型）<b>1,423</b></span><span class="pill">用數字鍵打台數<b>295</b></span></div>
+      <div class="card"><h3>每個牌型出現幾次</h3>
+        <div class="wrap"><table id="patTable"><thead><tr><th>牌型</th><th>台數</th><th>出現局數</th><th class="barcell" style="text-align:left">佔有選牌型的胡牌</th><th>那一局平均台數</th></tr></thead><tbody></tbody></table></div>
+      </div>
+      <p class="sub">只算有選牌型的胡牌；用數字鍵直接打台數的局沒有牌型資料，不在分母裡。一局有好幾個牌型時，每個牌型各算一次。</p>
+    </div>
+
+    <!-- ② 胡牌結構 -->
+    <div class="body" data-p="structure" hidden>
+      <div class="grid4">
+        <div class="kpi"><div class="k">局數</div><div class="v">6,814</div><div class="c">300 將，每將平均 22.7 局</div></div>
+        <div class="kpi"><div class="k">平均台數</div><div class="v">2.77</div><div class="c">胡牌的局</div></div>
+        <div class="kpi"><div class="k">最大台</div><div class="v">36</div><div class="c">11/17 A1</div></div>
+        <div class="kpi"><div class="k">流局率</div><div class="v">4.7%</div><div class="c">322 局</div></div>
+      </div>
+      <div class="card"><h3>一局怎麼結束</h3>
+        <div class="stack">
+          <div style="width:70.2%;background:var(--brand)">放槍胡 70.2%</div>
+          <div style="width:24.9%;background:var(--accent);color:#fff">自摸 24.9%</div>
+          <div style="width:4.7%;background:var(--gray-3)">流局</div>
+          <div style="width:0.2%;background:var(--ink)"></div>
+        </div>
+        <div class="legend"><span><i style="background:var(--brand)"></i>放槍胡 4,782</span><span><i style="background:var(--accent)"></i>自摸 1,698</span><span><i style="background:var(--gray-3)"></i>流局 322</span><span><i style="background:var(--ink)"></i>包牌 12</span></div>
+      </div>
+      <div class="card"><h3>胡牌的局，幾台最多</h3><div class="hist" id="taiHist"></div></div>
+    </div>
+
+    <!-- ③ 選手數據榜 -->
+    <div class="body" data-p="players" hidden>
+      <div class="pills"><span class="pill dark">上榜<b>181</b> 人</span><span class="pill">規定局數<b>30</b> 局</span><span class="pill">全店胡牌率<b>23.8%</b></span><span class="pill">全店放槍率<b>17.5%</b></span><span class="pill">自摸佔胡牌<b>26.5%</b></span></div>
+      <div class="card"><h3>依胡牌率排序（前 12 名）</h3>
+        <div class="wrap"><table id="plTable"><thead><tr><th>客人</th><th>局數</th><th>場數</th><th>胡牌率</th><th>自摸佔胡牌</th><th>放槍率</th><th>平均台數</th><th>平均順位</th><th>首位率</th><th>連對率</th></tr></thead><tbody></tbody></table></div>
+      </div>
+      <p class="sub">局數跟會員 App 同一個定義（胡、自摸、流局、包牌，咔啦碰與分紅不算）；規定局數同排行榜 30 局。名次類的欄位要打滿 5 場才算（同成績頁），目前大部分人只打過 1～2 場，所以是「—」。</p>
+    </div>
+
+    <!-- ④ 莊家與連莊 -->
+    <div class="body" data-p="dealer" hidden>
+      <div class="grid4">
+        <div class="kpi"><div class="k">莊家胡牌率</div><div class="v">26.2%</div><div class="c">閒家 23.0%（多 3.2 點）</div></div>
+        <div class="kpi"><div class="k">莊家放槍率</div><div class="v">17.6%</div><div class="c">閒家 17.5%</div></div>
+        <div class="kpi"><div class="k">有連莊的局</div><div class="v">30.9%</div><div class="c">2,105 / 6,814 局</div></div>
+        <div class="kpi"><div class="k">最長連莊</div><div class="v">連 7</div><div class="c">甫 · 10/16 A2</div></div>
+      </div>
+      <div class="card"><h3>打到連幾的局有多少</h3><div class="hist" id="renzHist"></div></div>
+      <p class="sub">胡牌率與放槍率是「每一局裡，這個位置的人胡（放槍）的機率」；閒家是三家平均。</p>
+    </div>
+
+    <!-- ⑤ 座位與公平性 -->
+    <div class="body" data-p="seats" hidden>
+      <div class="pills"><span class="pill dark">打完的將<b>201</b></span><span class="pill">每個位置的首位率理論上是<b>25%</b></span></div>
+      <div class="card"><h3>以起莊的人為東，四個位置的成績</h3>
+        <div class="wrap"><table><thead><tr><th>位置</th><th>平均順位</th><th>首位率</th><th>胡牌率</th><th>每將平均積分</th></tr></thead><tbody>
+          <tr><td>東（起莊）</td><td>2.50</td><td>25.9%</td><td>24.3%</td><td>−2</td></tr>
+          <tr><td>南</td><td>2.53</td><td>23.4%</td><td>23.2%</td><td>−38</td></tr>
+          <tr><td>西</td><td>2.47</td><td>24.4%</td><td>23.5%</td><td>−9</td></tr>
+          <tr><td>北</td><td>2.46</td><td>26.9%</td><td>24.3%</td><td>+50</td></tr>
+        </tbody></table></div>
+      </div>
+      <div class="note">看不出座位偏差：四個位置的首位率都在 25% 上下 2 點以內，而 201 將的正常起伏大約是 ±3 點。將數越多這張表越準；如果哪天某個位置一直差 5 點以上，才值得查是不是選位置的方式有問題。</div>
+    </div>
+
+    <!-- ⑥ 對局節奏 -->
+    <div class="body" data-p="pace" hidden>
+      <div class="grid4">
+        <div class="kpi"><div class="k">每局</div><div class="v">2.7 分</div><div class="c">中位數</div></div>
+        <div class="kpi"><div class="k">每將</div><div class="v">65 分</div><div class="c">中位數，平均 22.7 局</div></div>
+        <div class="kpi"><div class="k">按確認要等</div><div class="v">3 秒</div><div class="c">中位數；九成在 11 秒內</div></div>
+        <div class="kpi"><div class="k">最慢的桌</div><div class="v">A4</div><div class="c">每局 3.0 分</div></div>
+      </div>
+      <div class="card"><h3>每一桌（100 局以上才列）</h3>
+        <div class="wrap"><table><thead><tr><th>桌</th><th>局數</th><th>每局中位數</th></tr></thead><tbody>
+          <tr><td>A1</td><td>3,871</td><td>2.8 分</td></tr>
+          <tr><td>A2</td><td>1,637</td><td>2.7 分</td></tr>
+          <tr><td>A3</td><td>667</td><td>2.7 分</td></tr>
+          <tr><td>A4</td><td>223</td><td>3.0 分</td></tr>
+          <tr><td>A5</td><td>138</td><td>2.7 分</td></tr>
+        </tbody></table></div>
+      </div>
+      <p class="sub">一局的時間 ＝ 跟上一局入帳的間隔；超過 30 分鐘的（中間休息、吃飯）不算。可以拿來排包桌的時間、估一將要預留多久。</p>
+    </div>
+
+    <!-- ⑦ 紀錄榜 -->
+    <div class="body" data-p="records" hidden>
+      <div class="grid2">
+        <div class="card"><h3>單局最大台</h3>
+          <div class="wrap"><table><thead><tr><th>台數</th><th>客人</th><th>牌型</th><th>日期</th></tr></thead><tbody>
+            <tr><td><b>36</b></td><td class="l">Chan<span class="tag">自摸</span></td><td class="l">邊張單吊中洞、全紅、豹子、自摸</td><td>11/17 A1</td></tr>
+            <tr><td><b>27</b></td><td class="l">Y</td><td class="l">混一色、東南西北、中發白、豹子</td><td>11/17 A1</td></tr>
+            <tr><td><b>24</b></td><td class="l">Y<span class="tag">自摸</span></td><td class="l">混一色、東南西北、中發白、豹子、自摸</td><td>10/19 A1</td></tr>
+            <tr><td><b>18</b></td><td class="l">Y</td><td class="l">混一色、中發白、豹子</td><td>11/02 A1</td></tr>
+            <tr><td><b>18</b></td><td class="l">花栗鼠<span class="tag">自摸</span></td><td class="l">三暗刻、自摸</td><td>10/16 A2</td></tr>
+          </tbody></table></div>
+        </div>
+        <div class="card"><h3>最長連莊</h3>
+          <div class="wrap"><table><thead><tr><th>連莊</th><th>客人</th><th>日期</th></tr></thead><tbody>
+            <tr><td><b>連 7</b></td><td class="l">甫</td><td>10/16 A2</td></tr>
+            <tr><td><b>連 6</b></td><td class="l">Chan</td><td>11/17 A1</td></tr>
+            <tr><td><b>連 6</b></td><td class="l">Yun</td><td>10/23 A2</td></tr>
+            <tr><td><b>連 5</b></td><td class="l">佳展</td><td>12/03 A1</td></tr>
+          </tbody></table></div>
+        </div>
+        <div class="card"><h3>單場最多積分</h3>
+          <div class="wrap"><table><thead><tr><th>積分</th><th>客人</th><th>日期</th></tr></thead><tbody>
+            <tr><td><b>+4,320</b></td><td class="l">W</td><td>11/10 A1</td></tr>
+            <tr><td><b>+3,270</b></td><td class="l">辰</td><td>10/28 A1</td></tr>
+            <tr><td><b>+3,160</b></td><td class="l">🐹米奇🎩厶🐹！</td><td>10/26 A1</td></tr>
+            <tr><td><b>+2,820</b></td><td class="l">Y</td><td>10/09 A1</td></tr>
+            <tr><td><b>+2,770</b></td><td class="l">功達🎈</td><td>10/22 A1</td></tr>
+          </tbody></table></div>
+        </div>
+        <div class="card"><h3>最稀有的牌型</h3>
+          <div class="wrap"><table><thead><tr><th>牌型</th><th>出現次數</th></tr></thead><tbody>
+            <tr><td>字一色</td><td>1</td></tr><tr><td>大四喜</td><td>1</td></tr><tr><td>小四喜</td><td>1</td></tr><tr><td>五暗刻</td><td>2</td></tr><tr><td>大三元</td><td>4</td></tr>
+          </tbody></table></div>
+        </div>
+      </div>
+      <p class="sub">連莊同一段只列一次（連 5、連 6、連 7 是同一段時只列連 7）。</p>
+    </div>
+  </div>
+</div>
+
+<p class="footnote">預覽用的是 12/06 線上的真實數字：自由店、全部期間（2026/09/25 智慧計分板上線起）、不含好友練習賽。紀錄榜已拿掉測試帳號的局；其他幾份還含 2 場測試局（92 局，約 1.3%），正式報表會整場排除。每一份上方照舊有門市與期間選單。</p>
+
+<script>
+const PAT = [["東南西北",1,1800,3.4],["自摸",1,1456,4.1],["邊張單吊中洞",1,1301,3.4],["中發白",1,1207,3.5],["門清",1,413,3.1],["平胡",2,343,3.2],["門清一摸三",3,171,5.4],["混一色",4,87,8.8],["正花",1,77,5.1],["碰碰胡",4,69,7.7],["三暗刻",2,41,6.2],["搶槓",1,32,3.6],["骰龜",2,29,5.8],["MIGI",8,28,11.5],["槓上開花",1,25,6.6],["豹子","×倍",19,11.8],["小三元",4,14,9.2],["全求",2,14,2.9],["全紅",1,13,8.5],["四暗刻",5,9,11],["海底撈月",1,6,5],["清一色",8,5,10.4],["大三元",8,4,11.3],["花槓",2,2,7],["五暗刻",8,2,15.5],["大四喜",16,1,19],["字一色",16,1,27],["小四喜",8,1,15]];
+const base = 6185, maxN = PAT[0][2];
+document.querySelector('#patTable tbody').innerHTML = PAT.map(([l,t,n,a]) =>
+  `<tr><td>${l}</td><td>${t}</td><td>${n.toLocaleString()}</td><td class="barcell" style="text-align:left"><span>${(n/base*100).toFixed(1)}%</span><i class="bar" style="width:${Math.max(2, n/maxN*70)}%"></i></td><td>${a}</td></tr>`).join('');
+
+function hist(id, rows) {
+  const m = Math.max(...rows.map(r => r[1]));
+  document.getElementById(id).innerHTML = rows.map(([k, v]) =>
+    `<div><em>${v.toLocaleString()}</em><i style="height:${Math.max(2, v / m * 130)}px"></i><small>${k}</small></div>`).join('');
+}
+hist('taiHist', [['0 台',693],['1',1347],['2',1629],['3',1066],['4',671],['5',380],['6',253],['7',153],['8–11',222],['12–15',50],['16+',16]]);
+hist('renzHist', [['沒連',4709],['連 1',1408],['連 2',466],['連 3',161],['連 4',52],['連 5',14],['連 6',3],['連 7',1]]);
+
+const PL = [["辰",63,1,44.4,32.1,7.9,2.36],["Paul",52,1,38.5,45,17.3,3.3],["彥",71,1,35.2,32,11.3,2.28],["🐹米奇🎩厶🐹！",63,1,34.9,36.4,14.3,3.27],["夜",76,1,34.2,23.1,17.1,3],["邱旗",98,1,32.7,21.9,17.3,2.78],["Eros",83,1,32.5,11.1,16.9,2.85],["Wei",74,1,32.4,20.8,18.9,2.88],["指北針",71,1,32.4,17.4,12.7,2.87],["屁眼",133,2,32.3,27.9,15,2.72],["功達🎈",75,1,32,45.8,14.7,3.33],["昱",64,1,31.3,40,18.8,2.55]];
+document.querySelector('#plTable tbody').innerHTML = PL.map(([n,h,g,hu,ts,di,t]) =>
+  `<tr><td>${n}</td><td>${h}</td><td>${g}</td><td><b>${hu}%</b></td><td>${ts}%</td><td>${di}%</td><td>${t.toFixed(2)}</td><td class="mute">—</td><td class="mute">—</td><td class="mute">—</td></tr>`).join('');
+
+const NAMES = { patterns:'牌型統計', structure:'胡牌結構', players:'選手數據榜', dealer:'莊家與連莊', seats:'座位與公平性', pace:'對局節奏', records:'紀錄榜' };
+function show(r) {
+  document.querySelectorAll('[data-p]').forEach(p => p.hidden = p.dataset.p !== r);
+  document.querySelectorAll('.nav[data-r]').forEach(b => b.classList.toggle('on', b.dataset.r === r));
+  document.getElementById('title').textContent = NAMES[r];
+}
+document.querySelectorAll('.nav[data-r]').forEach(b => b.addEventListener('click', () => show(b.dataset.r)));
+const h0 = location.hash.slice(1);
+show(NAMES[h0] ? h0 : 'patterns');
+</script>
