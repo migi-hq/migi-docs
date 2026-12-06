@@ -1,0 +1,209 @@
+<title>後台側邊欄分層</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* 顏色照 @migi/assets 的 surface（--sf-*）淺色值：工作區灰、側邊欄白、選中品牌粉 */
+:root{
+  --bg:#F6F5F4; --panel:#FFFFFF; --raise:#F2F0EE; --line:#DED9D5;
+  --text:#2E2B2C; --text2:#5C5754; --mute:#9A938F; --plan:#BDB6B1;
+  --sel:#FAD6DC; --tint:#FFF6F8; --ink:#2E2B2C;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#141213; --panel:#1E1B1D; --raise:#2A2628; --line:#3A3638;
+  --text:#F2F0EE; --text2:#C9C2BE; --mute:#8F8884; --plan:#5E5856;
+  --sel:#FAD6DC; --tint:#2A2226; --ink:#2E2B2C; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141213; --panel:#1E1B1D; --raise:#2A2628; --line:#3A3638;
+  --text:#F2F0EE; --text2:#C9C2BE; --mute:#8F8884; --plan:#5E5856;
+  --sel:#FAD6DC; --tint:#2A2226; --ink:#2E2B2C; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:Inter,"Noto Sans TC","Microsoft JhengHei",sans-serif;padding-inline:16px;padding-block:28px 56px;font-size:14px}
+.wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+h1{margin:0;font-size:24px;text-wrap:balance}
+.lead{margin:6px 0 0;color:var(--text2);line-height:1.7;max-width:76ch}
+
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:999px;padding:8px 16px;font:inherit;font-weight:600;cursor:pointer}
+.tab.on{background:var(--text);color:var(--panel);border-color:var(--text)}
+.note{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 18px;display:grid;grid-template-columns:auto 1fr;gap:6px 16px;line-height:1.65}
+.note b{white-space:nowrap}
+.note span{color:var(--text2)}
+
+.stage{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.shell{display:flex;width:1100px;height:720px}
+
+/* 側邊欄共用 */
+.side{width:224px;flex:none;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.logo{height:56px;display:flex;align-items:center;padding:0 18px;font-weight:800;letter-spacing:.06em;font-size:18px;flex:none}
+.scroll{overflow-y:auto;flex:1;padding:4px 10px 16px;min-height:0}
+.foot{border-top:1px solid var(--line);padding:12px 18px;font-size:12px;color:var(--mute);flex:none;display:flex;justify-content:space-between}
+.item{display:block;width:100%;text-align:left;border:0;background:transparent;font:inherit;color:var(--text);height:34px;padding:0 10px 0 12px;border-radius:8px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13.5px}
+.item:hover{background:var(--raise)}
+.item.plan{color:var(--plan)}
+.item.on{background:var(--sel);color:var(--ink);font-weight:600}
+.grp{display:flex;align-items:center;gap:6px;width:100%;border:0;background:transparent;font:inherit;color:var(--text2);font-size:12.5px;font-weight:600;height:32px;padding:0 8px 0 12px;border-radius:8px;cursor:pointer;margin-top:6px}
+.grp:hover{background:var(--raise)}
+.grp .n{margin-left:auto;font-weight:500;color:var(--mute);font-variant-numeric:tabular-nums}
+.grp .car{width:14px;text-align:center;color:var(--mute);transition:transform .15s}
+.grp.open .car{transform:rotate(90deg)}
+.grp.has{color:var(--text)}
+.grp .dot{width:6px;height:6px;border-radius:50%;background:#F4A6B4;flex:none}
+.items{padding:2px 0 4px}
+.label{font-size:11.5px;color:var(--mute);letter-spacing:.04em;padding:14px 12px 4px}
+.pin{float:right;color:var(--mute);font-size:12px}
+
+/* 內容區 */
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.top{height:56px;background:var(--panel);border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 24px;gap:10px;flex:none}
+.crumb{color:var(--mute);font-size:13px}
+.title{font-size:16px;font-weight:700}
+.body{padding:24px;display:grid;grid-template-columns:1fr 360px;gap:16px;align-content:start}
+.ph{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.bar{height:12px;border-radius:6px;background:var(--raise)}
+
+/* C：圖示列 */
+.rail{width:64px;flex:none;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding:10px 0;gap:2px;overflow-y:auto}
+.rail .m{font-weight:800;font-size:13px;letter-spacing:.04em;height:40px;display:flex;align-items:center}
+.ic{width:44px;height:44px;border-radius:10px;border:0;background:transparent;color:var(--text2);display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;flex:none}
+.ic:hover{background:var(--raise)}
+.ic.on{background:var(--sel);color:var(--ink)}
+.ic svg{width:20px;height:20px}
+.ic .tip{position:absolute;left:52px;top:50%;transform:translateY(-50%);background:var(--text);color:var(--panel);font-size:12px;padding:4px 8px;border-radius:6px;white-space:nowrap;opacity:0;pointer-events:none;z-index:2}
+.ic:hover .tip{opacity:1}
+.sub{width:208px;flex:none;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.sub h3{margin:0;height:56px;display:flex;align-items:center;padding:0 18px;font-size:15px;flex:none}
+</style>
+
+<div class="wrap">
+  <div>
+    <h1>後台側邊欄分層：三種版面</h1>
+    <p class="lead">側邊欄內容一樣：15 組、全部項目照列，規劃中的頁仍是灰字。只差「一次看到多少」。每一版都可以點：點組名、點頁名試試，目前停在「ERP 輕量 › 每月費用登記」。</p>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button class="tab on" data-v="A">A　一次開一組</button>
+    <button class="tab" data-v="B">B　各組自己收合 ＋ 常用</button>
+    <button class="tab" data-v="C">C　左邊圖示列 ＋ 第二層</button>
+  </div>
+
+  <div class="note" id="note"></div>
+  <div class="stage"><div class="shell" id="shell"></div></div>
+</div>
+
+<script>
+const READY = { members:'會員', tiers:'會員等級', coupons:'優惠券', reviews:'同桌評價', sms:'簡訊紀錄', stores:'門市', sessions:'場次查詢',
+  stakes:'積分級距', devices:'智慧計分板', products:'商品管理', finance:'每月費用登記', capex:'開店投資', assets:'資產清冊',
+  staff:'店員管理', places:'地點', settings:'系統設定' }
+const R = (key, label) => ({ key, label, ready: true })
+const P = (key, label) => ({ key, label, ready: false })
+const G = [
+  { id:'home', name:'首頁', icon:'home', items:[P('home','首頁')] },
+  { id:'crm', name:'CRM　會員經營', short:'會員經營', icon:'users', items:[R('members'),R('tiers'),R('coupons'),R('reviews'),R('sms'),P('privacy','個資與帳號'),P('segments','會員分群'),R('r_acq','來源成效'),R('r_visits','來客'),R('r_coh','新客回訪'),R('r_seg','會員等級與段位'),R('r_ltv','客人終身價值'),P('ma','行銷訊息'),P('service','客訴與滿意度'),P('content','內容與條款'),P('gr','Google 評論')] },
+  { id:'wallet', name:'點數錢包', icon:'wallet', items:[P('a','儲值方案'),P('b','方案與票券'),P('c','儲值紀錄'),P('d','錢包查詢'),P('e','退款'),P('f','每日對帳'),R('r_w','錢包負債'),P('g','異常與限額')] },
+  { id:'pos', name:'POS　門市營運', short:'門市營運', icon:'store', items:[R('stores'),R('sessions'),P('bk','包桌預約'),P('ge','包場與團體活動'),P('od','訂單查詢'),R('r_v','作廢與取消'),P('inv','電子發票'),P('sc','交班日結'),P('au','防弊與稽核'),P('pd','收銀機與設備'),P('sg','店內螢幕'),R('r_s','銷售摘要'),R('r_t','銷售趨勢'),R('r_c','產能總覽'),R('r_h','時段熱度'),R('r_tb','每一桌')] },
+  { id:'match', name:'配桌', icon:'grid', items:[P('mw','配桌監看'),R('stakes'),P('mr','配桌規則'),P('mn','通知與邀請'),P('mq','配對品質'),P('tr','信任與安全'),R('r_f','配桌漏斗'),P('ms','供需分析')] },
+  { id:'score', name:'成績', icon:'chart', items:[R('devices'),P('sr','計分規則'),P('gf','對局更正'),R('m1','牌型統計'),R('m2','胡牌結構'),R('m3','選手數據榜'),R('m4','莊家與連莊'),R('m5','座位與公平性'),R('m6','對局節奏'),R('m7','紀錄榜'),P('bd','排行榜與指標'),P('fa','公平性'),P('pp','牌譜')] },
+  { id:'rank', name:'段位忠誠度', short:'段位', icon:'medal', items:[P('se','賽季與段位'),P('ha','名人堂'),P('ac','成就與稱號'),P('ev','任務與活動'),P('to','賽事'),P('rw','獎勵帳本')] },
+  { id:'erp', name:'ERP　輕量', short:'ERP', icon:'box', items:[R('products'),R('r_i','品項銷售'),P('iv','庫存與進貨'),R('finance'),R('capex'),R('assets'),R('r_pnl','每月損益'),P('pb','回本與預算'),P('pa','應付與付款排程'),P('ca','現金與銀行'),P('ct','合約與到期'),P('cl','月結與匯出')] },
+  { id:'mdm', name:'MDM　多店與加盟', short:'多店與加盟', icon:'building', items:[P('md','各店價格同步'),P('fr','加盟主與合約'),P('fa2','加盟帳務'),P('ch','各店總覽'),P('so','公告與 SOP'),P('li','系統授權')] },
+  { id:'hr', name:'人事', icon:'badge', items:[R('staff'),P('on','到職與離職'),P('ck','打卡與出勤'),P('sh','排班'),P('bo','獎金'),R('r_st','店員業績'),P('py','薪資'),P('tn','訓練與考核'),P('sl','交班日誌與公告')] },
+  { id:'skin', name:'牌桌商城', icon:'palette', items:[P('sk','商城商品'),P('tk','代幣'),P('sgf','贈送款式'),P('co','收藏與兌換')] },
+  { id:'shop', name:'聯名商品商城', short:'聯名商城', icon:'bag', items:[P('ss','商城網站'),P('me','周邊商品'),P('pr','商城促銷'),P('so2','訂單與出貨'),P('cb','聯名分潤'),P('sr2','商城報表')] },
+  { id:'fleet', name:'車隊接送', icon:'car', items:[P('fl','車隊與司機'),P('dp','派車'),P('fs','車資與對帳'),P('rs','乘車安全')] },
+  { id:'class', name:'教室（待拍板）', short:'教室', icon:'book', items:[P('cs','課程與開班'),P('en','報名'),P('cl2','上課與教練'),P('cr','教室成效')] },
+  { id:'sys', name:'系統', icon:'gear', items:[R('places'),R('settings'),R('r_tg','營運目標'),R('r_dl','LINE 日報'),P('he','系統健康'),P('ig','串接服務')] },
+]
+G.forEach(g => g.items.forEach(it => { if (!it.label) it.label = READY[it.key]; it.gid = g.id }))
+const TOTAL = G.reduce((s, g) => s + g.items.length, 0)
+const ICON = {
+  home:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>',
+  users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.8a3.5 3.5 0 010 6.4M18.5 14.8c1.6.8 2.6 2.6 3 5.2"/>',
+  wallet:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><circle cx="16.5" cy="14.5" r="1"/>',
+  store:'<path d="M4 9l1.5-5h13L20 9"/><path d="M4 9h16v2a3 3 0 01-6 0 3 3 0 01-4 0 3 3 0 01-6 0z"/><path d="M5 13v7h14v-7"/>',
+  grid:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+  chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  medal:'<circle cx="12" cy="14" r="6"/><path d="M8.5 3h7L13 9M11 9L8.5 3"/><path d="M12 11.5l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2L9.1 13.6l2-.3z"/>',
+  box:'<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>',
+  building:'<rect x="4" y="3" width="11" height="18" rx="1"/><path d="M15 9h5v12h-5M8 7h3M8 11h3M8 15h3"/>',
+  badge:'<rect x="4" y="5" width="16" height="15" rx="2"/><circle cx="12" cy="11" r="2.5"/><path d="M8 17c.7-1.6 2.2-2.4 4-2.4s3.3.8 4 2.4M9 3h6"/>',
+  palette:'<path d="M12 3a9 9 0 100 18c1.4 0 2-1 1.6-2.2-.4-1.2.4-2.3 1.7-2.3H18a3 3 0 003-3C21 7 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/>',
+  bag:'<path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 016 0v2"/>',
+  car:'<path d="M3 16v-4l2.5-5h13L21 12v4"/><rect x="2.5" y="12" width="19" height="5" rx="1.5"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/>',
+  book:'<path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 21V5M8 7h7"/>',
+  gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
+}
+const svg = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`
+
+const NOTES = {
+  A: [['怎麼用', '點組名打開那一組，其他組自動收起；目前那一頁所在的組一定開著，組名旁的小點標出它在哪。'],
+      ['誰這樣做', 'Shopify 後台近似：只展開目前那一區的子項目。'],
+      ['好處', '永遠只看到 15 個組名 ＋ 一組的頁，最不擠；不用記開關。'],
+      ['代價', '跨組來回（例如會員 ↔ 每月費用）每次要多點一下組名。']],
+  B: [['怎麼用', '每組自己點開或收起，可以同時開好幾組，這台電腦記住你的開關；最上面「常用」放你釘選的頁（點頁名右邊的 ☆）。'],
+      ['誰這樣做', 'Linear、Notion 這類：分組各自收合 ＋ 我的最愛。'],
+      ['好處', '常跑的幾頁放常用、一點就到；想全開就全開。'],
+      ['代價', '開越多越長，又回到現在的樣子；要自己整理。']],
+  C: [['怎麼用', '最左邊一排 15 個圖示（每組一個），點了右邊第二層只列那一組的頁；滑鼠停在圖示上顯示組名。'],
+      ['誰這樣做', 'Supabase、GitLab、Azure 後台：圖示列 ＋ 第二層選單。'],
+      ['好處', '組再多都放得下，第二層只有那組的頁，最清楚；日後組數變多也不用改版。'],
+      ['代價', '圖示要認，剛開始要停一下看組名；佔的寬度比 A、B 多約 50 像素。']],
+}
+
+let ver = 'A', cur = 'finance', open = new Set(['erp']), pins = new Set(['members', 'finance', 'r_s']), cg = 'erp'
+const find = (k) => { for (const g of G) for (const it of g.items) if (it.key === k) return [g, it] }
+
+function itemBtn(it, star) {
+  const cls = ['item', it.ready ? '' : 'plan', it.key === cur ? 'on' : ''].join(' ')
+  return `<button class="${cls}" data-k="${it.key}">${it.label}${star ? `<span class="pin" data-pin="${it.key}">${pins.has(it.key) ? '★' : '☆'}</span>` : ''}</button>`
+}
+function mainArea() {
+  const [g, it] = find(cur)
+  return `<div class="main"><div class="top"><span class="crumb">${g.name.replace('　', ' ')} ›</span><span class="title">${it.label}</span></div>
+    <div class="body"><div class="ph">${'<div class="bar" style="width:WW%"></div>'.repeat(9).replace(/WW/g, () => 40 + Math.round(Math.random() * 55))}</div>
+    <div class="ph">${'<div class="bar"></div>'.repeat(6)}</div></div></div>`
+}
+function grpRow(g, isOpen) {
+  const has = find(cur)[0].id === g.id
+  return `<button class="grp ${isOpen ? 'open' : ''} ${has ? 'has' : ''}" data-g="${g.id}"><span class="car">›</span>${g.name}${has && !isOpen ? '<span class="dot"></span>' : ''}<span class="n">${g.items.length}</span></button>`
+}
+function render() {
+  const sh = document.getElementById('shell')
+  document.getElementById('note').innerHTML = NOTES[ver].map(([a, b]) => `<b>${a}</b><span>${b}</span>`).join('')
+  const foot = `<div class="foot"><span>老闆</span><span>${TOTAL} 頁</span></div>`
+  if (ver === 'A' || ver === 'B') {
+    let h = ''
+    if (ver === 'B') {
+      h += `<div class="label">常用</div>` + [...pins].map((k) => itemBtn(find(k)[1], true)).join('')
+      h += `<div class="label">全部</div>`
+    }
+    for (const g of G) {
+      if (g.id === 'home') { h += itemBtn(g.items[0]); continue }
+      const isOpen = open.has(g.id)
+      h += grpRow(g, isOpen)
+      if (isOpen) h += `<div class="items">${g.items.map((it) => itemBtn(it, ver === 'B')).join('')}</div>`
+    }
+    sh.innerHTML = `<aside class="side"><div class="logo">MIGI</div><div class="scroll">${h}</div>${foot}</aside>` + mainArea()
+  } else {
+    const rail = G.map((g) => `<button class="ic ${g.id === cg ? 'on' : ''}" data-cg="${g.id}" aria-label="${g.name}">${svg(g.icon)}<span class="tip">${g.short || g.name}</span></button>`).join('')
+    const g = G.find((x) => x.id === cg)
+    sh.innerHTML = `<nav class="rail"><div class="m">MIGI</div>${rail}</nav>
+      <aside class="sub"><h3>${g.short || g.name}</h3><div class="scroll">${g.items.map((it) => itemBtn(it)).join('')}</div>${foot}</aside>` + mainArea()
+  }
+}
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('[data-v],[data-g],[data-k],[data-cg],[data-pin]')
+  if (!t) return
+  if (t.dataset.pin) { e.stopPropagation(); const k = t.dataset.pin; pins.has(k) ? pins.delete(k) : pins.add(k); render(); return }
+  if (t.dataset.v) { ver = t.dataset.v; document.querySelectorAll('.tab').forEach((b) => b.classList.toggle('on', b === t)); open = new Set([find(cur)[0].id]); cg = find(cur)[0].id }
+  else if (t.dataset.g) {
+    const id = t.dataset.g
+    if (ver === 'A') open = open.has(id) ? new Set() : new Set([id])
+    else open.has(id) ? open.delete(id) : open.add(id)
+  }
+  else if (t.dataset.k) { cur = t.dataset.k; if (ver === 'A') open = new Set([find(cur)[0].id]) }
+  else if (t.dataset.cg) cg = t.dataset.cg
+  render()
+})
+render()
+</script>
