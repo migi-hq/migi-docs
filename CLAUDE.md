@@ -1618,15 +1618,20 @@ migi github/           ← Claude Code 的 project folder 選這層
           🆕 **同日首頁改成「今天」**（使用者問「首頁有參考世界級系統嗎」→ 三版預覽選 B，`migi-admin` eb24b97，
           `sql/applied/2026-12-06_後台首頁.sql` 5/5；預覽 https://claude.ai/artifact/93bZZp84F28t8vSAkPfsp4）：
           左邊四格今天的數字（營收、來客、桌時使用率、新客，點了開那一份報表）＋ 營收累計線；右邊要處理的事（只列有東西的：
-          評價檢舉、計分板離線、配桌湊滿 10 分鐘沒帶桌、打完 30 分鐘沒收桌，後兩項開 POS）＋ 現在店裡。
+          評價檢舉、牌局中計分板斷線、配桌湊滿 10 分鐘沒帶桌、打完 30 分鐘沒收桌，後兩項開 POS）＋ 現在店裡。
+          🔴 計分板只算「坐在開著的牌局裡、超過 10 分鐘沒回報」的那台：第一版連沒在用的平板也算，
+          自由店四台平板 10～11 月就沒開了 ⇒ 首頁會永遠掛著「4 台」（`sql/applied/2026-12-06_首頁計分板只算牌局中斷線與全域搜尋.sql`）
           比較日照 Toast 三選一：昨天｜上週同一天（預設）｜去年同一天，**一律比到同一個時間點**（Square 拿今天的一半比人家一整天被抱怨過）；
           去年那天還沒用 MIGI ⇒ 寫「目前沒資料」。定義在後端 `admin_home_tx`／`_home_window`（跟報表同一套）。
-          ⏳ 全域搜尋還沒做；做的時候用 `SearchBox`（使用者 12-06：跟其他搜尋框統一）。🗑「固定費用還沒登記」不放（每月費用頁那一區使用者說多餘）
+          🆕 **全域搜尋**（使用者：「首頁沒看到搜尋」「跟其他搜尋框統一 UI」，`migi-admin` 8880c1a，後端 `admin_search_tx`）：
+          頂列右邊、共用 `SearchBox`（打字就搜），會員（暱稱、手機 ≥4 碼）／財產（編號、名稱、序號、標籤）／單號（≥4 字）各最多 8 筆；
+          點了用 sessionStorage 帶過去（`lib/home.js` 的 `handOff`／`takeOver`）：會員頁查好（`migi_members_q`）、資產清冊打開那一項（`migi_asset_handoff`）、
+          場次查詢帶日期門市會員並展開那一場（`migi_sessions_go`；單號是營業日、場次查詢用日曆日 ⇒ 前後各放寬一天）。沒有場次的單號點不進去
+          🗑「固定費用還沒登記」不放（每月費用頁那一區使用者說多餘）
           LINE 日報的連結（只帶 d=）改開那一天的銷售摘要。
           「報表目標」改名「**營運目標**」，跟 LINE 日報、系統健康一起搬到「系統」組。
-          舊連結 `?nav=reports` 沒指定哪一份（含 LINE 日報只帶 `d=`）一律落在首頁；首頁網址寫 `nav=home`。
-          報表元件只有一個（`Reports.jsx`），開著 overview ＝ 首頁、其餘 ＝ reports（`App.jsx` 的 `onRep` 切 nav）
-          · 比較、指標、天週月、熱度、含不含攤提都是同一種分段切換 `.ui-seg`（`Reports.jsx` 的 `Seg`）
+          舊連結 `?nav=reports` 沒指定哪一份（或 r=overview）落在首頁；首頁網址寫 `nav=home`。首頁是 `pages/Home.jsx`，報表頁是 `Reports.jsx`
+          · 比較、指標、天週月、熱度、含不含攤提、首頁的比較日都是同一種分段切換 `.ui-seg`（共用 `lib/Seg.jsx`）
         · 🆕 **「要不要連停用的／除帳的也列出來」一律用狀態下拉**（12-06 使用者從三版預覽選 B，`migi-admin` d7aae8f；
           預覽 https://claude.ai/artifact/WReyWi6KNC5TFqjZ1wTaQf）：資產清冊「使用中 ▼」＝使用中 N／已除帳 N／全部狀態 N，預設使用中，
           跟「全部類別」同一支 `FilterMenu`（選填 `n`／`allCount` 數量、`allLast`「全部」放最後、`flat` 不粗體）。
