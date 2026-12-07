@@ -1,0 +1,89 @@
+<title>側邊欄目前所在組</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --bg:#F5F3F2; --panel:#FFFFFF; --text:#2E2B2C; --text2:#5C5754; --mute:#8A8380; --line:#DED9D5;
+  --raise:#F2F0EE; --accent:#C2607A; --brand:#FAD6DC; --tint:#FFF6F8; --sel:#FAD6DC;
+  color-scheme:light;
+}
+body{background:var(--bg);color:var(--text);font-family:Inter,"Noto Sans TC","Microsoft JhengHei",sans-serif;padding-inline:16px;padding-block:28px 56px;margin:0}
+.wrap{max-width:1320px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1{margin:0;font-size:22px}
+.lead{margin:6px 0 0;color:var(--text2);font-size:14px;line-height:1.7;max-width:70ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(248px,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.cap{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:baseline}
+.cap b{font-size:13px;background:var(--text);color:#fff;border-radius:999px;padding:2px 9px}
+.cap span{font-size:14px;font-weight:600}
+.cap small{display:block;color:var(--text2);font-size:12px;font-weight:400;margin-top:3px;line-height:1.5}
+.side{padding:14px 10px 18px;font-size:14px}
+.logo{font-weight:800;letter-spacing:.08em;font-size:18px;padding:2px 12px 12px}
+.g{display:flex;align-items:center;gap:11px;height:36px;padding:0 12px;border-radius:8px;color:var(--text2);font-weight:600;margin-bottom:4px;white-space:nowrap}
+.g .car{width:19px;text-align:center;color:var(--mute);flex:none}
+.g.open{background:var(--raise);color:var(--text)}
+.g.open .car{transform:rotate(90deg)}
+.p{display:flex;align-items:center;gap:11px;height:34px;padding:0 12px;margin-left:12px;border-radius:8px;color:var(--text);margin-bottom:2px}
+.p i{width:19px;text-align:center;font-style:normal;color:var(--mute);font-size:13px}
+.p.dim{color:#B4AEA9}
+.sep{border-top:1px solid var(--line);margin:8px 0}
+.home{display:flex;align-items:center;gap:11px;height:36px;padding:0 12px;color:var(--text)}
+.home i{width:19px;text-align:center;font-style:normal}
+/* ── 五種提示，都只作用在 .g.here（收起、目前那一頁在裡面）── */
+/* A 組名後面寫目前頁名（灰小字） */
+.vA .g.here{color:var(--text)}
+.vA .g.here .pg{font-weight:400;font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis}
+/* B 組名後面一顆膠囊寫目前頁名 */
+.vB .g.here{color:var(--text)}
+.vB .g.here .pg{font-weight:500;font-size:11.5px;color:var(--text);background:var(--tint);border:1px solid var(--brand);border-radius:999px;padding:1px 8px;overflow:hidden;text-overflow:ellipsis}
+/* C 箭頭與組名變粉 */
+.vC .g.here{color:var(--accent)}
+.vC .g.here .car{color:var(--accent);font-weight:700}
+/* D 細粉框，不填色 */
+.vD .g.here{color:var(--text);box-shadow:inset 0 0 0 1px var(--accent)}
+/* E 箭頭換成目前那一頁的圖示 */
+.vE .g.here{color:var(--text)}
+.vE .g.here .car{color:var(--accent)}
+.note{padding:0 14px 14px;color:var(--text2);font-size:12px;line-height:1.6;margin-top:auto}
+</style>
+<div class="wrap">
+  <div>
+    <h1>側邊欄：收起的組裡有目前那一頁</h1>
+    <p class="lead">情境：現在在「點數錢包 › 錢包負債」，點數錢包收起來；財務是剛點開的組（組名淺灰底，已定案）。五種只差在「點數錢包」那一列。</p>
+  </div>
+  <div class="grid" id="grid"></div>
+</div>
+<script>
+const V=[
+ ['A','組名後面寫頁名','灰色小字，等於一行縮小的麵包屑'],
+ ['B','組名後面一顆膠囊','膠囊寫目前頁名，淡粉底粉框'],
+ ['C','箭頭與組名變粉','不加東西，只換顏色（沿用目前頁的粉）'],
+ ['D','細粉框','整列一圈細線，不填色'],
+ ['E','箭頭換成那一頁的圖示','收起時箭頭位置改畫「錢包負債」的圖示（粉色），展開又變回箭頭'],
+];
+const row=(cls,label,extra,car='›')=>`<div class="g ${cls}"><span class="car">${car}</span><span>${label}</span>${extra||''}</div>`;
+document.getElementById('grid').innerHTML=V.map(([k,t,d])=>{
+  const here = k==='A'||k==='B' ? `<span class="pg">錢包負債</span>` : '';
+  const car = k==='E' ? '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" style="vertical-align:-2px"><path d="M2 13.5h12M4 11V7M8 11V3.5M12 11V8.5"/></svg>' : '›';
+  return `<div class="card v${k}">
+    <div class="cap"><b>${k}</b><div><span>${t}</span><small>${d}</small></div></div>
+    <div class="side">
+      <div class="logo">MIGI</div>
+      <div class="home"><i>⌂</i>首頁</div>
+      <div class="sep"></div>
+      ${row('','CRM　會員經營')}
+      ${row('here','點數錢包',here,car)}
+      ${row('','POS　門市營運')}
+      ${row('','配桌')}
+      ${row('','成績')}
+      ${row('','ERP　進銷存')}
+      ${row('open','ERP　財務')}
+      <div class="p"><i>▤</i>每月費用登記</div>
+      <div class="p"><i>▥</i>開店投資</div>
+      <div class="p"><i>▦</i>資產清冊</div>
+      <div class="p"><i>▧</i>每月損益</div>
+      <div class="p dim"><i>·</i>應付與付款排程</div>
+      ${row('','MDM　多店與加盟')}
+      ${row('','系統')}
+    </div>
+  </div>`}).join('');
+</script>
