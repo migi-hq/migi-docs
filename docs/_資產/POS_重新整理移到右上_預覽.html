@@ -1,0 +1,96 @@
+<title>POS 重新整理移到右上</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --bg:#F5F3F2; --panel:#FFFFFF; --card:#FFFFFF; --text:#2E2B2C; --text2:#5C5754; --mute:#8A8380; --line:#E6E2DF;
+  --raise:#F2F0EE; --sel:#FAD6DC; --brand:#FAD6DC; --tint:#FFF6F8; --ok:#5DBB7A;
+  color-scheme:light;
+}
+body{background:#E9E6E4;color:var(--text);font-family:Inter,"Noto Sans TC","Microsoft JhengHei",sans-serif;padding-inline:16px;padding-block:24px 48px;margin:0}
+.wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+h1{margin:0;font-size:20px}
+.cap{display:flex;gap:10px;align-items:baseline;margin-bottom:10px}
+.cap b{font-size:13px;background:var(--text);color:#fff;border-radius:999px;padding:2px 10px}
+.cap span{font-size:15px;font-weight:600}
+.cap small{color:var(--text2);font-size:13px}
+.scroll{overflow-x:auto}
+.app{display:flex;width:1120px;height:520px;background:var(--bg);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.side{width:224px;flex:none;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:22px 24px 20px}
+.logo{font-weight:800;letter-spacing:.1em;font-size:22px;margin:0 0 30px 12px}
+.gt{font-size:11px;color:var(--mute);margin:0 0 8px 12px}
+.nav{display:flex;align-items:center;gap:12px;height:38px;padding:0 12px;border-radius:8px;font-size:14px;margin-bottom:9px}
+.nav.on{background:var(--sel)}
+.nav i{width:18px;text-align:center;font-style:normal;color:var(--text2)}
+.hr{border-top:1px solid var(--line);margin:8px 0 18px}
+.me{margin-top:auto;display:flex;flex-direction:column;gap:8px}
+.role{font-size:11px;color:var(--mute);padding-left:4px}
+.pill{align-self:flex-start;display:flex;align-items:center;gap:8px;height:34px;padding:0 14px 0 5px;border:1px solid var(--line);border-radius:999px;font-size:12px}
+.pill i{width:24px;height:24px;border-radius:50%;background:var(--brand);display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:700}
+/* 舊：交班登出 13px 一行、版本號 ＋ ↻ 下一行 */
+.out-old{margin-top:4px;padding-left:4px;font-size:13px;font-weight:600}
+.ver-old{display:flex;justify-content:space-between;align-items:center;font-size:10px;color:var(--mute);padding-left:4px}
+/* 新：交班登出 15px，版本號在同一行右邊 */
+.outrow{display:flex;align-items:baseline;justify-content:space-between;margin-top:6px;padding-left:4px}
+.out{font-size:15px;font-weight:600}
+.ver{font-size:10px;color:var(--mute);font-variant-numeric:tabular-nums}
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.top{height:58px;flex:none;background:var(--panel);border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 24px;gap:8px}
+.top h2{margin:0;font-size:20px;font-weight:700}
+.top h2 small{font-size:15px;font-weight:400;color:var(--text2)}
+.sp{flex:1}
+.sum{height:24px;padding:0 10px;border-radius:999px;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.sum.use{background:var(--sel)}
+.sum.idle{background:var(--raise)}
+.sum.idle i{width:6px;height:6px;border-radius:50%;background:var(--ok)}
+.theme{display:inline-flex;align-items:center;gap:8px;margin-left:6px;padding-left:14px;border-left:1px solid var(--line);font-size:14px;font-weight:600}
+.theme u{width:40px;height:24px;border-radius:999px;background:var(--line);position:relative;margin-left:2px}
+.theme u::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.rf{width:32px;height:32px;display:inline-grid;place-items:center;border-radius:8px;color:var(--text2)}
+.rf.sep{margin-left:6px;padding-left:14px;width:auto;border-left:1px solid var(--line);border-radius:0}
+.rf.txt{width:auto;gap:6px;display:inline-flex;font-size:14px;font-weight:600;color:var(--text);margin-left:6px;padding-left:14px;border-left:1px solid var(--line);border-radius:0;height:24px}
+.body{flex:1;padding:20px 24px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;align-content:start}
+.tc{background:var(--card);border:1px solid var(--line);border-radius:10px;height:150px;padding:14px;display:flex;flex-direction:column}
+.tc b{font-size:18px}
+.tc .st{margin-left:auto;font-size:11px;background:var(--raise);border-radius:999px;padding:2px 8px}
+.tc .ft{margin-top:auto;font-size:12px}
+.tc .ft span{border:1px solid var(--line);border-radius:6px;padding:3px 9px}
+.hl{outline:2px dashed #C2607A;outline-offset:4px;border-radius:6px}
+</style>
+<div class="wrap">
+  <h1>POS：↻ 搬到右上、交班登出放大、版本號放右邊</h1>
+  <div id="v"></div>
+</div>
+<script>
+const svg='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>';
+const V=[
+ ['現在','線上這一版','↻ 在左下版本號旁邊；交班登出 13px 自己一行',null],
+ ['A','最右邊只放圖示','淺色模式開關後面，一條分隔線隔開',`<span class="rf sep hl">${svg}</span>`],
+ ['B','最右邊圖示加字','同 A，旁邊寫「重新整理」，跟淺色模式同大小',`<span class="rf txt hl">${svg}重新整理</span>`],
+];
+const tables=['A1','A2','A3','A4','A5','B1','B2','B3'];
+document.getElementById('v').innerHTML=V.map(([k,t,d,rf])=>{
+  const old=!rf;
+  const me = old
+   ? `<div class="out-old">交班登出 ›</div><div class="ver-old"><span>v1204-1936</span><span class="rf">${svg}</span></div>`
+   : `<div class="outrow hl"><span class="out">交班登出 ›</span><span class="ver">v1204-1936</span></div>`;
+  return `<section style="margin-bottom:28px">
+  <div class="cap"><b>${k}</b><span>${t}</span><small>${d}</small></div>
+  <div class="scroll"><div class="app">
+    <div class="side">
+      <div class="logo">MIGI</div>
+      <div class="gt">現場</div>
+      <div class="nav on"><i>▦</i>即時桌況</div><div class="nav"><i>◎</i>配桌列表</div><div class="nav"><i>▢</i>包桌預約</div>
+      <div class="hr"></div>
+      <div class="gt">櫃檯</div>
+      <div class="nav"><i>⌕</i>會員列表</div><div class="nav"><i>⌂</i>快速結帳</div><div class="nav"><i>▦</i>推薦 QR</div>
+      <div class="me"><div class="role">店長</div><div class="pill"><i>黃</i>黃偉晉</div>${me}</div>
+    </div>
+    <div class="main">
+      <div class="top"><h2>即時桌況 <small>· MAYU 高雄自由店</small></h2><span class="sp"></span>
+        <span class="sum use">使用 0/14</span><span class="sum idle"><i></i>空桌 14</span>
+        <span class="theme">☼ 淺色模式<u></u></span>${rf||''}
+      </div>
+      <div class="body">${tables.map(n=>`<div class="tc"><div style="display:flex"><b>${n}</b><span class="st">● 空桌</span></div><div class="ft"><span>＋ 開桌</span></div></div>`).join('')}</div>
+    </div>
+  </div></div></section>`}).join('');
+</script>
