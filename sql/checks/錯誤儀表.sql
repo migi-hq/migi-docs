@@ -54,64 +54,22 @@
      那個「歷史值凍結、只讀不寫」的做法。）
    ============================================================ */
 
+/* 🆕 2026-12-08：①②⑯⑰⑱⑲ 改讀 public._health_checks() —— 後台「系統 › 健康檢查」讀同一支，
+   兩邊永遠講同一件事。判斷要改就改那支函式（sql/applied/2026-12-08_後台健康檢查.sql，各格的來由也搬到那份檔頭）。
+   只叫一次（materialized），⑰ 要掃全部函式本體，叫六次會慢。 */
+with h as materialized (select i from jsonb_array_elements(public._health_checks() -> 'items') i),
+f as (select i->>'key' as k, i->>'status' as st, i->>'title' as title,
+             case i->>'status' when 'bad' then '🔴 ' when 'warn' then '⚠ ' when 'off' then '⏸ ' else '✅ ' end || (i->>'summary')
+             || coalesce((select string_agg(E'\n  ' || l, '') from jsonb_array_elements_text(i->'lines') l), '') as txt
+        from h)
 select 序, 項目, 內容 from (
 
-  /* ① 近 7 天的錯誤。空的是好事。 */
-  select 1 as 序, '① 近 7 天的錯誤（空的是好事）' as 項目,
-         coalesce((select string_agg(
-                     to_char(mx,'MM-DD') || '　' || ev || '　' || knd ||
-                     '　×' || n::text || '　' || msg, E'\n' order by mx desc)
-                     from (
-                       select event as ev,
-                              coalesce(props->>'kind','(無)') as knd,
-                              /* 🔴 `url` 一定要在這裡（2026-09-05 補）。
-                                 在此之前 `kind='resource'` 的 26 筆全部顯示
-                                 「**(無訊息)**」—— 而 `main.jsx:48` 明明有記 `url`，
-                                 **是儀表沒去讀它**（同硬規則 3.5：先懷疑儀器）。
-                                 ⚠ 那一格是這份儀表最糟的形狀：**反覆出現又無法解釋**，
-                                   而那正好會訓練人忽略它。
-                                 🎯 讀了 url 之後立刻可判讀：
-                                   `static.line-scdn.net/liff/...` = LIFF SDK 的可選擴充（無害）
-                                   `storage/.../member-avatars/...` = 頭像檔不存在
-                                   `app.migi.tw/assets/...` = 舊版 hash，舊分頁還開著
-                                 ⚠ **刻意不過濾那些已知無害的** —— 過濾掉的話，
-                                   真的發生 LIFF CDN 中斷時它會變成看不見。 */
-                              /* 2026-10-21 補 `detail`：簡訊送達失敗（sms_error）的內容寫在 detail，
-                                 沒讀它的話 ① 只印「(無訊息)」，看不出是電信商退件 */
-                              left(coalesce(props->>'message', props->>'msg',
-                                            props->>'error', props->>'fn',
-                                            props->>'url', props->>'detail', '(無訊息)'), 80) as msg,
-                              count(*) as n, max(created_at) as mx
-                         from app_events
-                        /* 🔴 **用後綴比對，不要列清單**（2026-09-08 改）。
-                           原本寫死 `in ('app_error','pos_error')`，而
-                           `migi-admin` 那天加了 `admin_error` ⇒ 它在儀表上
-                           **完全看不見**，也就是「建了上報卻沒有人讀」。
-                           ⚠ 三端的錯誤事件都以 `_error` 結尾，所以讓它變成
-                             **結構性的**：第四端出現時不用有人記得回來加一格。
-                           📌 同 `analytics.js` 用 `admin_` / `pos_` 前綴的理由。 */
-                        where event like '%\_error' escape '\'
-                          and created_at > now() - interval '7 days'
-                          -- 🔴 濾掉開發期 HMR 噪音（見檔頭）。歷史那 80 筆改不掉。
-                          and coalesce(props->>'msg', props->>'message', '')
-                              !~* '(is not defined|before initial)'
-                        group by 1,2,3
-                        order by max(created_at) desc
-                        limit 15) s),
-                  '✅ 近 7 天沒有錯誤') as 內容
+  /* ① 近 7 天的錯誤（後綴 %_error、濾掉開發期 HMR 噪音、訊息讀六個鍵 —— 細節見那支函式） */
+  select 1 as 序, '① 近 7 天的錯誤（同後台健康檢查）' as 項目, (select txt from f where k = 'errors') as 內容
 
   union all
-  /* ② 近 7 天有沒有事件進來。
-        🔴 「零筆」不代表沒問題 —— 可能是**埋點自己壞了**。
-          埋點是靜默的：`app_events` 有 CHECK（event 格式、props <= 8192），
-          違反就插入失敗而那一筆直接消失。 */
-  select 2, '② 近 7 天的事件量（零筆要懷疑埋點自己壞了）',
-         coalesce((select string_agg(d || '　' || n::text || ' 筆', E'\n' order by d desc)
-                     from (select to_char(created_at,'MM-DD') d, count(*) n
-                             from app_events
-                            where created_at > now() - interval '7 days'
-                            group by 1) s),
-                  '🔴 近 7 天一筆事件都沒有 —— 先確認埋點還活著')
+  /* ② 埋點有沒有在收：零筆不是沒問題，是埋點自己壞了 */
+  select 2, '② 埋點有沒有在收（同後台健康檢查）', (select txt from f where k = 'events')
 
   union all
   /* ③ 全期錯誤排行。用來分辨「新問題」與「已經修好的老朋友」。 */
@@ -658,104 +616,22 @@ select 序, 項目, 內容 from (
                || ' 張都沒有被覆蓋過') end
 
   union all
-  /* ⑯ 檢視表有沒有被前端角色讀得到（2026-09-29 加）。
-        🔴 檢視表預設用擁有者的身分查 ⇒ **RLS 不作用**，而 public schema 被 PostgREST 開放、
-          anon 金鑰本來就是公開的 ⇒ anon 讀得到的檢視表 ＝ 任何人都讀得到。
-        📌 2026-09-29 查到 22 支全部 anon 可讀（連寫入權都有），v_wallet_balance_check 直接吐
-          會員 id／暱稱／餘額 —— 那天用 `報表檢視表補欄位並收回前端權限.sql` 收掉。
-        ⚠ **它一定會再發生**：Supabase 的 default privileges 讓新建的檢視表一建立就是 anon 全開。
-          所以這一格不是提醒，是唯一會發現的方式。後台要報表 → 走 DEFINER ＋ can() 的 RPC。 */
-  select 16, '⑯ 檢視表有沒有被 anon／authenticated 讀得到（檢視表繞過 RLS）',
-         coalesce((
-           select '🔴 ' || count(*) || ' 支前端讀得到：' || string_agg(c.relname, '、' order by c.relname)
-                  || E'\n  → revoke all on public.<檢視表> from public, anon, authenticated'
-             from pg_class c
-            where c.relnamespace = 'public'::regnamespace and c.relkind in ('v', 'm')
-              and (has_table_privilege('anon', c.oid, 'SELECT')
-                   or has_table_privilege('authenticated', c.oid, 'SELECT'))
-           having count(*) > 0),
-           '✅ ' || (select count(*) from pg_class where relnamespace = 'public'::regnamespace and relkind in ('v', 'm'))
-             || ' 支檢視表前端都讀不到')
+  /* ⑯⑰⑱ 權限（同後台健康檢查）：檢視表繞過 RLS／前端叫得動卻不問身分／新建東西的預設權限 */
+  select 16, '⑯ 檢視表前端讀不到', (select txt from f where k = 'views')
+  union all
+  select 17, '⑰ 前端叫得動卻不檢查身分的函式（冒名的洞）', (select txt from f where k = 'identity')
+  union all
+  select 18, '⑱ 新建東西的預設權限還是全關嗎', (select txt from f where k = 'defaults')
 
   union all
-  /* ⑰ 前端叫得動、收「指定人」的參數、函式裡卻沒有任何身分檢查（2026-09-29 加）。
-        🔴 DEFINER 函式本來就繞過 RLS，所以「你是誰」只能靠函式自己問 current_member_id()／
-          current_staff()／can()／_api_staff_only()。把身分當參數收（p_member／p_inviter…）
-          ＝ 知道別人的 id 就能冒名。9/11、9/20 只掃了叫 p_member_id 的，這一格**不看參數叫什麼**。
-        ✅ 原本延後的 4 支同日已補完（現況快照增補 ⑪），期望是「沒有新的」而且延後清單空白。
-          下面那份名單留著只為了萬一有人把它們的檢查拿掉時，印得出是哪一支。 */
-  select 17, '⑰ 前端叫得動卻不檢查身分的函式（冒名的洞）',
-         (with x as (
-            select p.proname
-              from pg_proc p, lateral (select pg_get_functiondef(p.oid) d) f
-             where p.pronamespace = 'public'::regnamespace and p.prokind = 'f' and p.prosecdef
-               and (has_function_privilege('anon', p.oid, 'EXECUTE') or has_function_privilege('authenticated', p.oid, 'EXECUTE'))
-               and pg_get_function_result(p.oid) <> 'trigger'
-               and f.d !~ 'current_member_id\(\)|current_staff\(\)|\mcan\(|_api_staff_only|_tbl_(device|auth|hash)|p_token|migi_jwt'
-               and pg_get_function_identity_arguments(p.oid) ~ 'p_(member|member_id|inviter|invitee|liker|blocker|opener|queue|order_id|session_id|invoice_id|team|a|b|target|buddy|blocked)\M')
-          select coalesce(
-                   (select '🔴 ' || string_agg(proname, '、' order by proname) from x
-                     where proname not in ('_blocked_between','_try_auto_seat_tx','has_daypass_tx','pos_queue_members_tx')),
-                   '✅ 沒有新的') || E'\n  ⚪ 刻意延後：' ||
-                 coalesce((select string_agg(proname, '、' order by proname) from x
-                            where proname in ('_blocked_between','_try_auto_seat_tx','has_daypass_tx','pos_queue_members_tx')), '（已全部處理）'))
-
-  union all
-  /* ⑱ 預設權限還是「全關」嗎（2026-09-29 加）。
-        🔴 這是讓新東西「一出生就安全」的那道開關。有人（或 Supabase 的某次更新）把它改回去的話，
-          新功能又會一出生就公開 —— 而且沒有任何症狀。 */
-  select 18, '⑱ 新建東西的預設權限還是全關嗎',
-         case when exists (
-                select 1 from pg_default_acl d, aclexplode(d.defaclacl) a
-                 where d.defaclrole = 'postgres'::regrole and d.defaclnamespace = 'public'::regnamespace
-                   and a.grantee in ('anon'::regrole::oid, 'authenticated'::regrole::oid))
-              then '🔴 postgres 在 public 的預設又開放給前端了 —— 重跑 sql/applied/2026-09-29_預設權限改成全關.sql'
-              when not exists (
-                select 1 from pg_default_acl d
-                 where d.defaclrole = 'postgres'::regrole and d.defaclnamespace = 0 and d.defaclobjtype = 'f'
-                   and not exists (select 1 from aclexplode(d.defaclacl) a where a.grantee = 0))
-              then '🔴 全域那條（新函式給 PUBLIC）又回來了 —— 同上'
-              else '✅ 全關：新建的函式／表／檢視表前端碰不到，要用的要明確 grant' end
-
-  union all
-  /* ⑲ 賽季有沒有照時間結算（2026-09-30 加）。
-        pg_cron `season-close` 每 10 分鐘結算「已結束、還沒結算」的賽季（sweep_season_close_tx）。
-        🔴 它壞掉的症狀是「什麼都沒發生」：沒有雀神、名次沒存、段位分沒重置，而且不報錯。
-          ⇒ 結束超過 1 小時還沒結算就紅；結算失敗會寫 season_close_error，也列出來。 */
-  select 19, '⑲ 賽季結算有沒有照時間跑',
-         coalesce(
-           (select '下一次結算：' || rs.code || ' 在 ' || to_char(rs.ends_at at time zone 'Asia/Taipei', 'YYYY-MM-DD HH24:MI') || ' 結束後 10 分鐘內'
-              from rank_seasons rs
-             where rs.ends_at >= now() - interval '1 hour'
-               and not exists (select 1 from season_champions c where c.org_id = rs.org_id and c.season = rs.code)
-             order by rs.ends_at limit 1), '（沒有排定中的賽季）')
-         || coalesce(
-           (select E'\n  🔴 已結束超過 1 小時還沒結算：' || string_agg(rs.code || '（' || to_char(rs.ends_at at time zone 'Asia/Taipei', 'MM-DD HH24:MI') || ' 結束）', '、')
-              from rank_seasons rs
-             where rs.ends_at < now() - interval '1 hour'
-               and not exists (select 1 from season_champions c where c.org_id = rs.org_id and c.season = rs.code)
-            having count(*) > 0), '')
-         || coalesce(
-           (select E'\n  🔴 近 30 天結算失敗 ' || count(*) || ' 次，最後一次：' || max(props ->> 'message')
-              from app_events where event = 'season_close_error' and created_at > now() - interval '30 days'
-            having count(*) > 0), '')
-         || coalesce(
-           (select case when not exists (select 1 from cron.job where jobname = 'season-close' and active)
-                        then E'\n  🔴 排程 season-close 不見了或被停用' end), '')
-         /* ★ 2026-10-10：下一季有沒有自動建好（_ensure_next_seasons，結算排程每 10 分鐘先跑它，建到「現在＋60 天」）。
-              空檔的症狀：排行榜與段位頁回空、成績頁照樣算本季，而且結算時下一季的起點段位分會漏寫。 */
-         || coalesce(
-           (select case when not exists (select 1 from rank_seasons where now() >= starts_at and now() < ends_at)
-                        then E'\n  🔴 現在沒有進行中的賽季（兩季之間有空檔）' end), '')
-         || coalesce(
-           (select E'\n  已排到 ' || code || '（打到 ' || to_char((ends_at at time zone 'Asia/Taipei') - interval '1 second', 'YYYY-MM-DD') || '）'
-                   || case when ends_at < now() + interval '30 days'
-                           then ' 🔴 最後一季 30 天內就結束，卻還沒有下一季 —— 自動建季沒在動' else '' end
-              from rank_seasons order by ends_at desc limit 1), '')
-         || coalesce(
-           (select E'\n  🔴 近 30 天自動建季失敗 ' || count(*) || ' 次，最後一次：' || max(props ->> 'message')
-              from app_events where event = 'season_create_error' and created_at > now() - interval '30 days'
-            having count(*) > 0), '')
+  /* ⑲ 賽季結算與建季 ＋ 🆕 12-08 全部 pg_cron 排程（停用的列出名字、有問題的整列印出來） */
+  select 19, '⑲ 賽季結算與全部排程（同後台健康檢查）',
+         (select txt from f where k = 'season') || E'\n' ||
+         (select case when count(*) filter (where st = 'bad') = 0
+                      then '✅ ' || count(*) filter (where st = 'ok') || ' 個排程都有照時間跑'
+                           || coalesce('（停用：' || string_agg(title, '、') filter (where st = 'off') || '）', '')
+                      else string_agg(title || '：' || txt, E'\n') filter (where st = 'bad') end
+            from f where k like 'cron:%')
 
   union all
   /* ⑳ LINE 推播寄件匣（2026-10-05 加）。
