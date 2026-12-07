@@ -1576,7 +1576,11 @@ migi github/           ← Claude Code 的 project folder 選這層
       右上「重新整理」拿掉（本來就自動更新）、換成「深色模式」開關（這一台記住，`localStorage.migi_pos_theme`）
       🆕 **12-07 使用者從預覽選 B**（`migi-pos` c4d54eb）：「↻ 重新整理」回到**每一頁頂列最右邊**（圖示加字，`shared.jsx` 的 TopBar 自己畫，
       分隔線隔開、樣子同淺色模式開關）；左下版本號放「交班登出 ›」同一行右邊，原本版本號旁的 ↻ 拿掉。
-      交班登出**維持 13px**（同日放大到 15 又被使用者改回）。管理後台左下比照（`migi-admin` 281269b，版本號由 vite.config.js 產生，只顯示不做自動重載）。
+      交班登出**維持 13px**（同日放大到 15 又被使用者改回）。
+      🆕 **同日版本號收進設定頁**（使用者問「世界級版本號放哪」→「MIGI 沒有設定頁，可以做，後台比照辦理」；預覽 https://claude.ai/artifact/Sukc1obAmSqCmavDWs4V1W）：
+      POS 側邊欄櫃檯下面一組「⚙ 設定」（`SettingsPage.jsx`，目前登入 ＋ 關於，`migi-pos` e39da99）；後台不開新頁，放在既有「系統設定」最下面（`migi-admin` 280b6e2，
+      版本號由 vite.config.js 產生，只顯示不做自動重載）。兩邊左下只剩職稱、名字、登出。
+      🔴 **深色模式只留在即時桌況右上、切換門市只留在桌況上方那一排**，不搬進設定頁（使用者拍板）
       預覽 https://claude.ai/artifact/P695fV6Zm3uMPKdsQthAhf（🗑 沒選 A：只放圖示）
       ⚠ **深色只在即時桌況那一頁**：其他頁還在讀 `--white`／`--ink`，掛上去會一半深一半淺。其他頁改讀 `--sf-*` 之後，
         把 `PosApp` 外框 `data-theme` 那行的 `page === "board"` 條件拿掉就是全站深色
