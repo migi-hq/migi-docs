@@ -1578,7 +1578,7 @@ migi github/           ← Claude Code 的 project folder 選這層
       分隔線隔開、樣子同淺色模式開關）；左下版本號放「交班登出 ›」同一行右邊，原本版本號旁的 ↻ 拿掉。
       交班登出**維持 13px**（同日放大到 15 又被使用者改回）。
       🆕 **同日版本號收進設定頁**（使用者問「世界級版本號放哪」→「MIGI 沒有設定頁，可以做，後台比照辦理」；預覽 https://claude.ai/artifact/Sukc1obAmSqCmavDWs4V1W）：
-      POS 側邊欄櫃檯下面一組「⚙ 設定」（`SettingsPage.jsx`，目前登入 ＋ 關於，`migi-pos` e39da99）；後台不開新頁，放在既有「系統設定」最下面（`migi-admin` 280b6e2，
+      POS 側邊欄櫃檯下面一組「⚙ 設定」（`SettingsPage.jsx`，目前登入 ＋ 關於，`migi-pos` e39da99）；後台不開新頁，放在既有「系統設定」最下面，同日改名「設定」（使用者：放在「系統」組裡語意重複）（`migi-admin` 280b6e2、9409138，
       版本號由 vite.config.js 產生，只顯示不做自動重載）。兩邊左下只剩職稱、名字、登出。
       🔴 **深色模式只留在即時桌況右上、切換門市只留在桌況上方那一排**，不搬進設定頁（使用者拍板）
       預覽 https://claude.ai/artifact/P695fV6Zm3uMPKdsQthAhf（🗑 沒選 A：只放圖示）
