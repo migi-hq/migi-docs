@@ -1688,6 +1688,9 @@ migi github/           ← Claude Code 的 project folder 選這層
             選「連到一起＋箭頭」，不要兩張分開的卡片；`migi-admin` 966f5c3）：清單與登記卡同一張卡、中間分隔線；面板一直在，
             沒選＝登記一筆費用、點一列＝修改那一筆（標題下寫日期與備註），再點同一列／Esc／「＋ 登記新一筆」回到新的一筆；
             選中那一列灰底拉到分隔線＋左邊墨線＋分隔線上小箭頭。樣式 `.fe-cols.joined`、`.fe-pane`。
+            🔴 **後台實際在捲的是整個網頁，`.adm-body` 的 overflow-y: auto 從來沒捲過** ⇒ 底下任何 `position: sticky` 都黏不住
+            （第一版上線就踩到，bcc94da 只在這一頁用 `.adm-body:has(.fe-cols.joined)` 放開）。開店投資的登記卡 sticky 也是同一個原因沒作用；
+            新頁面要黏住東西，記得這一層
             ⏸ 開店投資還是兩張卡片（使用者：「先改每月費用看看」）；資產清冊要不要改成獨立詳細頁（預覽 ①）還沒決定
           🆕 同日**串接服務每一組標題右邊一個連結去那個服務的後台**（LINE Official Account Manager／MAAC Go／Supabase 專案主控台，開新分頁，
           `migi-admin` c2f90f6）：網址寫在 `Integrations.jsx` 的 `LINKS`，鍵＝後端回的組名；每一列本身仍然不能點
