@@ -1,5 +1,13 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-09 增補 258（歸檔 `2026-12-09_財產處分與撤銷處分.sql`）
+> **基準：`sql/applied/` 有 584 個檔案**。驗證 6/6，提交後查過線上；public 一般函式 547 支。
+> · `fin_assets` 加 `disposal_amount`（出售賣價，只有 sold 能有）、`disposal_book`（處分當下帳面價值）；`fin_assets_in_use_no_disposal` 一併涵蓋這兩欄、新約束 `fin_assets_sale_amount`
+> · 新 RPC：`admin_fin_asset_dispose_tx(p_id, p_kind 'disposed'|'sold', p_date 必填, p_amount 出售必填, p_note)` 回 `{book, gain}`；
+>   `admin_fin_asset_reinstate_tx(p_id, p_reason 必填)`（先寫一筆 `fin_asset_audit` action `reinstate`，再改回 in_use）
+> · 🗑 `admin_fin_asset_status_tx` 刪除；`fin_asset_audit_action_check` 多 `reinstate`；稽核觸發器多記 `disposal_amount`
+> · `admin_fin_asset_card_tx` 多回 `disposal {amount, book, gain}`（12-09 之前處分的 3 項是 null）
+
 > ### 🆕 2026-12-09 增補 257（歸檔 `2026-12-09_掃財產標籤_店員看與回報.sql`）
 > **基準：`sql/applied/` 有 583 個檔案**。驗證 7/7，提交後查過線上；public 一般函式 546 支。
 > · 新表 `fin_asset_reports`（店員回報：一句話 ≤200、照片 ≤3、status open／dismissed／repaired、`repair_event_id`），RLS 開、0 policy
