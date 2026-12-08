@@ -1,0 +1,133 @@
+<title>後台側邊欄層級比較</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap">
+<style>
+  :root {
+    --ink: #2E2B2C; --g1: #5C5754; --g2: #726D69; --g3: #ECEAE9; --hint: #B4AEA9;
+    --page: #F6F5F4; --raise: #F8F7F6; --white: #FFFFFF; --brand: #FAD6DC;
+    color-scheme: light;
+  }
+  body { background: var(--page); color: var(--ink); font-family: Inter, "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
+  .wrap { max-width: 1400px; margin: 0 auto; padding: 28px 20px 48px; }
+  h1 { font-size: 22px; margin: 0 0 6px; text-wrap: balance; }
+  .lead { font-size: 14px; color: var(--g1); margin: 0 0 6px; max-width: 72ch; line-height: 1.7; }
+  .note { font-size: 12px; color: var(--g2); margin: 0 0 22px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
+  .card { background: var(--white); border: 1px solid var(--g3); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+  .card.rec { outline: 2px solid var(--ink); }
+  .cap { padding: 14px 16px 12px; border-bottom: 1px solid var(--g3); }
+  .cap b { font-size: 15px; display: flex; align-items: center; gap: 8px; }
+  .tag { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--brand); color: var(--ink); }
+  .tag.now { background: var(--raise); border: 1px solid var(--g3); }
+  .who { font-size: 12px; color: var(--g2); margin-top: 3px; }
+  .rule { font-size: 12px; color: var(--g1); margin-top: 8px; line-height: 1.7; font-variant-numeric: tabular-nums; }
+  .side { padding: 14px 12px 18px; background: var(--white); }
+  .r { display: flex; align-items: center; gap: 11px; height: 36px; padding: 0 12px; border-radius: 8px; margin-bottom: 4px; white-space: nowrap; }
+  .r svg { flex: none; width: 17px; height: 17px; }
+  .car { width: 17px; text-align: center; color: var(--g2); font-size: 12px; flex: none; }
+  .sep { border-top: 1px solid var(--g3); margin: 6px 0 10px; }
+  .lbl { font-size: 12px; font-weight: 600; color: var(--g2); padding: 14px 12px 6px; }
+  .rec-box { margin-top: 26px; background: var(--white); border: 1px solid var(--g3); border-radius: 12px; padding: 18px 20px; font-size: 14px; line-height: 1.8; max-width: 900px; }
+  .rec-box h2 { font-size: 16px; margin: 0 0 6px; }
+  .tbl-wrap { overflow-x: auto; margin-top: 22px; }
+  table { border-collapse: collapse; font-size: 13px; background: var(--white); border: 1px solid var(--g3); border-radius: 12px; min-width: 760px; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--g3); }
+  th { font-size: 12px; color: var(--g2); font-weight: 600; }
+  tr:last-child td { border-bottom: 0; }
+</style>
+
+<div class="wrap">
+  <h1>側邊欄：組名跟頁名要不要分大小、粗細</h1>
+  <p class="lead">同一組項目（POS 門市營運展開、目前在「場次查詢」），照六種做法各畫一版。世界級系統拉開層級，靠的多半是<b>粗細、顏色深淺、有沒有圖示、縮排</b>，很少靠字級；只有組數很少的系統才把組名放大一號。</p>
+  <p class="note">各家的字級與粗細是看介面整理的大概值，不是官方規格；重點是層級怎麼拉開。</p>
+  <div class="grid" id="grid"></div>
+
+  <div class="tbl-wrap"><table>
+    <tr><th>做法</th><th>組名</th><th>頁名</th><th>頁名有圖示</th><th>適合</th></tr>
+    <tr><td>MIGI 現在</td><td>14・粗 600・<b>灰</b></td><td>14・一般・<b>墨</b></td><td>有</td><td>—（粗細與深淺互相抵銷，看起來一樣重）</td></tr>
+    <tr><td>Shopify</td><td>14・粗・墨・有圖示</td><td>14・一般・灰・縮排</td><td>沒有</td><td>組可以點、組數中等</td></tr>
+    <tr><td>Stripe</td><td>14・中粗 500・墨・有圖示</td><td>14・一般・灰；選中變粗</td><td>沒有</td><td>同上，選中不加底色</td></tr>
+    <tr><td>Square</td><td><b>16</b>・粗・墨</td><td>14・一般・灰・縮排</td><td>沒有</td><td>組少（十個以內）</td></tr>
+    <tr><td>GitHub／Linear／Notion</td><td>12・粗・淺灰小標，<b>不能點</b></td><td>14・一般・墨</td><td>有</td><td>頁數少、全部攤開</td></tr>
+    <tr><td>Google Cloud（Material）</td><td>14・中粗・墨・有圖示</td><td>14・一般・墨・縮更深</td><td>沒有</td><td>選中用整條膠囊底色</td></tr>
+  </table></div>
+
+  <div class="rec-box">
+    <h2>我的建議：B（Shopify 的層級，但保留頁名圖示）</h2>
+    改動最小，只把現在<b>反過來的深淺</b>擺正：組名改成墨色粗體、頁名改成灰色一般。字級都維持 14。
+    頁名圖示 12-06 你說要保留，所以不照 Shopify 拿掉。
+    不建議 Square 的放大組名：我們有 15 組，組名一放大整條側邊欄會變長、更常要捲。
+    GitHub 那種不能點的小標也不適合：我們一組常有十幾頁，全部攤開會有一百多列。
+  </div>
+</div>
+
+<script>
+  const I = {
+    home: 'M3 11 12 4l9 7M5.5 9.5V20h13V9.5M10 20v-5.5h4V20',
+    crm: 'M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20',
+    wallet: 'M3 7h18v12H3zM5 7l2-3h10l2 3M15.5 13h2',
+    pos: 'M4 10v10h16V10M3 10l2-6h14l2 6zM10 20v-5h4v5',
+    match: 'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01',
+    sys: 'M12 21s-6.5-5.6-6.5-10.5a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21z',
+    store: 'M4 10v10h16V10M3 10l2-6h14l2 6z',
+    sess: 'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01',
+    plan: '',
+    rep: 'M8 18v-4M12 18V9M16 18v-6',
+  };
+  const svg = (p, extra) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p ? `<path d="${p}"/>` : ''}${extra || ''}</svg>`;
+  const GROUPS = [['CRM　會員經營', 'crm'], ['點數錢包', 'wallet'], ['POS　門市營運', 'pos', true], ['配桌', 'match'], ['系統', 'sys']];
+  const KIDS = [['門市', 'store'], ['場次查詢', 'sess', 'on'], ['包桌預約', 'plan', 'plan'], ['銷售摘要', 'rep']];
+
+  /* 每一版：組名列與頁名列的樣式 */
+  const V = [
+    { name: 'MIGI 現在', tag: '現在', now: true, who: '12-06 定的：組名跟頁名一樣大',
+      rule: '組名 14・粗 600・灰（gray-1）／頁名 14・一般・墨，有圖示、縮 12',
+      g: (open) => `font-size:14px;font-weight:600;color:${open ? 'var(--ink)' : 'var(--g1)'};${open ? 'background:var(--raise)' : ''}`,
+      gIcon: false, kIcon: true, indent: 12, k: (st) => `font-size:14px;font-weight:${st === 'on' ? 600 : 400};color:${st === 'plan' ? 'var(--hint)' : 'var(--ink)'};${st === 'on' ? 'background:var(--brand)' : ''}` },
+    { name: 'B　建議', tag: '建議', rec: true, who: 'Shopify 的層級＋保留頁名圖示',
+      rule: '組名 14・粗 600・墨／頁名 14・一般・灰，有圖示、縮 12；選中粉底＋墨字粗體',
+      g: (open) => `font-size:14px;font-weight:600;color:var(--ink);${open ? 'background:var(--raise)' : ''}`,
+      gIcon: false, kIcon: true, indent: 12, k: (st) => `font-size:14px;font-weight:${st === 'on' ? 600 : 400};color:${st === 'plan' ? 'var(--hint)' : st === 'on' ? 'var(--ink)' : 'var(--g1)'};${st === 'on' ? 'background:var(--brand)' : ''}` },
+    { name: 'Shopify', who: 'Shopify 後台（訂單、商品這類可展開的組）',
+      rule: '組名 14・粗・墨，前面是組的圖示／子項 14・一般・灰、沒有圖示，對齊組名文字',
+      g: (open) => `font-size:14px;font-weight:600;color:var(--ink);${open ? 'background:var(--raise)' : ''}`,
+      gIcon: true, kIcon: false, indent: 28, k: (st) => `font-size:14px;font-weight:${st === 'on' ? 600 : 400};color:${st === 'plan' ? 'var(--hint)' : st === 'on' ? 'var(--ink)' : 'var(--g1)'};${st === 'on' ? 'background:var(--raise)' : ''}` },
+    { name: 'Stripe', who: 'Stripe 後台（付款、帳單這類）',
+      rule: '組名 14・中粗 500・墨＋圖示／子項 14・一般・灰、沒有圖示；選中只變粗變深，不加底色',
+      g: () => `font-size:14px;font-weight:500;color:var(--ink)`,
+      gIcon: true, kIcon: false, indent: 28, k: (st) => `font-size:14px;font-weight:${st === 'on' ? 600 : 400};color:${st === 'plan' ? 'var(--hint)' : st === 'on' ? 'var(--ink)' : 'var(--g1)'}` },
+    { name: 'Square', who: 'Square 後台（項目、客戶這類）',
+      rule: '組名 16・粗・墨（放大一號）／子項 14・一般・灰、縮排',
+      g: () => `font-size:16px;font-weight:600;color:var(--ink);height:40px`,
+      gIcon: false, kIcon: false, indent: 28, k: (st) => `font-size:14px;font-weight:${st === 'on' ? 600 : 400};color:${st === 'plan' ? 'var(--hint)' : st === 'on' ? 'var(--ink)' : 'var(--g1)'};${st === 'on' ? 'background:var(--raise)' : ''}` },
+    { name: 'GitHub／Linear／Notion', who: '設定頁、工作區側邊欄',
+      rule: '組名 12・粗・淺灰小標，不能點、不能收；頁名 14・一般・墨，有圖示、不縮排',
+      label: true, kIcon: true, indent: 0, k: (st) => `font-size:14px;font-weight:${st === 'on' ? 600 : 400};color:${st === 'plan' ? 'var(--hint)' : 'var(--ink)'};${st === 'on' ? 'background:var(--raise)' : ''}` },
+    { name: 'Google Cloud（Material）', who: 'Google Cloud 主控台、Material 導覽抽屜',
+      rule: '組名 14・中粗 500・墨＋圖示／子項 14・一般・墨，縮得更深；選中整條膠囊底色',
+      g: () => `font-size:14px;font-weight:500;color:var(--ink)`,
+      gIcon: true, kIcon: false, indent: 40, k: (st) => `font-size:14px;font-weight:${st === 'on' ? 600 : 400};color:${st === 'plan' ? 'var(--hint)' : 'var(--ink)'};${st === 'on' ? 'background:var(--brand);border-radius:999px' : ''}` },
+  ];
+
+  const grid = document.getElementById('grid');
+  for (const v of V) {
+    let h = `<div class="r" style="font-size:14px;font-weight:${v.label ? 400 : 600};color:var(--ink)">${svg(I.home)}首頁</div><div class="sep"></div>`;
+    for (const [nm, ic, open] of GROUPS) {
+      if (v.label) {
+        h += `<div class="lbl">${nm}</div>`;
+        if (!open) h += `<div class="r" style="${v.k('')}">${svg(I.store)}（${nm.replace('　', ' ')} 底下的頁）</div>`;
+      } else {
+        const lead = v.gIcon ? svg(I[ic]) : `<span class="car">${open ? '⌄' : '›'}</span>`;
+        h += `<div class="r" style="${v.g(!!open)}">${lead}${nm}</div>`;
+      }
+      if (open) {
+        for (const [kn, ki, st] of KIDS) {
+          const ico = v.kIcon ? (ki === 'plan' ? svg('', '<circle cx="12" cy="12" r="3"/>') : svg(I[ki])) : '';
+          h += `<div class="r" style="margin-left:${v.indent}px;${v.k(st || '')}">${ico}${kn}</div>`;
+        }
+      }
+    }
+    grid.insertAdjacentHTML('beforeend',
+      `<div class="card${v.rec ? ' rec' : ''}"><div class="cap"><b>${v.name}${v.tag ? `<span class="tag${v.now ? ' now' : ''}">${v.tag}</span>` : ''}</b>
+        <div class="who">${v.who}</div><div class="rule">${v.rule}</div></div><div class="side">${h}</div></div>`);
+  }
+</script>

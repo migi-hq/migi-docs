@@ -1669,6 +1669,12 @@ migi github/           ← Claude Code 的 project folder 選這層
           🔴 **判斷只有一份 `_health_checks()`**：後台 `admin_health_tx`（`can('ops.read')`）與錯誤儀表的 ①②⑯⑰⑱⑲ 都讀它，
             要改判斷改那支函式；它另外授權給 `supabase_read_only_user`（錯誤儀表走唯讀 MCP）。新加一個排程不用改任何東西，會自己多一列。
           ⏳ 串接服務還是規劃中；首頁的紅燈還沒接。
+          🔴 **12-08 頁面寬度的規矩**（使用者：「為什麼 UI 都沒滿版」）：清單、狀態、報表類一律滿版（健康檢查同日改）；
+            設定、表單類刻意收窄，改成**兩欄**（左邊分組標題與一句說明、右邊卡片，最寬 1180，窄螢幕疊成一欄；`.set2-*`，Shopify、GitHub 的做法）
+            —— 開關拉到滿版會離說明太遠、對不上是哪一列。設定頁同日改成這樣（`migi-admin` 06937fd）
+          🔴 **12-08 側邊欄層級改 B**（使用者從六種比較選，https://claude.ai/artifact/LSFokUD8uTUGite86XT62n）：
+            組名與首頁深色粗體、組裡的頁名灰色一般體、選中那一列深色粗體＋粉底，字級都 14，頁名圖示保留。
+            原本組名粗但灰、頁名細但深，兩者抵銷看起來一樣重。🗑 沒選：放大組名（Square）、不能點的小標（GitHub）、拿掉頁名圖示（Shopify）
           同日設定圖示 POS 與後台都換成齒輪（原本一圈短線像太陽，`migi-admin` 5e115cb、`migi-pos` c66086d）
           舊連結 `?nav=reports` 沒指定哪一份（或 r=overview）落在首頁；首頁網址寫 `nav=home`。首頁是 `pages/Home.jsx`，報表頁是 `Reports.jsx`
           · 比較、指標、天週月、熱度、含不含攤提、首頁的比較日都是同一種分段切換 `.ui-seg`（共用 `lib/Seg.jsx`）
