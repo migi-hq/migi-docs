@@ -1691,6 +1691,11 @@ migi github/           ← Claude Code 的 project folder 選這層
             🔴 **後台實際在捲的是整個網頁，`.adm-body` 的 overflow-y: auto 從來沒捲過** ⇒ 底下任何 `position: sticky` 都黏不住
             （第一版上線就踩到，bcc94da 只在這一頁用 `.adm-body:has(.fe-cols.joined)` 放開）。開店投資的登記卡 sticky 也是同一個原因沒作用；
             新頁面要黏住東西，記得這一層
+          🆕 同晚**清單分頁**（使用者：「我要做分頁」，選分頁不選捲到底自動載入 —— 同 Stripe、Shopify、QuickBooks 的帳務清單；`migi-admin` 834482f）：
+            一頁 100 筆（`Finance.jsx` 的 `PAGE`），底下「‹ 上一頁｜第 N / M 頁・共 X 筆｜下一頁 ›」；月份標題與頁尾合計算整段期間（換頁不變），
+            跨頁的月份寫「（續）」；換篩選回第 1 頁、剛登記的那一筆會跳到它那一頁。
+            ⚠ 後端 `admin_fin_range_tx` 仍一次回整段期間，分頁只省畫面 —— 一段期間真的到幾萬筆時改成後端分頁（合計也由後端算）。
+            ⏳ 開店投資、資產清冊還沒分頁
             ⏸ 開店投資還是兩張卡片（使用者：「先改每月費用看看」）；資產清冊要不要改成獨立詳細頁（預覽 ①）還沒決定
           🆕 同日**串接服務每一組標題右邊一個連結去那個服務的後台**（LINE Official Account Manager／MAAC Go／Supabase 專案主控台，開新分頁，
           `migi-admin` c2f90f6）：網址寫在 `Integrations.jsx` 的 `LINKS`，鍵＝後端回的組名；每一列本身仍然不能點
