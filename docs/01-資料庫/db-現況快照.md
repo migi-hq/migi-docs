@@ -1,5 +1,16 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-09 增補 257（歸檔 `2026-12-09_掃財產標籤_店員看與回報.sql`）
+> **基準：`sql/applied/` 有 583 個檔案**。驗證 7/7，提交後查過線上；public 一般函式 546 支。
+> · 新表 `fin_asset_reports`（店員回報：一句話 ≤200、照片 ≤3、status open／dismissed／repaired、`repair_event_id`），RLS 開、0 policy
+> · `_asset_scan_ok(text)`：總部與老闆全部；其他店員看「所屬或存放門市是自己店」的財產（Storage policy 也叫它，所以給 authenticated）
+> · `staff_scan_asset_tx(p_code)`：掃碼頁，**不回任何金額**；`staff_report_asset_tx(p_asset, p_content, p_photos)`：回報（照片要先傳到 `<org>/<asset>/report/…`）
+> · `_asset_file_ok` 多兩種：店員傳／看回報照片（路徑第三段 `report`）、店員看那項財產登記成 photo 的檔（憑證看不到）
+> · `admin_fin_asset_card_tx` 多回 `reports`；新 `admin_fin_asset_reports_tx(p_store)` 回 `{open: {財產id: 筆數}}`；`admin_fin_asset_report_dismiss_tx(p_id, p_note)`（原因必填）
+> · `admin_fin_asset_repair_tx` 多 `p_report uuid default null`（DROP 重建）：存好維修那一筆回報變 repaired；回傳多 `event_id`
+> · 觸發器 `trg_asset_event_reopen_report`：維修紀錄被軟刪 ⇒ 掛在上面的回報回到 open
+> · `admin_home_tx` 的 `todo` 多 `asset_reports {n, assets, store}`
+
 > ### 🆕 2026-12-08 增補 256（歸檔 `2026-12-08_押金細項改口語名稱.sql`）
 > **基準：`sql/applied/` 有 582 個檔案**。只改資料、沒改結構。驗證 4/4，提交後查過線上。
 > · `fin_categories`：`cap_deposit` 存出保證金－店面押金 → **店面押金**、`cap_util_dep` 存出保證金－水電瓦斯押金 → **水電瓦斯押金**；
