@@ -1707,7 +1707,8 @@ migi github/           ← Claude Code 的 project folder 選這層
             · 🔴 **憑證種類記在每一筆付款上**（使用者：「有些店家沒有發票，只有收據，或是連收據都沒有」）：`fin_entries.voucher` ＝ 統一發票／收據／沒有憑證，
               選沒有憑證一定要寫原因（`voucher_note`，後端擋）；照片與憑證檔在不公開的 bucket `asset-files`（10 MB、jpeg／png／webp／pdf，前端先縮成 webp），看檔用有時效的簽名網址
             · 🔴 **修改紀錄是觸發器自己寫的**（`fin_asset_audit`，0 policy）：財產卡每一欄的前後值、付款掛上或拿掉；前端不能寫、不能改。讀全在 `admin_fin_asset_card_tx`
-            · ⏳ 後端 `sql/pending/2026-12-08_財產卡_照片憑證與修改紀錄.sql` 還沒跑 —— 沒跑之前「文件」「修改紀錄」兩個分頁籤只會顯示錯誤，其他分頁籤照常
+            · 後端 `sql/applied/2026-12-08_財產卡_照片憑證與修改紀錄.sql`（7/7，提交後查過線上）
+            · ⏳ 還沒實際試過：上傳照片與憑證、選「沒有憑證」寫原因存檔、印一張 60×30 mm 標籤
             ⏸ 開店投資還是兩張卡片（使用者：「先改每月費用看看」）
           🆕 同日**串接服務每一組標題右邊一個連結去那個服務的後台**（LINE Official Account Manager／MAAC Go／Supabase 專案主控台，開新分頁，
           `migi-admin` c2f90f6）：網址寫在 `Integrations.jsx` 的 `LINKS`，鍵＝後端回的組名；每一列本身仍然不能點

@@ -1,5 +1,15 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-08 增補 255（歸檔 `2026-12-08_財產卡_照片憑證與修改紀錄.sql`）
+> **基準：`sql/applied/` 有 581 個檔案**。驗證 7/7，提交後查過線上；public 一般函式 540 支。
+> · 新表 `fin_asset_files`（財產的照片 photo／憑證 doc，可掛到某一筆付款 `entry_id`，軟刪）、`fin_asset_audit`（修改紀錄），兩張都開 RLS、0 policy
+> · Storage bucket `asset-files`：不公開、10 MB、只收 jpeg／png／webp／pdf；路徑 `<org>/<asset>/<uuid>.<副檔名>`；
+>   `storage.objects` 三條 policy（讀、傳、刪）都問 `_asset_file_ok(name, 寫不寫)`（同機構 ＋ `can('finance.read'／'finance.write')`）
+> · `fin_entries` 加 `voucher`（invoice／receipt／none）＋ `voucher_note`（100 字內）；選 none 一定要寫原因（`admin_fin_entry_voucher_tx` 擋）
+> · 觸發器 `trg_fin_assets_audit`（財產卡每一欄前後值、建立、刪除）＋ `trg_fin_entries_asset_audit`（付款掛上／拿掉）；既有 36 項各補一筆「建立」
+> · 新 RPC（authenticated，anon 叫不動）：`admin_fin_asset_card_tx(p_id)` 回 `{org, vouchers, files, audit}`、
+>   `admin_fin_asset_file_add_tx`、`admin_fin_asset_file_delete_tx`、`admin_fin_entry_voucher_tx`
+
 > ### 🆕 2026-12-08 增補 254（歸檔 `2026-12-08_室內裝修拆出營業用電與光纖.sql`）
 > **基準：`sql/applied/` 有 580 個檔案**。只改資料、沒改結構（函式、表都沒動）。驗證全綠，提交後查過線上。
 > · 自由店 `S01-TI-001` 室內裝修工程拆成三張財產卡（使用者：三個不同廠商的工程）：
