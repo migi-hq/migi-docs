@@ -1673,6 +1673,9 @@ migi github/           ← Claude Code 的 project folder 選這層
           版面跟健康檢查共用（`Health.jsx` 的 `StatusBoard`），判斷全在 `_integration_checks()`。
           🔴 **方案上限只寫在 `_integration_plans()`**：LINE 升方案、Supabase 升付費改這一支（Supabase 照《基石規範》記的免費版 500 MB／1 GB）。
           錯誤儀表 ⑩⑳㉕ 與新的 ㉖（Supabase 容量）改讀它（同 ①②⑯⑰⑱⑲ 讀 `_health_checks` 的做法）。Supabase 是免費方案（12-08 使用者確認）。
+          🔴 **兩頁不重複**（12-08 使用者：「健康檢查跟串接服務有些重複了」，`sql/applied/2026-12-08_健康檢查與串接服務不重複.sql`）：
+          LINE 的兩個排程（推播寄送、大頭貼同步）只在串接服務，健康檢查跳過 `_integration_cron_jobs()` 列的排程；
+          「排程有沒有照時間跑」只有 `_cron_state()` 一份。新加一個排程照樣自動出現在健康檢查；它屬於某個外部服務的話，加進那份清單並在串接服務接上。
           ⏳ 還沒有：簡訊餘額、Cloudflare、發票加值中心；首頁的紅燈還沒接。
           🆕 **12-08 每月費用登記的登記卡改成右邊切頁**（使用者：「左邊項目不變，右邊細項改切頁，切頁要對齊現有左側」，`migi-admin` 4b0cfb2）：
           清單維持原本的寬度（.fe-cols 左欄，右欄平常空著）；點一列或「＋ 登記新一筆」從右邊滑出登記卡（共用 `lib/SideSheet.jsx`）；
