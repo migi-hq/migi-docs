@@ -61,7 +61,14 @@ with h as materialized (select i from jsonb_array_elements(public._health_checks
 f as (select i->>'key' as k, i->>'status' as st, i->>'title' as title,
              case i->>'status' when 'bad' then '🔴 ' when 'warn' then '⚠ ' when 'off' then '⏸ ' else '✅ ' end || (i->>'summary')
              || coalesce((select string_agg(E'\n  ' || l, '') from jsonb_array_elements_text(i->'lines') l), '') as txt
-        from h)
+        from h),
+/* 🆕 2026-12-08：⑩⑳㉕㉖ 改讀 public._integration_checks() —— 後台「系統 › 串接服務」讀同一支（sql/applied/2026-12-08_後台串接服務.sql）。
+   LINE 方案則數、Supabase 方案上限只寫在 _integration_plans()，升方案改那一支。 */
+g as (select i->>'key' as k,
+             case i->>'status' when 'bad' then '🔴 ' when 'warn' then '⚠ ' when 'off' then '⏸ ' else '✅ ' end
+             || (i->>'title') || '：' || (i->>'summary')
+             || coalesce((select string_agg(E'\n  ' || l, '') from jsonb_array_elements_text(i->'lines') l), '') as txt
+        from jsonb_array_elements(public._integration_checks() -> 'items') i)
 select 序, 項目, 內容 from (
 
   /* ① 近 7 天的錯誤（後綴 %_error、濾掉開發期 HMR 噪音、訊息讀六個鍵 —— 細節見那支函式） */
@@ -371,19 +378,7 @@ select 序, 項目, 內容 from (
           「發很多、成功很少」＝簡訊沒送到（而 Edge Function 那邊
           只會在 log 裡留一行，沒有人在看）。
         📌 `sent_at` 有值就是發出去了；`verified_at` 有值才是驗過。 */
-  select 10, '⑩ 帳號救援（換 LINE 靠自助認領，而它需要簡訊）',
-         (select '近 30 天：發出 ' || count(*) filter (where sent_at > now() - interval '30 days')
-              || ' 筆　驗證成功 ' || count(*) filter (where verified_at is not null and sent_at > now() - interval '30 days')
-              || E'\n  最後一次成功：'
-              || coalesce(to_char(max(verified_at) at time zone 'Asia/Taipei', 'MM-DD HH24:MI'), '（從來沒有）')
-              || '　累計 ' || count(*) || ' 筆'
-              || case
-                   when count(*) filter (where sent_at > now() - interval '30 days') = 0
-                     then E'\n  ⚠ 近 30 天沒有人驗手機 —— 上線前正常，上線後要留意'
-                   when count(*) filter (where verified_at is not null and sent_at > now() - interval '30 days') = 0
-                     then E'\n  🔴 有發出但**一次都沒成功** —— 簡訊可能根本沒送到'
-                   else '' end
-            from phone_otps)
+  select 10, '⑩ 帳號救援靠的簡訊（同後台串接服務）', (select txt from g where k = 'sms')
 
   union all
   /* ⑪ 會員 App 開機拿不拿得到 Supabase session。
@@ -640,49 +635,17 @@ select 序, 項目, 內容 from (
         · 免費則數（輕用量每月 200）用完，LINE 回 429，之後全部送不出去
         · 「沒加好友」多 ＝ 門市 QR 那條「先加好友」的路沒走好（推播只送得到好友）
         🔴 2026-10-20：10-16 下午額度用完，這一格當下就會紅，**但四天沒有人跑儀表**（118 則成桌／結束卡沒送出）。
-          ⇒ 補兩件：① 用到 80% 先亮 ⚠（用完才紅＝已經在掉通知了）② 方案則數只寫在下面 k.cap 一個地方
-          ⚠ 升級方案之後**改 k.cap**（輕用量 200／中用量 3000／高用量 6000），不然比例會是錯的
+          ⇒ 補兩件：① 用到 80% 先亮 ⚠（用完才紅＝已經在掉通知了）② 方案則數只寫在一個地方
+          ⚠ 升級方案之後改 _integration_plans()（輕用量 200／中用量 3000／高用量 6000），不然比例會是錯的
+        🆕 12-08 判斷整段搬進 _integration_checks()（後台串接服務讀同一支），這裡只印結果 */
+  /* （以下是 10-21 的原文，留著當來由）
           ⚠ LINE 的則數是「一則訊息 × 收件人數」，而且按日本時間月初歸零；這裡用台北月初算，月初那一小時會差一點 */
-  select 20, '⑳ LINE 推播寄件匣（近 7 天）',
-         (select '送出 ' || count(d.id) filter (where d.status = 'sent')
-              || '　不送 ' || count(d.id) filter (where d.status = 'skipped')
-              || '（沒加好友 ' || count(d.id) filter (where d.reason = 'not_friend') || '）'
-              || '　失敗 ' || count(d.id) filter (where d.status = 'failed')
-              || '　等待中 ' || count(d.id) filter (where d.status in ('pending', 'sending'))
-              || '　本月已送 ' || m.sent || ' / ' || k.cap || ' 則（' || k.plan || '）'
-              || case when m.sent >= k.cap * 0.8 and m.sent < k.cap
-                      then E'\n  ⚠ 本月免費則數已用 ' || round(m.sent * 100.0 / k.cap) || '%，用完就全部送不出去 —— 考慮升方案'
-                      else '' end
-              || case when exists (select 1 from notification_deliveries
-                                    where status in ('pending', 'sending') and created_at < now() - interval '5 minutes'
-                                      and coalesce(reason, '') <> 'line_busy')
-                      then E'\n  🔴 有待送的超過 5 分鐘還沒送出 —— Edge Function line-push 沒在跑，或 LINE_MESSAGING_TOKEN 沒設／錯了（看 Edge Function 的 Logs）'
-                      else '' end
-              /* 🔴 2026-10-21 改：原本「近 30 天有 quota 就紅」—— 10-21 升級中用量、測試推播 03:26 送出 200 之後，
-                    這一格還會**紅滿一個月**（永遠紅的格子會訓練人忽略紅色）。
-                    ⇒ 只看「最後一次 quota 失敗」有沒有晚於「最後一次成功送出」：晚於＝現在還送不出去。 */
-              || case when (select max(updated_at) from notification_deliveries where reason = 'quota')
-                           > coalesce((select max(sent_at) from notification_deliveries where status = 'sent'), '-infinity')
-                      then E'\n  🔴 免費則數用完了 —— 最後一次額度不足晚於最後一次成功送出，之後的推播都送不出去，要升方案'
-                      else '' end
-              || coalesce((select E'\n  ⚠ 近 7 天失敗的原因：' || string_agg(distinct coalesce(reason, '?'), '、')
-                             from notification_deliveries
-                            where status = 'failed' and created_at > now() - interval '7 days'
-                           having count(*) > 0), '')
-              || coalesce((select E'\n  ⚠ 近 1 小時呼叫 line-push 有 ' || count(*) || ' 次不是 200（最後一次：'
-                                  || coalesce((array_agg(coalesce(status_code::text, error_msg) order by created desc))[1], '?') || '）'
-                             from net._http_response
-                            where created > now() - interval '1 hour' and (status_code is null or status_code <> 200)
-                           having count(*) > 0), '')
-              || case when not exists (select 1 from cron.job where jobname = 'line-push-sweep' and active)
-                      then E'\n  🔴 排程 line-push-sweep 不見了或被停用' else '' end
-            -- k × m 一定是一列，近 7 天的寄件匣用 left join 接上 ⇒ 一則都沒有時這一格照樣印（全部是 0），不會整格消失
-            from (select 3000 as cap, '中用量' as plan) k   -- 🔴 改方案時改這裡（輕用量 200／中用量 3000／高用量 6000）；2026-10-21 升中用量
-            cross join (select count(*) as sent from notification_deliveries
-                         where status = 'sent'
-                           and sent_at >= date_trunc('month', now() at time zone 'Asia/Taipei') at time zone 'Asia/Taipei') m
-            left join notification_deliveries d on d.created_at > now() - interval '7 days'
-           group by k.cap, k.plan, m.sent)
+  select 20, '⑳ LINE 推播（同後台串接服務）',
+         (select txt from g where k = 'line_quota') || E'\n' || (select txt from g where k = 'line_push')
+  union all
+  /* ㉖ Supabase 容量（2026-12-08 加，同後台串接服務）：免費方案資料庫 500 MB、檔案 1 GB，80% 留意、95% 要處理 */
+  select 26, '㉖ Supabase 容量（同後台串接服務）',
+         (select txt from g where k = 'sb_db') || E'\n' || (select txt from g where k = 'sb_storage')
 
   union all
   /* ㉑ 錢包兩格對不對得上（2026-10-22 加）。
@@ -747,23 +710,9 @@ select 序, 項目, 內容 from (
   union all
   /* ㉕ 2026-12-04：LINE 大頭貼每日同步（Edge Function line-avatar-sync，pg_cron 每天台北 03:10）。
         起因：很久沒開 App 的會員 LINE 大頭貼網址過期，排行榜上的頭像每個人打開成績頁都載不到，灌滿 ①。
-        not_friend 是沒加官方帳號好友或封鎖了 —— 查不到是正常的，不亮燈。 */
-  select 25, '㉕ LINE 大頭貼每日同步（很久沒開 App 的會員，官方帳號替他更新網址）',
-         (select '最後一次 ' || coalesce(to_char(max(checked_at) at time zone 'Asia/Taipei', 'MM-DD HH24:MI'), '從沒跑過')
-                 || '　近 2 天：查到 ' || count(*) filter (where result = 'ok' and checked_at > now() - interval '2 days')
-                 || '（換了網址 ' || count(*) filter (where changed_at > now() - interval '2 days') || '）'
-                 || '　不是好友 ' || count(*) filter (where result = 'not_friend' and checked_at > now() - interval '2 days')
-                 || '　沒有照片 ' || count(*) filter (where result = 'no_picture' and checked_at > now() - interval '2 days')
-                 || '　出錯 ' || count(*) filter (where result = 'error' and checked_at > now() - interval '2 days')
-                 || case when count(*) filter (where result = 'error' and checked_at > now() - interval '2 days') > 0
-                         then E'\n  ⚠ 有查詢出錯：' || coalesce((select string_agg(distinct coalesce(detail, '?'), '、') from line_avatar_checks
-                                                                  where result = 'error' and checked_at > now() - interval '2 days'), '?')
-                              || '（bad_token ＝ LINE_MESSAGING_TOKEN 失效；line_busy ＝ LINE 那邊忙，明天會再查）' else '' end
-                 || case when max(checked_at) < now() - interval '2 days'
-                         then E'\n  🔴 超過兩天沒有跑 —— 看 Edge Function line-avatar-sync 的 Logs，或排程被停了' else '' end
-                 || case when not exists (select 1 from cron.job where jobname = 'line-avatar-sync' and active)
-                         then E'\n  🔴 排程 line-avatar-sync 不見了或被停用' else '' end
-            from line_avatar_checks)
+        not_friend 是沒加官方帳號好友或封鎖了 —— 查不到是正常的，不亮燈。
+        🆕 12-08 判斷搬進 _integration_checks()（後台串接服務讀同一支） */
+  select 25, '㉕ LINE 大頭貼每日同步（同後台串接服務）', (select txt from g where k = 'line_avatar')
 
   union all
   select 5, '⑤ 測試標記（修好前的歷史資料仍標成營運）',

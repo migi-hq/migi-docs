@@ -1668,11 +1668,11 @@ migi github/           ← Claude Code 的 project folder 選這層
           錯誤 2 格、每個 pg_cron 排程一列＋賽季結算、權限 3 格；要處理（桃紅）／留意（粉）／正常／已停用，有問題的整組排最上面。
           🔴 **判斷只有一份 `_health_checks()`**：後台 `admin_health_tx`（`can('ops.read')`）與錯誤儀表的 ①②⑯⑰⑱⑲ 都讀它，
             要改判斷改那支函式；它另外授權給 `supabase_read_only_user`（錯誤儀表走唯讀 MCP）。新加一個排程不用改任何東西，會自己多一列。
-          🆕 **12-08 串接服務上線**（`migi-admin` fc2c0bc，`sql/pending/2026-12-08_後台串接服務.sql` ⏳ 待跑）：
+          🆕 **12-08 串接服務上線**（`migi-admin` fc2c0bc，`sql/applied/2026-12-08_後台串接服務.sql` 6/6，提交後查過線上）：
           LINE 推播額度（本月）、推播寄送、大頭貼同步、驗證碼簡訊、Supabase 資料庫容量與檔案空間；
           版面跟健康檢查共用（`Health.jsx` 的 `StatusBoard`），判斷全在 `_integration_checks()`。
           🔴 **方案上限只寫在 `_integration_plans()`**：LINE 升方案、Supabase 升付費改這一支（Supabase 照《基石規範》記的免費版 500 MB／1 GB）。
-          SQL 跑完後錯誤儀表 ⑩⑳㉕ 要改讀它（同 ①②⑯⑰⑱⑲ 讀 `_health_checks` 的做法）。
+          錯誤儀表 ⑩⑳㉕ 與新的 ㉖（Supabase 容量）改讀它（同 ①②⑯⑰⑱⑲ 讀 `_health_checks` 的做法）。Supabase 是免費方案（12-08 使用者確認）。
           ⏳ 還沒有：簡訊餘額、Cloudflare、發票加值中心；首頁的紅燈還沒接。
           🆕 **12-08 每月費用登記、開店投資改成側邊切頁**（使用者：「跟財產清冊一樣」，`migi-admin` 0b19796）：
           清單滿版，點一列或「＋ 登記新一筆」從右邊滑出登記卡（共用 `lib/SideSheet.jsx`）；新登記完留著給下一筆、改好或刪掉就關；
