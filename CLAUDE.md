@@ -1750,6 +1750,10 @@ migi github/           ← Claude Code 的 project folder 選這層
           🔴 **12-08 側邊欄層級改 B**（使用者從六種比較選，https://claude.ai/artifact/LSFokUD8uTUGite86XT62n）：
             組名與首頁深色粗體、組裡的頁名灰色一般體、選中那一列深色粗體＋粉底，字級都 14，頁名圖示保留。
             原本組名粗但灰、頁名細但深，兩者抵銷看起來一樣重。🗑 沒選：放大組名（Square）、不能點的小標（GitHub）、拿掉頁名圖示（Shopify）
+          🆕 **12-09 圖示改放在組名、組裡的頁不放圖示**（使用者，有無箭頭兩版選 A 有箭頭，`migi-admin` 82352aa、dde070a）：
+            組名前面一個圖示（`App.jsx` 的 `GROUP_ICON_OF`，能沿用頁面圖示就沿用；配桌、兩個商城、車隊、教室另外畫在 `GROUP_ICONS`），
+            展開箭頭搬到最右邊；組名的全形空白畫面上換成一般空白，箭頭才放得下；頁名往右縮到跟組名的字對齊。**新增一組要在 `GROUP_ICON_OF` 加一行**，不然顯示空心圓。
+            同日「MDM　多店與加盟」改名「**MDM　連鎖管理**」（使用者：多店與加盟很怪；MDM 留著），提案同步改
           同日設定圖示 POS 與後台都換成齒輪（原本一圈短線像太陽，`migi-admin` 5e115cb、`migi-pos` c66086d）
           舊連結 `?nav=reports` 沒指定哪一份（或 r=overview）落在首頁；首頁網址寫 `nav=home`。首頁是 `pages/Home.jsx`，報表頁是 `Reports.jsx`
           · 比較、指標、天週月、熱度、含不含攤提、首頁的比較日都是同一種分段切換 `.ui-seg`（共用 `lib/Seg.jsx`）
