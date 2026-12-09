@@ -1654,6 +1654,9 @@ migi github/           ← Claude Code 的 project folder 選這層
           取消在左、主要動作在右；只有破壞性的用深桃紅（`danger`），其他傳 `danger={false}` 用黑底。
           登記卡最下面的刪除（`lib/EntryActions.jsx`）也是彈窗：傳 `delTitle`、`delText`、`note`。
           🗑 12-05～12-09 的「原地紅框＋不刪／確定刪除」與檔名後面的「不刪｜確定刪除」小字已拿掉，不要做回來
+          · 彈窗右上有 ×（12-09 使用者「加右上叉」，`migi-admin` 2d3a6e7）：`Modal` 有傳 `onClose` 就畫，按了等於取消；點背景照舊不關
+          · 🆕 **toast 比照會員 App**（12-09 使用者，`migi-admin` 3c07a3c）：墨色、左邊 26 的圓圈 —— 成功粉底打勾 `showToast`、
+            失敗紅底打叉 `showError`（`lib/toast.js`，收字串或錯誤物件）。🔴 **catch 裡報錯一律用 `showError`**，不要用 showToast
         · 🆕 **12-06 側邊欄拿掉「報表」，總覽八格搬到「首頁」**（使用者：「報表這是做啥的，可以精簡嗎」→ 照建議，`migi-admin` e8272e4）：
           每一份報表在頂列寫自己的名稱。
           🆕 **同日首頁改成「今天」**（使用者問「首頁有參考世界級系統嗎」→ 三版預覽選 B，`migi-admin` eb24b97，
@@ -1697,7 +1700,7 @@ migi github/           ← Claude Code 的 project folder 選這層
           🆕 **同晚每月費用改成「清單＋右邊固定面板」連在一起**（使用者看過預覽 https://claude.ai/artifact/Knx4qnJ3XuJeW34s5Ap2W6
             選「連到一起＋箭頭」，不要兩張分開的卡片；`migi-admin` 966f5c3）：清單與登記卡同一張卡、中間分隔線；面板一直在，
             沒選＝登記一筆費用、點一列＝修改那一筆（標題下寫日期與備註），再點同一列／Esc／「＋ 登記新一筆」回到新的一筆；
-            選中那一列灰底拉到分隔線＋左邊墨線＋分隔線上小箭頭。樣式 `.fe-cols.joined`、`.fe-pane`。
+            選中那一列灰底拉到分隔線＋左邊墨線（分隔線上的白色小箭頭 12-09 使用者要求拿掉，`migi-admin` 37d7247）。樣式 `.fe-cols.joined`、`.fe-pane`。
             🔴 **後台實際在捲的是整個網頁，`.adm-body` 的 overflow-y: auto 從來沒捲過** ⇒ 底下任何 `position: sticky` 都黏不住
             （第一版上線就踩到，bcc94da 只在這一頁用 `.adm-body:has(.fe-cols.joined)` 放開）。開店投資的登記卡 sticky 也是同一個原因沒作用；
             新頁面要黏住東西，記得這一層
