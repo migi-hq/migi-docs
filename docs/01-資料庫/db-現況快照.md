@@ -1,5 +1,12 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-09 增補 259（歸檔 `2026-12-09_同一張發票對多筆付款.sql`）
+> **基準：`sql/applied/` 有 585 個檔案**。驗證 7/7，提交後查過線上；public 一般函式 549 支。
+> · 同一張發票＝同一個 `path`；掛在幾筆付款，`fin_asset_files` 就有幾列（沒有新表）
+> · 新 RPC：`admin_fin_asset_file_share_tx(p_id, p_entries uuid[])`（只限同一項財產的付款，只收 doc，回 `added`）、
+>   `admin_fin_asset_file_restore_tx(p_id)`（10 分鐘內拿掉的、同一個 path 同一個時間的一起放回）
+> · `admin_fin_asset_file_delete_tx(p_id)` 簽名沒變，改成**整張刪**：同一個 path 的列全部標刪除，回 `path`、`removed`
+
 > ### 🆕 2026-12-09 增補 258（歸檔 `2026-12-09_財產處分與撤銷處分.sql`）
 > **基準：`sql/applied/` 有 584 個檔案**。驗證 6/6，提交後查過線上；public 一般函式 547 支。
 > · `fin_assets` 加 `disposal_amount`（出售賣價，只有 sold 能有）、`disposal_book`（處分當下帳面價值）；`fin_assets_in_use_no_disposal` 一併涵蓋這兩欄、新約束 `fin_assets_sale_amount`
