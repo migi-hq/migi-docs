@@ -1691,6 +1691,8 @@ migi github/           ← Claude Code 的 project folder 選這層
             🔴 **後台實際在捲的是整個網頁，`.adm-body` 的 overflow-y: auto 從來沒捲過** ⇒ 底下任何 `position: sticky` 都黏不住
             （第一版上線就踩到，bcc94da 只在這一頁用 `.adm-body:has(.fe-cols.joined)` 放開）。開店投資的登記卡 sticky 也是同一個原因沒作用；
             新頁面要黏住東西，記得這一層
+            🔴 **12-09 使用者：右邊卡片不要黏住**（「往下滑，右邊詳細卡也要跟著往上，比較直覺」，`migi-admin` 249de9a）——
+            每月費用、開店投資的卡片跟整頁一起捲；點下面的列時頁面捲回卡片
           🆕 同晚**清單分頁**（使用者：「我要做分頁」，選分頁不選捲到底自動載入 —— 同 Stripe、Shopify、QuickBooks 的帳務清單；`migi-admin` 834482f）：
             一頁 100 筆（`Finance.jsx` 的 `PAGE`），底下「‹ 上一頁｜第 N / M 頁・共 X 筆｜下一頁 ›」；月份標題與頁尾合計算整段期間（換頁不變），
             跨頁的月份寫「（續）」；換篩選回第 1 頁、剛登記的那一筆會跳到它那一頁。
