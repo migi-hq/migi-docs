@@ -1,5 +1,16 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-10 增補 260（歸檔 `2026-12-09_進銷存_品項供應商進貨單採購單.sql`）
+> **基準：`sql/applied/` 有 586 個檔案**。驗證 12/12，提交後查過線上；public 表 108 張、一般函式 569 支（549 ＋ 15 支 `admin_inv_*` ＋ 4 支內部 ＋ 流水防改觸發器）。
+> · 新表 8 張（全部 RLS 開、0 policy）：`inv_suppliers`／`inv_items`／`inv_store_items`（門市 × 品項：安全庫存、平均成本）／
+>   `inv_moves`（異動流水，觸發器 `trg_inv_moves_no_mutate` 擋改擋刪）／`inv_receipts`＋`inv_receipt_lines`（進貨單，多 `po_id`／`po_line_id`）／
+>   `inv_pos`＋`inv_po_lines`（採購單：pending／sent／partial／received／closed／cancelled，行上記 `received_qty`）
+> · `fin_entries` 加 `receipt_id`；`source` 多 `receipt`（約束 `fin_entries_receipt_source`：兩者同有同無）。進貨單來的那幾筆金額、細項、日期、門市鎖住、不能刪
+> · `orgs.inv_po_approval_limit`（預設 5000）；`next_doc_no` 多 `receipt → PR`、`po → PO`
+> · 🔴 `can('admin.access')` 多給 `manager`（其他碼不變）；門市範圍的進銷存函式問 `_inv_can(門市)`：`can('finance.write')` 或店長且是自己那間店
+> · RPC：`admin_inv_overview_tx`（多回 `po_limit`、`can_master`）／`item_save`／`safety`／`supplier_save`／`receipts`／`receipt`／`recall`／
+>   `receipt_post_tx(…, p_lines, p_po)`／`receipt_void_tx`／`pos_tx`／`po_tx`／`po_save_tx`／`po_approve_tx`／`po_end_tx`／`set_po_limit_tx`
+
 > ### 🆕 2026-12-09 增補 259（歸檔 `2026-12-09_同一張發票對多筆付款.sql`）
 > **基準：`sql/applied/` 有 585 個檔案**。驗證 7/7，提交後查過線上；public 一般函式 549 支。
 > · 同一張發票＝同一個 `path`；掛在幾筆付款，`fin_asset_files` 就有幾列（沒有新表）
