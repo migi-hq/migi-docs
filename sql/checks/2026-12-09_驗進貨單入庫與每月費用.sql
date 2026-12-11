@@ -35,6 +35,8 @@ begin
   perform set_config('request.jwt.claims',
     json_build_object('sub', gen_random_uuid(), 'role', 'authenticated', 'app_metadata', json_build_object('line_user_id', v_line))::text, true);
   -- 不切 role：函式靠 JWT 認人，切了反而查不了這幾張 0 授權的表（授權在 migration 驗證段 ⑤ 查）
+  -- 12-11 起核准門檻預設 8,000；這份的 ⑮ 是照 5,000 寫的，先設回 5,000（整段會回滾，不影響線上）
+  perform public.admin_inv_set_po_limit_tx(5000);
 
   -- ① 建品項（一箱 24 包）與供應商
   r := public.admin_inv_item_save_tx(null, '測試水餃包', 'food', '包', '箱', 24, 'cogs_food', null, '冷凍櫃 A', null, true);

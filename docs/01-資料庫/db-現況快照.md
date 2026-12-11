@@ -1,5 +1,31 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-11 增補 263（歸檔 `2026-12-10_進銷存_盤點損耗與歷史進貨分析.sql`）
+> **基準：`sql/applied/` 有 589 個檔案**。驗證 4 格 ✅ ＋ 第 ⑤ 格 ⚪（那一格在 Dashboard 沒有登入身分，本來就試算不了），提交後查過線上；`admin_inv_*` 16 → 25 支、沒有多載。
+> · 新表 2 張（RLS 開、0 policy）：`inv_counts`（盤點單：`scope` full／weekly、`is_opening`、`status` draft／posted，一間店同時只能有一張草稿）＋ `inv_count_lines`
+> · `_inv_move`：`opening`（期初）跟進貨一樣照單價算加權平均
+> · RPC：`admin_inv_counts_tx`／`count_tx`／`count_start_tx`／`count_save_tx`／`count_post_tx`（第一張入帳的盤點＝期初，平均成本是 0 的品項要填單價）／
+>   `count_discard_tx`／`waste_tx`（原因 expired／spilled／tasting／staff_meal／other）／`wastes_tx`／`purchase_history_tx`
+> · 🔴 **這 9 支還沒有實際執行過**（沒有行為測試、前端還沒接）⇒ 照硬規則 7 不算完成，做盤點畫面時要先補行為測試
+
+> ### 🆕 2026-12-11 增補 262（歸檔 `2026-12-10_開始用進貨單後擋手動記進貨.sql`）
+> 驗證 4/4，提交後查過線上。
+> · 🆕 `_fin_receipt_from(門市)`（內部，前端叫不到）＝ 這間店第一張已入庫進貨單的收貨日；沒有進貨單 ⇒ null（誰都不擋）
+> · `admin_fin_save_entry_tx`：分界日（含）之後，四個進貨細項（`cogs_food`／`cogs_drink`／`cogs_snack`／`cogs_merch`）不能手動新增，
+>   也不能把既有的一筆改成它們或改金額、日期、門市（回 `use_receipt`）；只改備註可以。分界日之前的照舊能補登
+> · `admin_fin_range_tx` 多回 `receipt_from`。12-11 線上 0 間店開始擋（進貨單 0 張）
+
+> ### 🆕 2026-12-11 增補 261（歸檔 `2026-12-11_店長進貨上限與超收核准.sql`）
+> 驗證 9/9 ＋ 行為 26/26（`sql/checks/2026-12-11_驗店長進貨上限與超收核准.sql`），提交後查過線上；`admin_inv_*` 15 → 16 支。
+> · `orgs`：`inv_po_approval_limit` 預設與現值 5000 → **8000**；🆕 `inv_direct_limit`（預設 1500）、`inv_po_tolerance_pct`（預設 10，0～100）
+> · `inv_pos` 多 `est_total`（拿去比核准門檻的預估：沒填金額的品項用平均成本估）、`raise_note`、`raised_by_staff_id`、`raised_at`
+> · `admin_inv_receipt_post_tx`（簽名不變）對店長多兩道擋牆（老闆、總部不受限）：
+>   沒掛採購單而合計 ＞ `inv_direct_limit` ⇒ `need_po`；掛採購單而「已入庫累計＋這一張」＞ 核准門檻且 ＞ `est_total ×（1＋容許%）` ⇒ `over_po`（回 `got`、`est`）
+> · 🆕 `admin_inv_po_raise_tx(p_id, p_amount, p_reason)`：把預估調到實際金額；店長調到超過核准門檻 ⇒ 採購單回 `pending`、原本的核准清掉；沒過門檻或老闆自己調 ⇒ 直接改
+> · `admin_inv_po_approve_tx` 核准後叫 `_inv_po_refresh`（收過一部分的回到 `partial`）；`admin_inv_po_save_tx` 存 `est_total`
+> · `admin_inv_set_po_limit_tx` 改簽名 `(p_amount, p_direct default null, p_tolerance default null)`（null 不改）；
+>   `admin_inv_overview_tx` 多回 `direct_limit`、`po_tolerance`；`admin_inv_po_tx` 多回 `est_total`、`raise_note`、`raised_by`、`raised_at`
+
 > ### 🆕 2026-12-10 增補 260（歸檔 `2026-12-09_進銷存_品項供應商進貨單採購單.sql`）
 > **基準：`sql/applied/` 有 586 個檔案**。驗證 12/12，提交後查過線上；public 表 108 張、一般函式 569 支（549 ＋ 15 支 `admin_inv_*` ＋ 4 支內部 ＋ 流水防改觸發器）。
 > · 新表 8 張（全部 RLS 開、0 policy）：`inv_suppliers`／`inv_items`／`inv_store_items`（門市 × 品項：安全庫存、平均成本）／
