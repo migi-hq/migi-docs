@@ -1,5 +1,26 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-11 增補 266（歸檔 `2026-12-11_供應商資料擴充.sql`）
+> **基準：`sql/applied/` 有 592 個檔案**。驗證 7/7，提交後查過線上（`inv_suppliers` 27 欄、存檔只剩新簽名一版、兩支大函式都換到）。
+> · `inv_suppliers` 加 16 欄：`full_name`（發票抬頭）、`tax_id`（8 碼）、`line_id`、`address`、`order_via`（line／phone／visit／web／self）、
+>   `delivery_days smallint[]`（0 週日…6 週六）、`lead_days`、`min_order`、`pay_terms`（cash／cod／monthly）、`pay_days`、`pay_method`（cash／transfer）、
+>   `bank_name`／`bank_branch`／`bank_account`／`bank_holder`、`voucher`（invoice／receipt／none）
+> · 🔴 `admin_inv_supplier_save_tx` **改簽名成 `(p_id uuid, p_data jsonb)`**（舊的 6 個參數那版已 DROP）：欄位用一包 JSON 收，之後加欄位不用再改簽名。
+>   統編去掉空白與橫線後檢查碼不對 ⇒ `bad_tax_id`；不是月結 ⇒ `pay_days` 清掉、月結沒填算 30；送貨日排序去重
+> · 🆕 `_tw_tax_id_ok(text)`（內部，前端與唯讀身分都叫不到）：統編檢查碼，乘數 1,2,1,2,1,2,4,1，總和能被 5 整除（第 7 碼是 7 時加 1 也算）
+> · `admin_inv_overview_tx`：`suppliers` 每一家多回上面那些欄位；`bank`（銀行、分行、帳號、戶名）只給 `can('finance.write')`，店長拿到 null
+> · `admin_inv_receipt_post_tx`：沒打發票號碼時，每月費用那一筆的 `voucher` 照供應商設定記 `receipt`／`none`；供應商設統一發票卻沒打號碼的照舊留空
+> · 行為 9/9（`sql/checks/2026-12-11_驗供應商資料擴充.sql`），回滾後查過沒留樣本
+
+> ### 🆕 2026-12-11 增補 265（歸檔 `2026-12-11_歷史進貨還原_品項對照.sql`）
+> **基準：`sql/applied/` 有 591 個檔案**。驗證 7/7，提交後查過線上；`admin_inv_*` 25 → 27 支、沒有多載。
+> · 新表 `inv_backfill_items`（RLS 開、0 policy）：一間店一個歷史品名一列 —— `mode`（item 進庫存／expense 只記費用）、`unit`、`buy_unit`＋`buy_ratio`、
+>   `price_per`（unit／buy）、`prices jsonb`（`[{from: null 或日期, price}]`，第一段 from 是 null）、`supplier`、`note`、`confirmed`。自由店種了 31 樣建議（都還沒確認）
+> · 🆕 `_inv_history_parts(store, from, to)`（內部）：把每月費用的進貨備註拆成品名的**唯一一份**；`admin_inv_purchase_history_tx` 改叫它（回傳不變）
+> · 🆕 `admin_inv_backfill_tx(store)`／`admin_inv_backfill_save_tx(…)`：只給 `can('finance.write')`；只看還沒掛進貨單的歷史進貨（`receipt_id is null`）；存了就標已確認
+> · `admin_inv_overview_tx` 多回 `backfill_n`（這間店還沒還原的歷史進貨筆數，只給老闆與總部）—— 庫存總覽靠它決定要不要顯示入口
+> · 行為 9/9（`sql/checks/2026-12-11_驗歷史進貨還原品項對照.sql`）；自由店 486 筆、786,816 元、31 樣
+
 > ### 🆕 2026-12-11 增補 264（歸檔 `2026-12-11_店長盤點看不到帳面數.sql`）
 > **基準：`sql/applied/` 有 590 個檔案**。驗證 3/3，提交後查過線上（一個版本、授權沒變）。
 > · `admin_inv_count_tx`（簽名不變）：還沒完成的盤點單，`book`（帳面數）只給 `can('finance.write')` 的人（老闆、總部），店長拿到 null；
