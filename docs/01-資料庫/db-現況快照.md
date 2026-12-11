@@ -1,5 +1,14 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-11 增補 267（歸檔 `2026-12-11_供應商付款條件合併與付款方式複選.sql`）
+> **基準：`sql/applied/` 有 593 個檔案**。驗證 5/5，提交後查過線上（付款相關欄位只剩 `pay_days`／`pay_methods`／`pay_terms`、存檔一個版本、授權沒變）。
+> · `inv_suppliers.pay_terms` 只剩 `on_receipt`（畫面寫「當場付清」）｜`monthly`；原本的 `cash`、`cod` 併成 `on_receipt`（都是拿到貨就付清）
+> · 🔴 `inv_suppliers.pay_method`（單一值）**已刪**，改成 `pay_methods text[]`（`cash`／`transfer` 可複選）；既有資料搬過去
+> · `admin_inv_supplier_save_tx`（簽名不變）：`p_data.pay_methods` 收陣列；相容舊版前端：`pay_method` 字串、`pay_terms` 的 `cash`／`cod` 照樣收
+> · `admin_inv_overview_tx`：`suppliers` 的 `pay_method` 鍵換成 `pay_methods`（陣列）
+> · 行為 10/10（`sql/checks/2026-12-11_驗供應商資料擴充.sql` 同一份改成新值，多一格 ③b 測舊值相容），回滾後查過沒留樣本
+> ⚠ 下面增補 266 寫的 `pay_terms`（cash／cod／monthly）與 `pay_method` 是當時的樣子，以這一則為準
+
 > ### 🆕 2026-12-11 增補 266（歸檔 `2026-12-11_供應商資料擴充.sql`）
 > **基準：`sql/applied/` 有 592 個檔案**。驗證 7/7，提交後查過線上（`inv_suppliers` 27 欄、存檔只剩新簽名一版、兩支大函式都換到）。
 > · `inv_suppliers` 加 16 欄：`full_name`（發票抬頭）、`tax_id`（8 碼）、`line_id`、`address`、`order_via`（line／phone／visit／web／self）、

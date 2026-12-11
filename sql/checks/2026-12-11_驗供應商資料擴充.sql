@@ -24,7 +24,7 @@ declare
   v_full  jsonb := jsonb_build_object(
     'name', '測試擴充冷凍行', 'full_name', '測試擴充冷凍食品股份有限公司', 'tax_id', '2209-9131', 'contact', '王先生', 'phone', '07-1234567',
     'line_id', '@testfrozen', 'address', '高雄市前鎮區測試路 1 號', 'order_via', 'line', 'delivery_days', jsonb_build_array(5, 2, 2),
-    'lead_days', 2, 'min_order', 3000, 'pay_terms', 'monthly', 'pay_method', 'transfer',
+    'lead_days', 2, 'min_order', 3000, 'pay_terms', 'monthly', 'pay_methods', jsonb_build_array('transfer', 'cash', 'cash'),
     'bank_name', '測試銀行', 'bank_branch', '前鎮分行', 'bank_account', '123 456 789012', 'bank_holder', '測試擴充冷凍食品股份有限公司',
     'voucher', 'receipt', 'note', '過年前要提早叫', 'active', true);
 begin
@@ -42,8 +42,9 @@ begin
   v_msg := v_msg || case when (r->>'ok')::boolean and (r->>'created')::boolean and x->>'tax_id' = '22099131' and x->>'full_name' like '測試擴充%'
                           and x->'delivery_days' = '[2, 5]'::jsonb and (x->>'pay_days')::int = 30 and x->>'bank_account' = '123456789012'
                           and x->>'voucher' = 'receipt' and (x->>'min_order')::int = 3000 and x->>'order_via' = 'line'
+                          and x->'pay_methods' = '["cash", "transfer"]'::jsonb
                          then '✅' else '🔴 ' || coalesce(x::text, r::text) end
-           || ' ① 新增：統編去掉橫線、送貨日排好去重（週二、週五）、月結沒填天數算 30、帳號去空白' || E'\n';
+           || ' ① 新增：統編去掉橫線、送貨日排好去重（週二、週五）、月結沒填天數算 30、帳號去空白、付款方式現金與匯款都勾' || E'\n';
 
   -- 擋牆
   v_msg := v_msg || case when (public.admin_inv_supplier_save_tx(v_sup, v_full || jsonb_build_object('tax_id', '22099132')))->>'reason' = 'bad_tax_id'
@@ -53,15 +54,22 @@ begin
                           and (public.admin_inv_supplier_save_tx(v_sup, v_full || jsonb_build_object('pay_days', 0)))->>'reason' = 'bad_pay_days'
                           and (public.admin_inv_supplier_save_tx(v_sup, v_full || jsonb_build_object('min_order', -1)))->>'reason' = 'bad_min'
                           and (public.admin_inv_supplier_save_tx(v_sup, v_full || jsonb_build_object('voucher', 'xx')))->>'reason' = 'bad_voucher'
+                          and (public.admin_inv_supplier_save_tx(v_sup, v_full || jsonb_build_object('pay_methods', jsonb_build_array('cash', 'card'))))->>'reason' = 'bad_pay_method'
                           and (public.admin_inv_supplier_save_tx(null, v_full))->>'reason' = 'dup_name'
                           and (select tax_id from inv_suppliers where id = v_sup) = '22099131'
                          then '✅' else '🔴' end || ' ② 統編錯一碼或少一碼、送貨日 7、不認得的付款條件與憑證、月結 0 天、最低訂購負的、同名，都擋下；原本的資料沒被改到' || E'\n';
 
-  -- 改成貨到付款 ⇒ 月結天數清掉；統編清空可以；只給名稱的最少資料也能建
-  r := public.admin_inv_supplier_save_tx(v_sup, v_full || jsonb_build_object('pay_terms', 'cod', 'pay_days', 45, 'tax_id', ''));
+  -- 改成當場付清 ⇒ 月結天數清掉；統編清空可以；付款方式全部取消可以；舊版前端送的 cod 與單一個 pay_method 照樣收
+  r := public.admin_inv_supplier_save_tx(v_sup, v_full || jsonb_build_object('pay_terms', 'on_receipt', 'pay_days', 45, 'tax_id', '', 'pay_methods', '[]'::jsonb));
   select to_jsonb(s) into x from inv_suppliers s where s.id = v_sup;
-  v_msg := v_msg || case when (r->>'ok')::boolean and x->>'pay_terms' = 'cod' and x->>'pay_days' is null and x->>'tax_id' is null then '✅' else '🔴 ' || coalesce(x::text, r::text) end
-           || ' ③ 改成貨到付款 ⇒ 月結天數清掉；統編可以清空' || E'\n';
+  v_msg := v_msg || case when (r->>'ok')::boolean and x->>'pay_terms' = 'on_receipt' and x->>'pay_days' is null and x->>'tax_id' is null and x->>'pay_methods' is null
+                         then '✅' else '🔴 ' || coalesce(x::text, r::text) end
+           || ' ③ 改成當場付清 ⇒ 月結天數清掉；統編、付款方式可以清空' || E'\n';
+  r := public.admin_inv_supplier_save_tx(v_sup, (v_full - 'pay_methods') || jsonb_build_object('pay_terms', 'cod', 'pay_method', 'transfer', 'tax_id', ''));
+  select to_jsonb(s) into x from inv_suppliers s where s.id = v_sup;
+  v_msg := v_msg || case when (r->>'ok')::boolean and x->>'pay_terms' = 'on_receipt' and x->'pay_methods' = '["transfer"]'::jsonb
+                         then '✅' else '🔴 ' || coalesce(x::text, r::text) end
+           || ' ③b 舊版前端送的「貨到付款」與單一個付款方式照樣收（記成當場付清、匯款）' || E'\n';
   r := public.admin_inv_supplier_save_tx(null, jsonb_build_object('name', '測試擴充只有名字'));
   v_sup2 := (r->>'id')::uuid;
   v_msg := v_msg || case when (r->>'ok')::boolean and (select is_active and tax_id is null and delivery_days is null from inv_suppliers where id = v_sup2)
