@@ -6,7 +6,8 @@
 > · `_inv_move`：`opening`（期初）跟進貨一樣照單價算加權平均
 > · RPC：`admin_inv_counts_tx`／`count_tx`／`count_start_tx`／`count_save_tx`／`count_post_tx`（第一張入帳的盤點＝期初，平均成本是 0 的品項要填單價）／
 >   `count_discard_tx`／`waste_tx`（原因 expired／spilled／tasting／staff_meal／other）／`wastes_tx`／`purchase_history_tx`
-> · 🔴 **這 9 支還沒有實際執行過**（沒有行為測試、前端還沒接）⇒ 照硬規則 7 不算完成，做盤點畫面時要先補行為測試
+> · ✅ 同日補行為測試 23/23（`sql/checks/2026-12-11_驗盤點與損耗.sql`，用還沒有進銷存紀錄的台南東區店測，跑完回滾、線上查過沒留資料）；
+>   自由店的歷史進貨分析讀得到 486 筆、786,816 元、拆出 31 樣東西
 
 > ### 🆕 2026-12-11 增補 262（歸檔 `2026-12-10_開始用進貨單後擋手動記進貨.sql`）
 > 驗證 4/4，提交後查過線上。
