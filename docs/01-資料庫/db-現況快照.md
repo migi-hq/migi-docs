@@ -1,5 +1,14 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-12 增補 271（歸檔 `2026-12-12_品項進貨單價補發票號碼與課稅別.sql`）
+> **基準：`sql/applied/` 有 597 個檔案**。驗證 5/5（含行為 12 項，子交易跑完退掉），提交後查過線上。
+> · `inv_items.buy_price numeric`（含稅、每一個庫存單位；> 0）：`admin_inv_item_price_tx(p_item, p_price)` 設定（null ＝ 清掉）；入庫時自動更新成最近一次的，補登較早的不蓋。七樣飲料已填
+> · `inv_suppliers.tax_mode`（可空）、`inv_receipts.tax_mode not null default 'incl'`、`inv_receipts.tax bigint default 0`：incl 含稅／excl 未稅／exempt 免稅或無發票
+> · 🔴 `inv_receipts.total`、`inv_receipt_lines.amount`、庫存成本、每月費用一律存**含稅**（實付）；未稅 ＝ total − tax
+> · `admin_inv_receipt_post_tx` 多第 8 個參數 `p_tax text default 'incl'`（DROP 重建、重新授權，只有一個版本）；未稅時先過 `_inv_lines_with_tax`（前端叫不到）換成含稅
+> · 🆕 `admin_inv_receipt_invoice_tx(p_id, p_invoice_no)`：入庫後補或改發票號碼，每月費用那幾筆的 voucher 跟著變；同號碼不擋、回 `same` 張數
+> · `admin_inv_overview_tx`：items 多 `buy_price`、suppliers 多 `tax_mode`；`admin_inv_receipt_tx`：receipt 多 `tax_mode`、`tax`；`admin_inv_supplier_save_tx` 的 p_data 多收 `tax_mode`
+
 > ### 🆕 2026-12-12 增補 270（歸檔 `2026-12-12_供應商加客戶編號截單時間Email.sql`）
 > **基準：`sql/applied/` 有 596 個檔案**。驗證 4/4（含行為 5 項，子交易跑完退掉），提交後查過線上。
 > · `inv_suppliers` 多三欄：`customer_nos jsonb not null default '{}'`（{ 門市 id: 廠商給這間店的客戶編號 }，約束只收物件）、`order_cutoff time`（幾點前叫貨）、`email text`
