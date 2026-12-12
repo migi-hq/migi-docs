@@ -113,6 +113,30 @@ async function deliver(job: Job): Promise<Outcome> {
   return { outcome: 'failed', http: res.status, reason: 'http_' + res.status, error: text }
 }
 
+/* 🆕 2026-12-12 問 LINE 這個月的推播上限與已用則數（兩個介面都免費、不吃則數），回報給資料庫。
+   方案改了（升級或降回免費）不用有人記得改設定，後台「串接服務」自己會變。
+   該不該問由資料庫決定（鑰匙對、10 分鐘內沒問過）；問不到只記下原因，不影響推播 */
+async function reportQuota(key: string) {
+  try {
+    if ((await rpc('line_quota_due_tx', { p_key: key })) !== true) return
+    const [q, u] = await Promise.all([
+      line('/v2/bot/message/quota'),
+      line('/v2/bot/message/quota/consumption'),
+    ])
+    if (!q.ok || !u.ok) {
+      await rpc('line_quota_report_tx', { p_key: key, p_type: null, p_cap: null, p_used: null, p_error: `quota ${q.status}・consumption ${u.status}` })
+      return
+    }
+    const quota = await q.json() as { type: string; value?: number }
+    const usage = await u.json() as { totalUsage: number }
+    await rpc('line_quota_report_tx', {
+      p_key: key, p_type: quota.type, p_cap: quota.value ?? null, p_used: usage.totalUsage, p_error: null,
+    })
+  } catch (e) {
+    console.warn('[line-push] 問不到推播額度', e)
+  }
+}
+
 Deno.serve(async (req) => {
   if (req.method !== 'POST') return json({ ok: false, reason: 'method_not_allowed' }, 405)
   const key = req.headers.get('x-migi-worker-key') ?? ''
@@ -146,5 +170,6 @@ Deno.serve(async (req) => {
     console.error('[line-push] 中斷', e)
     return json({ ok: false, reason: 'aborted', tally }, 500)
   }
+  await reportQuota(key)
   return json({ ok: true, tally })
 })

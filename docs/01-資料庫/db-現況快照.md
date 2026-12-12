@@ -1,5 +1,13 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-12 增補 273（歸檔 `2026-12-12_LINE推播額度直接問LINE.sql`）
+> **基準：`sql/applied/` 有 599 個檔案**。驗證 5/5（含行為 5 項，子交易跑完退掉），提交後查過線上。
+> · 🆕 表 `line_quota_status`（只有一列、RLS 開、0 policy）：kind／cap／used／checked_at／asked_at／cap_since／cap_before／error
+> · 🆕 `line_quota_due_tx(p_key)`、`line_quota_report_tx(p_key, p_type, p_cap, p_used, p_error)`：只有 service_role 叫得到，另外比對 vault 的 push_worker_key
+> · `_integration_plans()` 改成 stable definer：LINE 上限讀 `line_quota_status.cap`，沒問到才用輕用量 200
+> · `_integration_checks()` 的 line_quota：已用取「LINE 說的＋之後送的」與自己數的較大值；多一行月底預估，預估超過上限就 warn
+> · `_push_kick()`：沒有東西要送但超過 3 小時沒問過額度，也叫一次 line-push（先記 asked_at）
+
 > ### 🆕 2026-12-12 增補 272（歸檔 `2026-12-12_供應商付款方式加刷卡.sql`）
 > **基準：`sql/applied/` 有 598 個檔案**。驗證 3/3，提交後查過線上。
 > · `inv_suppliers.pay_methods` 多一個允許值 `card`（刷卡）：約束與 `admin_inv_supplier_save_tx` 的兩處檢查都放行；簽名與授權沒變

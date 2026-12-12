@@ -1684,7 +1684,10 @@ migi github/           ← Claude Code 的 project folder 選這層
           🆕 **12-08 串接服務上線**（`migi-admin` fc2c0bc，`sql/applied/2026-12-08_後台串接服務.sql` 6/6，提交後查過線上）：
           LINE 推播額度（本月）、推播寄送、大頭貼同步、驗證碼簡訊、Supabase 資料庫容量與檔案空間；
           版面跟健康檢查共用（`Health.jsx` 的 `StatusBoard`），判斷全在 `_integration_checks()`。
-          🔴 **方案上限只寫在 `_integration_plans()`**：LINE 升方案、Supabase 升付費改這一支（Supabase 照《基石規範》記的免費版 500 MB／1 GB）。
+          🔴 **方案上限只寫在 `_integration_plans()`**：Supabase 升付費改這一支（照《基石規範》記的免費版 500 MB／1 GB）。
+          🆕 **12-12 LINE 上限不用改了，直接問 LINE**（使用者把方案降回免費：「你可以偵測得到嗎」）：`line-push` 每 3 小時問 LINE 本月上限與已用，
+          存 `line_quota_status`；沒問到先照輕用量 200 則算。🔴 輕用量 200 則而且**不能加購**，11 月用了 275 則、12 月照速度約 177 ——
+          照目前速度會超過就先亮黃燈。超過之後成桌通知與牌局結束卡都送不出去（10-16 發生過）
           錯誤儀表 ⑩⑳㉕ 與新的 ㉖（Supabase 容量）改讀它（同 ①②⑯⑰⑱⑲ 讀 `_health_checks` 的做法）。Supabase 是免費方案（12-08 使用者確認）。
           🔴 **兩頁不重複**（12-08 使用者：「健康檢查跟串接服務有些重複了」，`sql/applied/2026-12-08_健康檢查與串接服務不重複.sql`）：
           LINE 的兩個排程（推播寄送、大頭貼同步）只在串接服務，健康檢查跳過 `_integration_cron_jobs()` 列的排程；

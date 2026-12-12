@@ -63,7 +63,7 @@ f as (select i->>'key' as k, i->>'status' as st, i->>'title' as title,
              || coalesce((select string_agg(E'\n  ' || l, '') from jsonb_array_elements_text(i->'lines') l), '') as txt
         from h),
 /* 🆕 2026-12-08：⑩⑳㉕㉖ 改讀 public._integration_checks() —— 後台「系統 › 串接服務」讀同一支（sql/applied/2026-12-08_後台串接服務.sql）。
-   LINE 方案則數、Supabase 方案上限只寫在 _integration_plans()，升方案改那一支。 */
+   Supabase 方案上限寫在 _integration_plans()；LINE 上限 12-12 起由 line-push 直接問 LINE（line_quota_status），不用改。 */
 g as (select i->>'key' as k,
              case i->>'status' when 'bad' then '🔴 ' when 'warn' then '⚠ ' when 'off' then '⏸ ' else '✅ ' end
              || (i->>'title') || '：' || (i->>'summary')
@@ -636,7 +636,7 @@ select 序, 項目, 內容 from (
         · 「沒加好友」多 ＝ 門市 QR 那條「先加好友」的路沒走好（推播只送得到好友）
         🔴 2026-10-20：10-16 下午額度用完，這一格當下就會紅，**但四天沒有人跑儀表**（118 則成桌／結束卡沒送出）。
           ⇒ 補兩件：① 用到 80% 先亮 ⚠（用完才紅＝已經在掉通知了）② 方案則數只寫在一個地方
-          ⚠ 升級方案之後改 _integration_plans()（輕用量 200／中用量 3000／高用量 6000），不然比例會是錯的
+          🆕 12-12 起上限直接問 LINE，換方案不用改任何東西；寫「還沒跟 LINE 對過」超過一天 ⇒ line-push 沒重新部署或問不到
         🆕 12-08 判斷整段搬進 _integration_checks()（後台串接服務讀同一支），這裡只印結果 */
   /* （以下是 10-21 的原文，留著當來由）
           ⚠ LINE 的則數是「一則訊息 × 收件人數」，而且按日本時間月初歸零；這裡用台北月初算，月初那一小時會差一點 */
