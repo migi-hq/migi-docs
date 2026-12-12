@@ -1,5 +1,11 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-12 增補 270（歸檔 `2026-12-12_供應商加客戶編號截單時間Email.sql`）
+> **基準：`sql/applied/` 有 596 個檔案**。驗證 4/4（含行為 5 項，子交易跑完退掉），提交後查過線上。
+> · `inv_suppliers` 多三欄：`customer_nos jsonb not null default '{}'`（{ 門市 id: 廠商給這間店的客戶編號 }，約束只收物件）、`order_cutoff time`（幾點前叫貨）、`email text`
+> · `admin_inv_overview_tx` 的 suppliers 多回 `customer_no`（p_store 那間店的）、`order_cutoff`（HH:MM）、`email`
+> · `admin_inv_supplier_save_tx` 的 p_data 多收 `store_id`＋`customer_no`（只改那間店，空白＝拿掉）、`order_cutoff`、`email`；沒送的不動。兩支簽名與授權都沒變
+
 > ### 🆕 2026-12-12 增補 269（歸檔 `2026-12-12_建檔_可樂機原料七個庫存品項.sql`）
 > **基準：`sql/applied/` 有 595 個檔案**。只改資料、不改結構；驗證 3/3，提交後查過線上。
 > · `inv_items` 第一批 7 項，都是可樂機原料（品名照使用者給的）：二氧化碳7.5公斤（桶）、可口可樂20L、ZERO、雪碧、柳橙、蘋果、檸檬紅茶（袋）；`drink`／`cogs_drink`／每週盤；單價寫在備註。庫存都是 0、還沒有進貨單
