@@ -1,5 +1,11 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-12 增補 274（歸檔 `2026-12-12_品項進貨單價可選課稅別.sql`）
+> **基準：`sql/applied/` 有 600 個檔案**。驗證 5/5（含行為 5 項，子交易跑完退掉），提交後查過線上。
+> · `inv_items.buy_tax text not null default 'incl'`（incl／excl／exempt）＝ 單價是用哪一種報的；🔴 `buy_price` 仍一律存實付（未稅的已乘 1.05）
+> · `admin_inv_item_price_tx(p_item, p_price, p_tax default 'incl')`：DROP 重建、重新授權；p_price 是照 p_tax 報的價
+> · `admin_inv_receipt_post_tx`：入庫更新單價時 buy_tax 跟著那張單的課稅別；`admin_inv_overview_tx` items 多 `buy_tax`；`admin_inv_pos_tx` 多 `est_total`
+
 > ### 🆕 2026-12-12 增補 273（歸檔 `2026-12-12_LINE推播額度直接問LINE.sql`）
 > **基準：`sql/applied/` 有 599 個檔案**。驗證 5/5（含行為 5 項，子交易跑完退掉），提交後查過線上。
 > · 🆕 表 `line_quota_status`（只有一列、RLS 開、0 policy）：kind／cap／used／checked_at／asked_at／cap_since／cap_before／error
