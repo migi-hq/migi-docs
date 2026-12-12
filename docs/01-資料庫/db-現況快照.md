@@ -1,5 +1,12 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-13 增補 276（歸檔 `2026-12-13_非庫存品項記數量與進價紀錄.sql`）
+> **基準：`sql/applied/` 有 603 個檔案**。驗證 8/8（含行為，子交易跑完退掉），提交後查過線上（函式 594 支）。
+> · `inv_items.is_stock`（預設 true）：false ＝ 非庫存，只記進價與數量，🔴 **一律不寫 `inv_moves`**，不進盤點、損耗；`kind` 多一個 `supply`（用品）
+> · `inv_receipt_lines`／`inv_po_lines` 的 `expense` 行現在可以帶 `item_id` ＋ `qty`：前端送 `note`（名稱）＋ `qty` ＋ `unit`，後端用名稱認、沒有就自動建非庫存品項（`_inv_misc_item`，檢查在 `_inv_misc_check`，都不給前端叫）
+> · 🆕 `admin_inv_buys_tx(p_store, p_from, p_to, p_item)`：已入庫進貨單的每一行；進價紀錄與「依供應商」買過的東西都讀它
+> · `admin_inv_item_save_tx` 多 `p_stock`（不給＝不變；有庫存異動或正在盤點的不能改成非庫存）；`admin_inv_overview_tx` 的品項多 `is_stock`、`buy_avg`（總金額 ÷ 總數量）
+>
 > ### 🆕 2026-12-13 增補 275（歸檔 `2026-12-13_刪除已取消的採購單.sql`、`2026-12-13_刪除作廢的進貨單.sql`）
 > **基準：`sql/applied/` 有 602 個檔案**。兩份都驗證 5/5，提交後查過線上（函式 591 支）。
 > · 🆕 `admin_inv_po_delete_tx(p_id)`：只刪 `cancelled` 而且沒有任何進貨單的採購單（有作廢的進貨單會叫你先刪那一張）
