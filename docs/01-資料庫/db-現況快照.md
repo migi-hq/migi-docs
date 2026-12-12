@@ -1,5 +1,11 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-13 增補 275（歸檔 `2026-12-13_刪除已取消的採購單.sql`、`2026-12-13_刪除作廢的進貨單.sql`）
+> **基準：`sql/applied/` 有 602 個檔案**。兩份都驗證 5/5，提交後查過線上（函式 591 支）。
+> · 🆕 `admin_inv_po_delete_tx(p_id)`：只刪 `cancelled` 而且沒有任何進貨單的採購單（有作廢的進貨單會叫你先刪那一張）
+> · 🆕 `admin_inv_receipt_delete_tx(p_id)`：只刪 `void` 的進貨單，連同明細與已軟刪的每月費用；**`inv_moves` 留著**（只增不改，+1 −1 為 0）
+> · 兩支都只給 `can('finance.write')`（總部與老闆），authenticated 可叫、anon 不行；單號不回收
+>
 > ### 🆕 2026-12-12 增補 274（歸檔 `2026-12-12_品項進貨單價可選課稅別.sql`）
 > **基準：`sql/applied/` 有 600 個檔案**。驗證 5/5（含行為 5 項，子交易跑完退掉），提交後查過線上。
 > · `inv_items.buy_tax text not null default 'incl'`（incl／excl／exempt）＝ 單價是用哪一種報的；🔴 `buy_price` 仍一律存實付（未稅的已乘 1.05）
