@@ -49,8 +49,8 @@ button:hover{border-color:var(--ink)}
 .sp{display:grid;grid-template-columns:200px minmax(0,1fr) 96px;gap:16px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}
 .sp:last-child{border-bottom:0}.sp>div:first-child b{display:block;font-variant-numeric:tabular-nums}.sp small{font-size:13px;color:var(--sub)}
 .ls{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
-.ln{display:flex;align-items:center;gap:6px;font-size:15px}.ln>b{font-weight:600;white-space:nowrap}.ln .nm{width:110px}.ln .qt{width:54px;text-align:right}.ln .pz{width:82px;text-align:right}.ln em{font-style:normal;color:var(--sub);font-size:14px;min-width:3.2em;font-variant-numeric:tabular-nums}
-.ls button{margin:0;padding:0;width:44px}
+.ln{display:flex;align-items:center;gap:6px;font-size:15px}.ln>b{font-weight:600;white-space:nowrap}.ln .nm{width:126px;font-weight:600}.ln .qt{width:54px;text-align:right}.ln .pz{width:82px;text-align:right}.ln em{font-style:normal;color:var(--sub);font-size:14px;min-width:3.2em;font-variant-numeric:tabular-nums}
+.ls button{margin:0;padding:0;width:44px}.ls .rm{width:32px;min-height:32px;border-color:transparent;background:var(--soft);color:var(--sub);font-size:17px}.ls .rm:hover{background:var(--tint);color:var(--deep)}
 .st{text-align:right;font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}.st.no{color:var(--deep)}
 .veg{font-size:14px;margin-top:12px}.veg>section{border:0;padding:0;margin:0}.veg>div{columns:auto}
 .hide .sp.ok{display:none}
@@ -66,10 +66,10 @@ button:hover{border-color:var(--ink)}
 <main class="in"><div id="msg">讀取中…</div><div id="app" hidden>
 <section><h2>庫存品項</h2><p>「以前的價錢」寫得出來就寫，例：原本 300，2026/12 起 360。</p><div class="hd"><span>品項</span><span>跟誰買</span><span>買的單位</span><span>裡面有</span><span>一個單位多少錢</span><span>以前的價錢</span><span>備註</span></div><div id="stock"></div><button type="button" data-add="stock">＋ 加一樣</button></section>
 <section><h2>非庫存品項</h2><p>每次價錢都不一樣沒關係，單價是上次買的，主要補「跟誰買」。</p><div class="hd"><span>品項</span><span>跟誰買</span><span>買的單位</span><span>裡面有</span><span>上次多少錢</span><span>以前的價錢</span><span>備註</span></div><div id="misc"></div><button type="button" data-add="misc">＋ 加一樣</button></section>
-<section><h2>合買的帳，一筆一筆拆</h2><p>每樣填「數量 × 單價」，加起來等於那一筆就會變成「剛好」。標「推算」的是我照單價先算的，對就不用動，不對直接改。不在名單上的東西按「＋」加。</p><div class="tabs"><button type="button" data-v="all" aria-pressed="true">全部</button><button type="button" data-v="gap" aria-pressed="false">還沒對上的</button></div><div id="sp"></div><details class="veg"><summary>雞蛋、青江菜 79 筆（都是非庫存，不拆也沒關係，想拆再打開）</summary><section id="sp2"></section></details></section>
+<section><h2>合買的帳，一筆一筆拆</h2><p>每樣填「數量 × 單價」，加起來等於那一筆就會變成「剛好」。標「推算」的是我照單價先算的，對就不用動，不對直接改。品名寫錯可以直接改，多的按「×」拿掉，少的按「＋」加。</p><div class="tabs"><button type="button" data-v="all" aria-pressed="true">全部</button><button type="button" data-v="gap" aria-pressed="false">還沒對上的</button></div><div id="sp"></div><details class="veg"><summary>雞蛋、青江菜 79 筆（都是非庫存，不拆也沒關係，想拆再打開）</summary><section id="sp2"></section></details></section>
 <section><h2>這幾筆帳要你補一句</h2><p>帳上只有總金額，拆不開。想不起來就寫「不確定」。</p><div id="qs"></div></section>
 </div></main>
-<datalist id="sup"></datalist>
+<datalist id="sup"></datalist><datalist id="nms"></datalist>
 <script>{
 const REC=`240624|14880|鑰匙圈 1,000 個
 240822|1150|鍋燒意麵
@@ -258,8 +258,8 @@ const seen={},entry=(r,veg)=>{let k=r.d.replaceAll('/','')+'_'+r.a;seen[k]=(seen
 const ES=[...REC.filter(r=>r.n.includes('、')).map(r=>entry(r,false)),...VEG.map(r=>entry(r,true))].reverse()
 const num=v=>Number(String(v??'').replace(/,/g,''))||0,linesOf=e=>sp[e.k]?.lines||e.guess||e.note.split('、').map(n=>({name:n,qty:'1',price:''}))
 const diff=e=>e.amount-linesOf(e).reduce((t,l)=>t+num(l.qty)*num(l.price),0)
-function spRow(e){const ks=e.note.split('、'),d=diff(e)
-  return `<div class="sp${d?'':' ok'}" data-k="${e.k}"><div><b>${e.date}　$${e.amount.toLocaleString()}</b><small>${esc(e.note)}</small></div><div class="ls">${linesOf(e).map((l,i)=>`<span class="ln">${i<ks.length?`<b>${esc(l.name)}</b>`:`<input class="nm" data-i="${i}" data-g="name" value="${esc(l.name)}" placeholder="品名" aria-label="品名">`}<input class="qt" data-i="${i}" data-g="qty" inputmode="decimal" value="${esc(l.qty)}" aria-label="${esc(l.name)} 數量">×<input class="pz" data-i="${i}" data-g="price" inputmode="decimal" value="${esc(l.price)}" placeholder="單價" aria-label="${esc(l.name)} 單價"><em>${num(l.qty)*num(l.price)?'＝ '+(num(l.qty)*num(l.price)).toLocaleString():''}</em></span>`).join('')}<button type="button" data-more="1" aria-label="這一筆再加一樣">＋</button></div><div class="st${d?' no':''}">${d>0?'還差 '+d.toLocaleString():d<0?'多了 '+(-d).toLocaleString():okText(e)}</div></div>`}
+function spRow(e){const d=diff(e)
+  return `<div class="sp${d?'':' ok'}" data-k="${e.k}"><div><b>${e.date}　$${e.amount.toLocaleString()}</b><small>${esc(e.note)}</small></div><div class="ls">${linesOf(e).map((l,i)=>`<span class="ln"><input class="nm" data-i="${i}" data-g="name" value="${esc(l.name)}" placeholder="品名" aria-label="品名" list="nms"><input class="qt" data-i="${i}" data-g="qty" inputmode="decimal" value="${esc(l.qty)}" aria-label="${esc(l.name)} 數量">×<input class="pz" data-i="${i}" data-g="price" inputmode="decimal" value="${esc(l.price)}" placeholder="單價" aria-label="${esc(l.name)} 單價"><em>${num(l.qty)*num(l.price)?'＝ '+(num(l.qty)*num(l.price)).toLocaleString():''}</em><button type="button" class="rm" data-del="${i}" aria-label="拿掉 ${esc(l.name)||'這一樣'}">×</button></span>`).join('')}<button type="button" data-more="1" aria-label="這一筆再加一樣">＋</button></div><div class="st${d?' no':''}">${d>0?'還差 '+d.toLocaleString():d<0?'多了 '+(-d).toLocaleString():okText(e)}</div></div>`}
 function mark(el,e){const d=diff(e),s=el.querySelector('.st');el.classList.toggle('ok',!d);s.classList.toggle('no',!!d);s.textContent=d>0?'還差 '+d.toLocaleString():d<0?'多了 '+(-d).toLocaleString():okText(e)
   linesOf(e).forEach((l,i)=>{const m=num(l.qty)*num(l.price),x=el.querySelectorAll('.ln')[i];x.querySelector('em').textContent=m?'＝ '+m.toLocaleString():'';x.querySelector('.pz').classList.toggle('need',!e.veg&&!num(l.price))})}
 const okText=e=>sp[e.k]?'剛好':'推算'
@@ -278,6 +278,7 @@ function tally(){let all=0,gap=0
   for(const t of document.querySelectorAll('.q textarea')){all++;const g=!t.value.trim();t.classList.toggle('need',g);gap+=g}
   for(const e of ES)if(!e.veg){all++;gap+=diff(e)?1:0}
   $('#left').textContent=gap?`還有 ${gap} 格沒填`:'全部填好了';$('#fill').style.width=(all?100*(all-gap)/all:0)+'%'
+  $('#nms').innerHTML=[...new Set(['吸管','竹籤','塑膠袋','紙杯',...Object.values(items).map(x=>x.name||'')])].filter(Boolean).map(s=>`<option value="${esc(s)}">`).join('')
   $('#sup').innerHTML=[...new Set(['太古可口可樂','友利水餃','紅家牛肉麵','合懋食品商行','全聯',...Object.values(items).map(x=>x.supplier||'')])].filter(Boolean).map(s=>`<option value="${esc(s)}">`).join('')}
 function draw(){for(const g of['stock','misc'])$('#'+g).innerHTML=bySort(items).filter(k=>items[k].group===g).map(row).join('')
   $('#qs').innerHTML=bySort(qs).map(k=>`<div class="q" data-q="${esc(k)}"><div><b>${esc(qs[k].title)}</b><small>${esc(qs[k].ask)}</small></div><textarea rows="2" aria-label="${esc(qs[k].title)}" placeholder="${esc(qs[k].ph||'')}">${esc(qs[k].answer)}</textarea></div>`).join('')
@@ -290,6 +291,7 @@ $('#app').addEventListener('keydown',e=>{if(e.key!=='Enter'||e.target.tagName!==
   const a=[...document.querySelectorAll('#app input,#app textarea')],n=a[a.indexOf(e.target)+1];if(n)n.focus()})
 $('#app').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
   if(b.dataset.v){for(const x of document.querySelectorAll('.tabs button'))x.setAttribute('aria-pressed',x===b);$('#sp').classList.toggle('hide',b.dataset.v==='gap');return}
+  if(b.dataset.del){const el=b.closest('.sp'),e2=ES.find(x=>x.k===el.dataset.k),ls=linesOf(e2).filter((_,i)=>i!==+b.dataset.del);keep(e2,ls);put('splits/'+e2.k,sp[e2.k]);el.outerHTML=spRow(e2);const n=document.querySelector('[data-k="'+e2.k+'"]');mark(n,e2);n.querySelector('[data-more]').focus();return tally()}
   if(b.dataset.more){const el=b.closest('.sp'),e2=ES.find(x=>x.k===el.dataset.k);keep(e2,[...linesOf(e2),{name:'',qty:'1',price:''}]);el.outerHTML=spRow(e2);const n=document.querySelector('[data-k="'+e2.k+'"]');mark(n,e2);n.querySelectorAll('.nm')[n.querySelectorAll('.nm').length-1].focus();return tally()}
   const g=b.dataset.add;if(!g)return
   const id='x'+Date.now().toString(36),d={name:'',group:g,sort:Date.now(),custom:true,supplier:'',unit:'',inside:'',price:'',old:'',note:''};items[id]=d
