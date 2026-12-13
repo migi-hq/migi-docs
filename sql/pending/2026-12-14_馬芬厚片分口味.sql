@@ -2,7 +2,7 @@
    馬芬厚片：進貨單改成一種口味一行（使用者 2026-12-14：「右邊小卡要用細項」）
    · 新增 19 個品項，名稱「巧克力厚片」這樣，進貨單價帶官網現價；藍莓、草莓、花生大王、南瓜 2026 年沒買過 ⇒ 先停用（庫存總覽可以打開）
    · 馬芬的 27 張進貨單：原本一行「厚片」換成每種口味一行，數量與金額加起來跟原本一模一樣；備註裡的口味拿掉
-   · 單價照帳上推：2026/03 以前甜 17、紅豆芋頭太妃糖 20、鹹 22、鮪魚 27；之後照官網現價
+   · 單價照帳上推：2026/03 以前甜的（含花生大王）17、紅豆芋頭太妃糖 20、鹹 22、鮪魚 27；之後照官網現價
    · 五張片數對不上的，備註寫明先當哪一種
    · 原本的「厚片」改名「厚片（沒分口味）」並停用，只剩跟同行買的那 40 片在用
    每月費用、單子的總金額、日期都不動。只要有一張金額對不上就整份中止；重跑也會中止。
@@ -83,7 +83,7 @@ begin
   ('2025-07-03',1290,1,'巧克力',35,595,0),
   ('2025-07-03',1290,2,'奶酥',15,255,0),
   ('2025-07-03',1290,3,'爆漿奶油',15,255,0),
-  ('2025-07-03',1290,4,'花生大王',5,100,0),
+  ('2025-07-03',1290,4,'花生大王',5,85,15),
   ('2025-07-03',1290,5,'芝麻花生',5,85,0),
   ('2025-08-01',1360,1,'巧克力',40,680,0),
   ('2025-08-01',1360,2,'奶酥',15,255,0),
@@ -259,19 +259,19 @@ begin
   for r in select f.d, f.total, sum(f.qty) q, sum(f.amount) a, sum(f.other) o from t_fl f group by 1, 2 order by 1 loop
     select id into v_rid from inv_receipts where supplier_id = v_mf and is_history and status = 'posted' and received_on = r.d and total = r.total;
     if v_rid is null then raise exception '找不到 % 的進貨單', r.d; end if;
-    select sum(qty), sum(amount), sum(other), (array_agg(fin_entry_id))[1] into v_q, v_a, v_o, v_fin from inv_receipt_lines where receipt_id = v_rid;
-    if (v_q, v_a, v_o) is distinct from (r.q, r.a, r.o) then raise exception '% 對不上：原本 % 片 %，新的 % 片 %', r.d, v_q, v_a, r.q, r.a; end if;
+    select sum(qty), sum(amount + other), sum(other), (array_agg(fin_entry_id))[1] into v_q, v_a, v_o, v_fin from inv_receipt_lines where receipt_id = v_rid;
+    if (v_q, v_a) is distinct from (r.q, r.a + r.o) then raise exception '% 對不上：原本 % 片 %，新的 % 片 %', r.d, v_q, v_a, r.q, r.a + r.o; end if;
     delete from inv_receipt_lines where receipt_id = v_rid;
     insert into inv_receipt_lines (org_id, receipt_id, line_no, kind, item_id, qty, amount, other, category_code, fin_entry_id)
     select v_org, v_rid, f.line_no, 'item', i.id, f.qty, f.amount, f.other, 'cogs_food', v_fin
       from t_fl f join inv_items i on i.org_id = v_org and i.name = f.flavor || '厚片' where f.d = r.d;
-    update inv_receipts set note = null where id = v_rid;
+    update inv_receipts set note = null, other = r.o where id = v_rid;
     v_n := v_n + 1;
   end loop;
   if v_n <> 27 then raise exception '只換到 % 張', v_n; end if;
 
   update inv_receipts x set note = n.t from (values
-  ('2025-07-03', '叫 80 片，照付的錢是 75 片，先當巧克力少 5 片'),
+  ('2025-07-03', '叫 80 片，照付的錢是 75 片，先當巧克力少 5 片；多的 15 元不知道是什麼，記在其他'),
   ('2025-09-17', '叫 75 片，照付的錢是 70 片，先當沒有花生大王'),
   ('2025-10-30', '叫 60 片，照付的錢是 55 片，少一種鹹的，先當沒有起士肉鬆'),
   ('2025-12-09', '叫 75 片，照付的錢是 80 片，先當巧克力多 5 片'),
