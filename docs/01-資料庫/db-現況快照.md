@@ -1,5 +1,8 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-13 增補 284（歸檔 `還原歷史進貨_水餃`）
+> **基準：`sql/applied/` 有 614 個檔案**。只有資料：友利水餃 37 張 424 包 77,880、自由黃昏市場水餃攤 6 張 18 包（推估）3,145，結構沒變。
+>
 > ### 🆕 2026-12-13 增補 283（歸檔 `應付與付款排程`）
 > **基準：`sql/applied/` 有 613 個檔案**。
 > 新表 `inv_bills`（0 policy；status open／paid／cancelled、period_on 結帳日、amount、due_on、paid_on、pay_method）；`inv_receipts` 加 `bill_id`、`pay_later`（觸發器 `trg_inv_receipts_pay_later` 照入庫當下供應商是不是月結寫，歷史進貨一律 false）；
