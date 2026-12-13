@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>進貨品項單價表</title>
+<meta name="claude:search" content="進貨品項填寫表單：每一樣東西填供應商、怎麼買、一次多少錢，另外有幾筆歷史帳要補說明。欄位自動存檔，空的欄位是粉底，最上面顯示還有幾格沒填。白底粉色的表格樣式。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#2E2B2C;--sub:#726D69;--bg:#F8F7F6;--line:#DED9D5;--soft:#F2F0EE;--pink:#FAD6DC;--tint:#FFECF1;--deep:#974B5F}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,"Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+.in{max-width:1280px;margin:0 auto;padding-inline:20px}
+header{background:var(--pink)}
+header .in{padding-block:26px 22px}
+h1{margin:0;font-size:32px;line-height:1.15;font-weight:700}
+header p{margin:8px 0 0;max-width:62ch}
+#bar{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
+#bar .in{display:flex;align-items:center;gap:14px;padding-block:10px;flex-wrap:wrap}
+#left{font-weight:700;font-variant-numeric:tabular-nums}
+.track{flex:1 1 160px;height:8px;border-radius:99px;background:var(--soft);overflow:hidden}
+.track i{display:block;height:100%;width:0;background:var(--deep)}
+#saved{font-size:14px;color:var(--sub);min-width:7em;text-align:right}
+main{padding-block:22px 80px}
+section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:20px}
+h2{margin:0;font-size:20px;line-height:1.3}
+section>p{margin:4px 0 12px;font-size:14px;color:var(--sub)}
+.hd,.row{display:grid;grid-template-columns:120px minmax(0,1.3fr) 84px 104px 112px minmax(0,1.5fr) minmax(0,1.2fr);gap:10px;align-items:center}
+.hd{font-size:13px;font-weight:700;padding:6px 0;border-bottom:1px solid var(--line)}
+.it{border-bottom:1px solid var(--line);padding:10px 0}
+.it:last-child{border-bottom:0}
+.row b{font-size:15px;overflow-wrap:anywhere}
+input,textarea{width:100%;min-height:44px;padding:8px 11px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font:inherit;font-size:16px}
+textarea{resize:vertical;line-height:1.5}
+input::placeholder,textarea::placeholder{color:#8E8883}
+.need{background:var(--tint)}
+input:focus-visible,textarea:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--deep);outline-offset:1px}
+.pr{text-align:right;font-variant-numeric:tabular-nums}
+label span{display:none}
+details{font-size:13px;color:var(--sub);margin-top:6px}
+summary{cursor:pointer;padding:3px 0}
+details div{columns:3 230px;column-gap:24px;padding:6px 0 2px;font-variant-numeric:tabular-nums}
+details div span{display:flex;justify-content:space-between;gap:10px;break-inside:avoid}
+button{min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:99px;background:#fff;color:var(--ink);font:inherit;font-weight:700;cursor:pointer;margin-top:12px}
+button:hover{border-color:var(--ink)}
+.q{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px;padding:14px 0;border-bottom:1px solid var(--line);align-items:start}
+.q:last-child{border-bottom:0}
+.q b{display:block;font-variant-numeric:tabular-nums}
+.q small{font-size:14px;color:var(--sub)}
+#msg{padding:40px 0;text-align:center;color:var(--sub)}
+@media(max-width:900px){
+ .hd{display:none}.row{grid-template-columns:1fr 1fr}.row b{grid-column:1/-1;font-size:17px}.row .w{grid-column:1/-1}
+ label span{display:block;font-size:13px;color:var(--sub);margin-bottom:3px}.q{grid-template-columns:1fr;gap:8px}
+ section{padding:16px 14px}.in{padding-inline:16px}
+}
+</style></head><body>
+<header><div class="in"><h1>進貨品項單價表</h1><p>粉底的格子是還沒有答案的，填完離開格子就自動存檔。知道多少填多少，不確定的寫「不確定」就好。可樂機原料、水餃、四種麵已經建好，這裡不用填。</p></div></header>
+<div id="bar"><div class="in"><span id="left">讀取中…</span><div class="track"><i id="fill"></i></div><span id="saved"></span></div></div>
+<main class="in"><div id="msg">讀取中…</div><div id="app" hidden>
+<section><h2>庫存品項</h2><p>「以前的價錢」寫得出來就寫，例：原本 300，2026/12 起 360。</p><div class="hd"><span>品項</span><span>跟誰買</span><span>買的單位</span><span>裡面有</span><span>一個單位多少錢</span><span>以前的價錢</span><span>備註</span></div><div id="stock"></div><button type="button" data-add="stock">＋ 加一樣</button></section>
+<section><h2>非庫存品項</h2><p>每次價錢都不一樣沒關係，單價是上次買的，主要補「跟誰買」。</p><div class="hd"><span>品項</span><span>跟誰買</span><span>買的單位</span><span>裡面有</span><span>上次多少錢</span><span>以前的價錢</span><span>備註</span></div><div id="misc"></div><button type="button" data-add="misc">＋ 加一樣</button></section>
+<section><h2>這幾筆帳要你補一句</h2><p>帳上只有總金額，拆不開。想不起來就寫「不確定」。</p><div id="qs"></div></section>
+</div></main>
+<datalist id="sup"></datalist>
+<script>{
+const REC=`240624|14880|鑰匙圈 1,000 個
+240822|1150|鍋燒意麵
+240822|3500|鍋燒意麵
+240823|730|雞塊、薯條
+240823|940|厚片
+240829|600|厚片
+240906|770|厚片
+240910|640|厚片
+240919|353|雞塊、薯條
+240919|399|雞塊、薯條
+240919|564|雞塊、薯條
+240919|950|雞塊、薯條
+240927|2300|厚片
+241016|1911|雞塊、薯條、調味料
+241019|213|番茄醬、竹籤、塑膠袋
+241019|399|雞塊、薯條
+241019|426|調味料
+241019|1437|雞塊、薯條
+241101|5500|鍋燒意麵
+241103|219|醬油、吸管
+241110|87|雞蛋
+241113|1377|雞塊、薯條
+241114|45|青江菜
+241115|90|雞蛋
+241119|224|番茄醬、辣椒醬
+241119|1357|雞塊、薯條
+241119|1377|雞塊、薯條
+241205|898|雞塊、薯條
+241205|2300|厚片
+241217|232|沙茶醬
+241219|958|雞塊
+241228|84|雞蛋
+241228|212|薯條
+250106|212|薯條
+250115|1377|雞塊、薯條
+250117|680|厚片
+250203|80|雞蛋
+250203|135|雞塊
+250204|347|雞塊、薯條
+250210|50|青江菜
+250210|562|雞塊、薯條、辣椒醬
+250210|1360|厚片
+250222|530|雞塊、薯條
+250224|200|鍋燒粉
+250302|70|醬油
+250306|531|雞塊、薯條
+250310|1105|厚片
+250313|245|沙茶醬
+250323|109|雞塊
+250323|120|青江菜、醬油
+250323|578|雞塊、薯條
+250405|530|雞塊、薯條
+250421|1105|厚片
+250422|320|雞塊
+250506|90|番茄醬
+250512|128|肉片
+250521|270|薯條
+250521|300|鍋燒意麵
+250521|320|雞塊
+250526|45|青江菜
+250526|1880|肉片、蟹肉棒
+250527|99|醬油
+250527|1360|厚片
+250601|84|雞蛋
+250609|114|雞蛋
+250620|753|雞塊、薯條、沙茶醬
+250628|250|番茄醬、吸管
+250628|271|薯條
+250703|322|雞塊
+250703|1290|厚片
+250708|411|鍋燒粉、薯條
+250726|590|雞塊、薯條
+250801|654|鍋燒意麵、薯條、番茄醬
+250801|1360|厚片
+250804|429|起司條
+250811|180|醋、吸管
+250811|418|雞塊、醬油
+250823|592|雞塊、薯條
+250905|419|起司條
+250912|95|番茄醬
+250912|100|雞蛋
+250917|1460|厚片
+250922|299|雞塊
+250926|211|薯條
+250929|128|肉片
+251001|140|青江菜
+251003|1390|肉片
+251009|880|厚片
+251016|511|雞塊、薯條
+251022|488|辣椒醬、沙茶醬、醬油
+251030|1090|厚片
+251103|511|雞塊、薯條
+251107|82|雞蛋
+251112|104|雞蛋
+251113|210|薯條
+251113|419|起司條
+251117|1220|厚片
+251126|511|雞塊、薯條
+251130|95|番茄醬
+251208|419|起司條
+251209|1555|厚片
+251219|50|青江菜
+251224|110|雞蛋
+251227|211|薯條
+260104|399|雞塊
+260109|820|厚片
+260113|272|薯條
+260116|253|番茄醬、吸管
+260127|599|鍋燒意麵、雞塊
+260129|419|起司條
+260206|186|薯條
+260222|388|雞塊、薯條
+260222|484|雞塊、薯條
+260303|387|鍋燒粉、薯條
+260305|980|厚片
+260310|159|胡椒粉
+260310|445|起司條
+260316|511|雞塊、薯條
+260325|511|雞塊、薯條
+260327|1565|厚片
+260331|245|沙茶醬
+260411|294|薯條、番茄醬
+260420|55|沙拉油
+260427|104|雞蛋
+260427|1255|厚片
+260429|392|雞米花、薯條
+260520|106|雞蛋
+260520|583|雞塊、雞米花、薯餅
+260520|586|雞塊、薯條、番茄醬
+260520|1785|厚片
+260520|2200|鍋燒意麵配料
+260531|100|雞蛋
+260601|212|薯條
+260606|50|青江菜
+260612|579|雞塊、雞米花、番茄醬
+260617|100|雞蛋
+260617|327|薯條、薯餅
+260622|454|雞米花、薯餅
+260624|509|雞塊、薯條
+260624|1485|厚片
+260630|212|薯條
+260716|445|起司條
+260718|514|雞塊、薯條
+260725|106|雞蛋
+260725|144|番茄醬
+260729|364|雞米花
+260729|1435|厚片
+260731|55|雞蛋
+260804|88|雞蛋
+260812|514|雞塊、薯條
+260824|116|雞蛋
+260824|2200|鍋燒意麵配料
+260831|483|雞塊、雞米花
+260831|689|雞米花、薯條、起司條
+260904|1570|厚片
+260908|575|雞米花、起司條、番茄醬
+260918|210|薯條
+260930|108|雞蛋
+260930|779|雞塊、雞米花、起司條
+261001|1345|厚片
+261019|492|雞米花、薯條、醬油
+261022|395|雞米花、薯餅、番茄醬
+261026|476|雞米花、起司條
+261027|1750|厚片
+261103|476|雞米花、起司條
+261106|180|雞米花
+261114|640|雞米花、薯條、雞蛋
+261201|1049|鍋燒意麵配料、雞米花、薯條、起司條`.split('\n').map(l=>{const [d,a,n]=l.split('|');return{d:'20'+d.slice(0,2)+'/'+d.slice(2,4)+'/'+d.slice(4),a:+a,n}})
+const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
+const F=[['supplier','跟誰買','店名','w','sup'],['unit','買的單位','包'],['inside','裡面有','例：50 包'],['price','一個單位多少錢','','','num'],['old','以前的價錢','選填','w'],['note','備註','選填','w']]
+const NEED=['supplier','unit','price'],items={},qs={};let db,chain=Promise.resolve(),pend=0
+const say=t=>$('#saved').textContent=t
+function save(path,patch){say('存檔中…');pend++
+  chain=chain.then(()=>db.doc(path).update(patch)).then(()=>{if(!--pend)say('已存檔')},e=>{pend--;say('沒存到，請再改一次');console.error(e)})}
+const recsOf=m=>m?REC.filter(r=>m.split('|').some(k=>r.n.split('、').includes(k))).reverse():[]
+function row(id){const x=items[id],rs=recsOf(x.match)
+  return `<div class="it" data-id="${esc(id)}"><div class="row">${x.custom?`<label class="w"><span>品項</span><input data-f="name" value="${esc(x.name)}" placeholder="品項名稱" aria-label="品項"></label>`:`<b>${esc(x.name)}</b>`}${F.map(([k,t,ph,c,o])=>`<label class="${c||''}"><span>${t}</span><input data-f="${k}" aria-label="${esc(x.name)} ${t}" value="${esc(x[k])}" placeholder="${ph}" autocomplete="off" class="${o==='num'?'pr':''}"${o==='sup'?' list="sup"':''}${o==='num'?' inputmode="decimal"':''}></label>`).join('')}</div>${rs.length?`<details><summary>帳上買過 ${rs.length} 次，最近 ${rs.slice(0,3).map(r=>r.d+' $'+r.a.toLocaleString()+(r.n===x.match?'':'（'+esc(r.n)+'）')).join('、')}</summary><div>${rs.map(r=>`<span><i style="font-style:normal">${r.d}　${esc(r.n)}</i><i style="font-style:normal">${r.a.toLocaleString()}</i></span>`).join('')}</div></details>`:''}</div>`}
+const bySort=o=>Object.keys(o).sort((a,b)=>(o[a].sort||0)-(o[b].sort||0))
+function tally(){let all=0,gap=0
+  for(const el of document.querySelectorAll('.it'))for(const i of el.querySelectorAll('input')){if(!NEED.includes(i.dataset.f))continue;all++;const g=!i.value.trim();i.classList.toggle('need',g);gap+=g}
+  for(const t of document.querySelectorAll('.q textarea')){all++;const g=!t.value.trim();t.classList.toggle('need',g);gap+=g}
+  $('#left').textContent=gap?`還有 ${gap} 格沒填`:'全部填好了';$('#fill').style.width=(all?100*(all-gap)/all:0)+'%'
+  $('#sup').innerHTML=[...new Set(['太古可口可樂','友利水餃','紅家牛肉麵','合懋食品商行','全聯',...Object.values(items).map(x=>x.supplier||'')])].filter(Boolean).map(s=>`<option value="${esc(s)}">`).join('')}
+function draw(){for(const g of['stock','misc'])$('#'+g).innerHTML=bySort(items).filter(k=>items[k].group===g).map(row).join('')
+  $('#qs').innerHTML=bySort(qs).map(k=>`<div class="q" data-q="${esc(k)}"><div><b>${esc(qs[k].title)}</b><small>${esc(qs[k].ask)}</small></div><textarea rows="2" aria-label="${esc(qs[k].title)}" placeholder="${esc(qs[k].ph||'')}">${esc(qs[k].answer)}</textarea></div>`).join('');tally()}
+$('#app').addEventListener('change',e=>{const t=e.target,it=t.closest('.it'),q=t.closest('.q'),v=t.value.trim()
+  if(it){const f=t.dataset.f;items[it.dataset.id][f]=v;save('items/'+it.dataset.id,{[f]:v})}
+  else if(q){qs[q.dataset.q].answer=v;save('questions/'+q.dataset.q,{answer:v})}tally()})
+$('#app').addEventListener('keydown',e=>{if(e.key!=='Enter'||e.target.tagName!=='INPUT'||e.isComposing)return;e.preventDefault()
+  const a=[...document.querySelectorAll('#app input,#app textarea')],n=a[a.indexOf(e.target)+1];if(n)n.focus()})
+$('#app').addEventListener('click',e=>{const g=e.target.dataset.add;if(!g)return
+  const id='x'+Date.now().toString(36),d={name:'',group:g,sort:Date.now(),custom:true,supplier:'',unit:'',inside:'',price:'',old:'',note:''};items[id]=d
+  say('存檔中…');pend++;chain=chain.then(()=>db.doc('items/'+id).set(d)).then(()=>{if(!--pend)say('已存檔')},()=>{pend--;say('沒存到，請重新整理')})
+  $('#'+g).insertAdjacentHTML('beforeend',row(id));$('#'+g).lastElementChild.querySelector('input').focus();tally()});
+(async()=>{const fail=t=>{$('#msg').textContent=t;$('#left').textContent=''}
+  const tm=setTimeout(()=>fail('讀取太久了，請重新整理一次。'),20000)
+  try{db=await claude.use('db');if(!db){clearTimeout(tm);return fail('這個畫面讀不到資料，請用登入中的 Claude 打開。')}
+    const [a,b]=await Promise.all([db.collection('items').get(),db.collection('questions').get()]);clearTimeout(tm)
+    a.docs.forEach(d=>items[d.id]={...d.data()});b.docs.forEach(d=>qs[d.id]={...d.data()})
+    $('#msg').hidden=true;$('#app').hidden=false;draw()}
+  catch(e){clearTimeout(tm);console.error(e);fail('讀取失敗，請重新整理一次。')}})()
+}</script></body></html>
