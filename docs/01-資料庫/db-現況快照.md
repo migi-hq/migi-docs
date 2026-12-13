@@ -1,7 +1,9 @@
 # MIGI 資料庫現況快照
 
 > ### 🆕 2026-12-13 增補 282（歸檔 `進貨單拉麵名稱加日式`）
-> **基準：`sql/applied/` 有 612 個檔案**。只改 2026/09/11 那張進貨單兩行的說明與它的每月費用，結構沒變。
+> **基準：`sql/applied/` 有 613 個檔案**。增補 283（2026-12-13 應付與付款排程）：
+> 新表 `inv_bills`（0 policy；status open／paid／cancelled、period_on 結帳日、amount、due_on、paid_on、pay_method）；`inv_receipts` 加 `bill_id`、`pay_later`（觸發器 `trg_inv_receipts_pay_later` 照入庫當下供應商是不是月結寫，歷史進貨一律 false）；
+> `inv_suppliers` 加 `close_day`／`pay_month`／`pay_day`（31 ＝ 月底；`pay_days` 停用）。新函式 10 支（共 606）：`admin_inv_payables_tx`、`admin_inv_bill_save／pay／unpay／cancel_tx`、內部 `_month_day`、`_inv_close_on`、`_inv_due_on`（到期日只有這兩支算）、`_inv_set_invoice`、`_inv_receipt_pay_later`。付款不寫 `fin_entries`。
 >
 > ### 🆕 2026-12-13 增補 281（歸檔 `進貨紀錄回傳贈送數量`）
 > **基準：`sql/applied/` 有 611 個檔案**。`admin_inv_buys_tx` 每一行多回 `free_qty`（`qty` 仍是含贈的總數）。
