@@ -2,7 +2,7 @@
 <html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>進貨品項單價表</title>
-<meta name="claude:search" content="進貨品項填寫表單：每一樣東西填供應商、怎麼買、一次多少錢，另外有幾筆歷史帳要補說明。欄位自動存檔，空的欄位是粉底，最上面顯示還有幾格沒填。白底粉色的表格樣式。">
+<meta name="claude:search" content="進貨品項填寫表單：每一樣東西填供應商、怎麼買、一次多少錢，另外有幾筆歷史帳要補說明。欄位自動存檔，空的欄位是粉底，最上面顯示還有幾格沒填；一起買的帳可以逐筆拆成每樣數量乘單價。白底粉色的表格樣式。">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
 <style>
 :root{color-scheme:light;--ink:#2E2B2C;--sub:#726D69;--bg:#F8F7F6;--line:#DED9D5;--soft:#F2F0EE;--pink:#FAD6DC;--tint:#FFECF1;--deep:#974B5F}
@@ -45,10 +45,19 @@ button:hover{border-color:var(--ink)}
 .q:last-child{border-bottom:0}
 .q b{display:block;font-variant-numeric:tabular-nums}
 .q small{font-size:14px;color:var(--sub)}
+.tabs{display:flex;gap:8px;margin-bottom:6px}.tabs button{margin:0;padding:0 16px}.tabs [aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.sp{display:grid;grid-template-columns:200px minmax(0,1fr) 96px;gap:16px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}
+.sp:last-child{border-bottom:0}.sp>div:first-child b{display:block;font-variant-numeric:tabular-nums}.sp small{font-size:13px;color:var(--sub)}
+.ls{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+.ln{display:flex;align-items:center;gap:6px;font-size:15px}.ln>b{font-weight:600;white-space:nowrap}.ln .nm{width:110px}.ln .qt{width:54px;text-align:right}.ln .pz{width:82px;text-align:right}.ln em{font-style:normal;color:var(--sub);font-size:14px;min-width:3.2em;font-variant-numeric:tabular-nums}
+.ls button{margin:0;padding:0;width:44px}
+.st{text-align:right;font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}.st.no{color:var(--deep)}
+.veg{font-size:14px;margin-top:12px}.veg>section{border:0;padding:0;margin:0}.veg>div{columns:auto}
+.hide .sp.ok{display:none}
 #msg{padding:40px 0;text-align:center;color:var(--sub)}
 @media(max-width:900px){
  .hd{display:none}.row{grid-template-columns:1fr 1fr}.row b{grid-column:1/-1;font-size:17px}.row .w{grid-column:1/-1}
- label span{display:block;font-size:13px;color:var(--sub);margin-bottom:3px}.q{grid-template-columns:1fr;gap:8px}
+ label span{display:block;font-size:13px;color:var(--sub);margin-bottom:3px}.q,.sp{grid-template-columns:1fr;gap:8px}.st{text-align:left}
  section{padding:16px 14px}.in{padding-inline:16px}
 }
 </style></head><body>
@@ -57,6 +66,7 @@ button:hover{border-color:var(--ink)}
 <main class="in"><div id="msg">讀取中…</div><div id="app" hidden>
 <section><h2>庫存品項</h2><p>「以前的價錢」寫得出來就寫，例：原本 300，2026/12 起 360。</p><div class="hd"><span>品項</span><span>跟誰買</span><span>買的單位</span><span>裡面有</span><span>一個單位多少錢</span><span>以前的價錢</span><span>備註</span></div><div id="stock"></div><button type="button" data-add="stock">＋ 加一樣</button></section>
 <section><h2>非庫存品項</h2><p>每次價錢都不一樣沒關係，單價是上次買的，主要補「跟誰買」。</p><div class="hd"><span>品項</span><span>跟誰買</span><span>買的單位</span><span>裡面有</span><span>上次多少錢</span><span>以前的價錢</span><span>備註</span></div><div id="misc"></div><button type="button" data-add="misc">＋ 加一樣</button></section>
+<section><h2>合買的帳，一筆一筆拆</h2><p>每樣填「數量 × 單價」，加起來等於那一筆就會變成「剛好」。標「推算」的是我照單價先算的，對就不用動，不對直接改。不在名單上的東西按「＋」加。</p><div class="tabs"><button type="button" data-v="all" aria-pressed="true">全部</button><button type="button" data-v="gap" aria-pressed="false">還沒對上的</button></div><div id="sp"></div><details class="veg"><summary>雞蛋、青江菜 79 筆（都是非庫存，不拆也沒關係，想拆再打開）</summary><section id="sp2"></section></details></section>
 <section><h2>這幾筆帳要你補一句</h2><p>帳上只有總金額，拆不開。想不起來就寫「不確定」。</p><div id="qs"></div></section>
 </div></main>
 <datalist id="sup"></datalist>
@@ -229,12 +239,36 @@ const REC=`240624|14880|鑰匙圈 1,000 個
 261106|180|雞米花
 261114|640|雞米花、薯條、雞蛋
 261201|1049|鍋燒意麵配料、雞米花、薯條、起司條`.split('\n').map(l=>{const [d,a,n]=l.split('|');return{d:'20'+d.slice(0,2)+'/'+d.slice(2,4)+'/'+d.slice(4),a:+a,n}})
+const VEG='241129|115 241216|134 241217|140 250115|700 250125|120 250204|60 250211|100 250220|120 250309|140 250317|116 250401|140 250409|70 250422|114 250512|82 250516|84 250521|84 250617|64 250620|126 250703|100 250708|126 250715|126 250728|198 250801|226 250808|159 250811|169 250818|154 250822|133 250825|160 250903|152 250917|115 250926|116 251010|145 251020|136 251027|150 251107|154 251114|154 251126|160 251208|160 251231|134 260113|145 260120|148 260127|164 260206|164 260216|114 260222|216 260312|140 260316|140 260327|121 260330|144 260403|114 260411|140 260413|148 260420|148 260507|98 260507|146 260513|126 260520|130 260527|140 260612|150 260624|93 260630|135 260701|135 260710|170 260716|140 260718|145 260804|160 260818|156 260826|156 260831|244 260904|161 260904|166 260927|158 261014|138 261026|158 261106|160 261111|160 261120|160 261126|186 261201|166'.split(' ').map(x=>{const [d,a]=x.split('|');return{d:'20'+d.slice(0,2)+'/'+d.slice(2,4)+'/'+d.slice(4),a:+a,n:'雞蛋、青江菜'}})
+/* 照單價推算：每樣東西在那個時期可能的單價，找剛好等於總額的組合；只剩一樣不知道時，把差額給它。12-13 在 scratchpad 用同一份算過 */
+const P={'雞塊':[[479,'2024/11','2025/02'],[320,'2025/02','2025/09'],[322,'2025/06','2025/09'],[299,'2025/08','2099'],[302,'2026/07','2099']],'薯條':[[419,'2024/11','2025/02'],[212,'2024/12','2099'],[210,'2025/01','2099'],[211,'2025/01','2099'],[270,'2025/05','2026/02'],[271,'2025/06','2026/02'],[272,'2025/06','2026/02'],[187,'2026/02','2026/04']],'雞米花':[[180,'2026/04','2099'],[182,'2026/04','2099'],[184,'2026/04','2099']],'起司條':[[419,'2025/08','2026/03'],[445,'2026/03','2026/08'],[299,'2026/08','2099'],[296,'2026/08','2099']],'鍋燒意麵':[[300,'2025/01','2026/12'],[360,'2026/12','2099']],'鍋燒意麵配料':[[360,'2026/12','2099']],'鍋燒粉':[[200,'2025/02','2099']],'蟹肉棒':[[1200,'2025/05','2025/06']],'肉片':[[680,'2025/05','2025/06']]}
+function guess(r){const ns=r.n.split('、'),c=ns.map(n=>(P[n]||[]).filter(p=>r.d>=p[1]&&r.d<p[2]).map(p=>p[0])),un=ns.filter((n,i)=>!c[i].length)
+  const blank=ns.map(n=>({name:n==='鍋燒意麵配料'&&r.d>='2026/12'?'鍋燒意麵':n,qty:'1',price:''}))
+  if(un.length>1)return blank
+  let best=null;const go=(i,s,ls,q)=>{if(s>r.a)return
+    if(i===ns.length){if(un.length){const rest=r.a-s;if(rest>=20&&rest<=300&&(!best||q<best.q))best={q,ls,rest}}else if(s===r.a&&(!best||q<best.q))best={q,ls};return}
+    if(!c[i].length)return go(i+1,s,[...ls,{qty:1,price:null}],q)
+    for(const p of c[i])for(let k=1;k<=(un.length?1:4);k++)go(i+1,s+p*k,[...ls,{qty:k,price:p}],q+k)}
+  go(0,0,[],0);if(!best)return blank
+  return blank.map((b,i)=>({...b,qty:String(best.ls[i].qty),price:String(best.ls[i].price??best.rest)}))}
 const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
 const F=[['supplier','跟誰買','店名','w','sup'],['unit','買的單位','包'],['inside','裡面有','例：50 包'],['price','一個單位多少錢','','','num'],['old','以前的價錢','選填','w'],['note','備註','選填','w']]
-const NEED=['supplier','unit','price'],items={},qs={};let db,chain=Promise.resolve(),pend=0
+const NEED=['supplier','unit','price'],items={},qs={},sp={};
+const seen={},entry=(r,veg)=>{let k=r.d.replaceAll('/','')+'_'+r.a;seen[k]=(seen[k]||0)+1;if(seen[k]>1)k+='_'+seen[k];return{k,veg,date:r.d,amount:r.a,note:r.n,guess:veg?null:guess(r)}}
+const ES=[...REC.filter(r=>r.n.includes('、')).map(r=>entry(r,false)),...VEG.map(r=>entry(r,true))].reverse()
+const num=v=>Number(String(v??'').replace(/,/g,''))||0,linesOf=e=>sp[e.k]?.lines||e.guess||e.note.split('、').map(n=>({name:n,qty:'1',price:''}))
+const diff=e=>e.amount-linesOf(e).reduce((t,l)=>t+num(l.qty)*num(l.price),0)
+function spRow(e){const ks=e.note.split('、'),d=diff(e)
+  return `<div class="sp${d?'':' ok'}" data-k="${e.k}"><div><b>${e.date}　$${e.amount.toLocaleString()}</b><small>${esc(e.note)}</small></div><div class="ls">${linesOf(e).map((l,i)=>`<span class="ln">${i<ks.length?`<b>${esc(l.name)}</b>`:`<input class="nm" data-i="${i}" data-g="name" value="${esc(l.name)}" placeholder="品名" aria-label="品名">`}<input class="qt" data-i="${i}" data-g="qty" inputmode="decimal" value="${esc(l.qty)}" aria-label="${esc(l.name)} 數量">×<input class="pz" data-i="${i}" data-g="price" inputmode="decimal" value="${esc(l.price)}" placeholder="單價" aria-label="${esc(l.name)} 單價"><em>${num(l.qty)*num(l.price)?'＝ '+(num(l.qty)*num(l.price)).toLocaleString():''}</em></span>`).join('')}<button type="button" data-more="1" aria-label="這一筆再加一樣">＋</button></div><div class="st${d?' no':''}">${d>0?'還差 '+d.toLocaleString():d<0?'多了 '+(-d).toLocaleString():okText(e)}</div></div>`}
+function mark(el,e){const d=diff(e),s=el.querySelector('.st');el.classList.toggle('ok',!d);s.classList.toggle('no',!!d);s.textContent=d>0?'還差 '+d.toLocaleString():d<0?'多了 '+(-d).toLocaleString():okText(e)
+  linesOf(e).forEach((l,i)=>{const m=num(l.qty)*num(l.price),x=el.querySelectorAll('.ln')[i];x.querySelector('em').textContent=m?'＝ '+m.toLocaleString():'';x.querySelector('.pz').classList.toggle('need',!e.veg&&!num(l.price))})}
+const okText=e=>sp[e.k]?'剛好':'推算'
+const keep=(e,lines)=>{sp[e.k]={date:e.date,amount:e.amount,note:e.note,lines}};let db,chain=Promise.resolve(),pend=0
 const say=t=>$('#saved').textContent=t
 function save(path,patch){say('存檔中…');pend++
   chain=chain.then(()=>db.doc(path).update(patch)).then(()=>{if(!--pend)say('已存檔')},e=>{pend--;say('沒存到，請再改一次');console.error(e)})}
+function put(path,data){say('存檔中…');pend++
+  chain=chain.then(()=>db.doc(path).set(data)).then(()=>{if(!--pend)say('已存檔')},e=>{pend--;say('沒存到，請再改一次');console.error(e)})}
 const recsOf=m=>m?REC.filter(r=>m.split('|').some(k=>r.n.split('、').includes(k))).reverse():[]
 function row(id){const x=items[id],rs=recsOf(x.match)
   return `<div class="it" data-id="${esc(id)}"><div class="row">${x.custom?`<label class="w"><span>品項</span><input data-f="name" value="${esc(x.name)}" placeholder="品項名稱" aria-label="品項"></label>`:`<b>${esc(x.name)}</b>`}${F.map(([k,t,ph,c,o])=>`<label class="${c||''}"><span>${t}</span><input data-f="${k}" aria-label="${esc(x.name)} ${t}" value="${esc(x[k])}" placeholder="${ph}" autocomplete="off" class="${o==='num'?'pr':''}"${o==='sup'?' list="sup"':''}${o==='num'?' inputmode="decimal"':''}></label>`).join('')}</div>${rs.length?`<details><summary>帳上買過 ${rs.length} 次，最近 ${rs.slice(0,3).map(r=>r.d+' $'+r.a.toLocaleString()+(r.n===x.match?'':'（'+esc(r.n)+'）')).join('、')}</summary><div>${rs.map(r=>`<span><i style="font-style:normal">${r.d}　${esc(r.n)}</i><i style="font-style:normal">${r.a.toLocaleString()}</i></span>`).join('')}</div></details>`:''}</div>`}
@@ -242,24 +276,30 @@ const bySort=o=>Object.keys(o).sort((a,b)=>(o[a].sort||0)-(o[b].sort||0))
 function tally(){let all=0,gap=0
   for(const el of document.querySelectorAll('.it'))for(const i of el.querySelectorAll('input')){if(!NEED.includes(i.dataset.f))continue;all++;const g=!i.value.trim();i.classList.toggle('need',g);gap+=g}
   for(const t of document.querySelectorAll('.q textarea')){all++;const g=!t.value.trim();t.classList.toggle('need',g);gap+=g}
+  for(const e of ES)if(!e.veg){all++;gap+=diff(e)?1:0}
   $('#left').textContent=gap?`還有 ${gap} 格沒填`:'全部填好了';$('#fill').style.width=(all?100*(all-gap)/all:0)+'%'
   $('#sup').innerHTML=[...new Set(['太古可口可樂','友利水餃','紅家牛肉麵','合懋食品商行','全聯',...Object.values(items).map(x=>x.supplier||'')])].filter(Boolean).map(s=>`<option value="${esc(s)}">`).join('')}
 function draw(){for(const g of['stock','misc'])$('#'+g).innerHTML=bySort(items).filter(k=>items[k].group===g).map(row).join('')
-  $('#qs').innerHTML=bySort(qs).map(k=>`<div class="q" data-q="${esc(k)}"><div><b>${esc(qs[k].title)}</b><small>${esc(qs[k].ask)}</small></div><textarea rows="2" aria-label="${esc(qs[k].title)}" placeholder="${esc(qs[k].ph||'')}">${esc(qs[k].answer)}</textarea></div>`).join('');tally()}
-$('#app').addEventListener('change',e=>{const t=e.target,it=t.closest('.it'),q=t.closest('.q'),v=t.value.trim()
+  $('#qs').innerHTML=bySort(qs).map(k=>`<div class="q" data-q="${esc(k)}"><div><b>${esc(qs[k].title)}</b><small>${esc(qs[k].ask)}</small></div><textarea rows="2" aria-label="${esc(qs[k].title)}" placeholder="${esc(qs[k].ph||'')}">${esc(qs[k].answer)}</textarea></div>`).join('')
+  for(const [id,v] of [['#sp',false],['#sp2',true]]){const xs=ES.filter(e=>e.veg===v);$(id).innerHTML=xs.map(spRow).join('');xs.forEach((e,i)=>mark($(id).children[i],e))}tally()}
+$('#app').addEventListener('change',e=>{const t=e.target,it=t.closest('.it'),q=t.closest('.q'),sr=t.closest('.sp'),v=t.value.trim()
+  if(sr){const e2=ES.find(x=>x.k===sr.dataset.k),ls=linesOf(e2).map(l=>({...l}));ls[+t.dataset.i][t.dataset.g]=v;keep(e2,ls);put('splits/'+e2.k,sp[e2.k]);mark(sr,e2);return tally()}
   if(it){const f=t.dataset.f;items[it.dataset.id][f]=v;save('items/'+it.dataset.id,{[f]:v})}
   else if(q){qs[q.dataset.q].answer=v;save('questions/'+q.dataset.q,{answer:v})}tally()})
 $('#app').addEventListener('keydown',e=>{if(e.key!=='Enter'||e.target.tagName!=='INPUT'||e.isComposing)return;e.preventDefault()
   const a=[...document.querySelectorAll('#app input,#app textarea')],n=a[a.indexOf(e.target)+1];if(n)n.focus()})
-$('#app').addEventListener('click',e=>{const g=e.target.dataset.add;if(!g)return
+$('#app').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
+  if(b.dataset.v){for(const x of document.querySelectorAll('.tabs button'))x.setAttribute('aria-pressed',x===b);$('#sp').classList.toggle('hide',b.dataset.v==='gap');return}
+  if(b.dataset.more){const el=b.closest('.sp'),e2=ES.find(x=>x.k===el.dataset.k);keep(e2,[...linesOf(e2),{name:'',qty:'1',price:''}]);el.outerHTML=spRow(e2);const n=document.querySelector('[data-k="'+e2.k+'"]');mark(n,e2);n.querySelectorAll('.nm')[n.querySelectorAll('.nm').length-1].focus();return tally()}
+  const g=b.dataset.add;if(!g)return
   const id='x'+Date.now().toString(36),d={name:'',group:g,sort:Date.now(),custom:true,supplier:'',unit:'',inside:'',price:'',old:'',note:''};items[id]=d
   say('存檔中…');pend++;chain=chain.then(()=>db.doc('items/'+id).set(d)).then(()=>{if(!--pend)say('已存檔')},()=>{pend--;say('沒存到，請重新整理')})
   $('#'+g).insertAdjacentHTML('beforeend',row(id));$('#'+g).lastElementChild.querySelector('input').focus();tally()});
 (async()=>{const fail=t=>{$('#msg').textContent=t;$('#left').textContent=''}
   const tm=setTimeout(()=>fail('讀取太久了，請重新整理一次。'),20000)
   try{db=await claude.use('db');if(!db){clearTimeout(tm);return fail('這個畫面讀不到資料，請用登入中的 Claude 打開。')}
-    const [a,b]=await Promise.all([db.collection('items').get(),db.collection('questions').get()]);clearTimeout(tm)
-    a.docs.forEach(d=>items[d.id]={...d.data()});b.docs.forEach(d=>qs[d.id]={...d.data()})
+    const [a,b,c]=await Promise.all([db.collection('items').get(),db.collection('questions').get(),db.collection('splits').limit(500).get()]);clearTimeout(tm)
+    c.docs.forEach(d=>sp[d.id]={...d.data()});a.docs.forEach(d=>{const x=d.data();if(!x.custom||x.name||x.price)items[d.id]={...x}});b.docs.forEach(d=>qs[d.id]={...d.data()})
     $('#msg').hidden=true;$('#app').hidden=false;draw()}
   catch(e){clearTimeout(tm);console.error(e);fail('讀取失敗，請重新整理一次。')}})()
 }</script></body></html>
