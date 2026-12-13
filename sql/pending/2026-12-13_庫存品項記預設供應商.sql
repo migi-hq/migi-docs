@@ -1,5 +1,5 @@
 /* ============================================================
-   庫存品項記「通常跟誰買」（2026-12-13 使用者：「通常會顯示 供應商嗎?」「或是歷史進貨紀錄或價格」）
+   庫存品項記「預設供應商」（2026-12-13 使用者：「通常會顯示 供應商嗎?」「應該用預設供應商」）
 
    inv_items.supplier_id     空的＝還沒指定；偶爾跟別家買照樣開單，不會改掉它
    admin_inv_item_supplier_tx 在庫存總覽的卡片上選（只有總部與老闆）
@@ -8,13 +8,13 @@
    最後照使用者在單價表填的，把現有品項一次填好（鑰匙圈沒填過，留空）
    ============================================================ */
 alter table public.inv_items add column if not exists supplier_id uuid references public.inv_suppliers(id);
-comment on column public.inv_items.supplier_id is '通常跟誰買；還沒指定的第一次入庫時自動記。實際每次跟誰買看進貨單';
+comment on column public.inv_items.supplier_id is '預設供應商；還沒指定的第一次入庫時自動記。實際每次跟誰買看進貨單';
 
 create or replace function public.admin_inv_item_supplier_tx(p_item uuid, p_supplier uuid)
 returns jsonb language plpgsql security definer set search_path = public as $f$
 begin
   if not public.can('finance.write') then
-    return jsonb_build_object('ok', false, 'reason', 'forbidden', 'message', '只有總部可以設定跟誰買');
+    return jsonb_build_object('ok', false, 'reason', 'forbidden', 'message', '只有總部可以設定預設供應商');
   end if;
   if p_supplier is not null and not exists (select 1 from inv_suppliers where id = p_supplier and org_id = public.current_org_id()) then
     return jsonb_build_object('ok', false, 'reason', 'bad_supplier', 'message', '找不到這個供應商');
