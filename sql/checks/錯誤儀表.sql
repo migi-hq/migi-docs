@@ -715,6 +715,14 @@ select 序, 項目, 內容 from (
   select 25, '㉕ LINE 大頭貼每日同步（同後台串接服務）', (select txt from g where k = 'line_avatar')
 
   union all
+  /* ㉗ 銀行與分行清單抓多久了（2026-12-13，使用者：「要自動更新嗎」→ 不自動，超過半年提醒就好）。
+        檔案：migi-admin/src/lib/tw/banks.json ← https://www.fisc.com.tw/TC/OPENDATA/R2_Location.csv（財金公司，data.gov.tw 24323）。
+        重抓之後把下面的日期改成那一天。郵遞區號（zip.json）幾乎不會變，不提醒 */
+  select 27, '㉗ 銀行分行清單（後台供應商選銀行用）',
+         (select case when current_date - d > 183 then '⚠ 已經 ' || (current_date - d) || ' 天沒更新，跟使用者說一聲、重抓一次' else '✅ ' || d || ' 抓的，還在半年內' end
+            from (values (date '2026-12-13')) x(d))
+
+  union all
   select 5, '⑤ 測試標記（修好前的歷史資料仍標成營運）',
          (select 'is_test=true ' || count(*) filter (where is_test)::text ||
                  '　is_test=false ' || count(*) filter (where not is_test)::text ||
