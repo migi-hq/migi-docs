@@ -1,5 +1,10 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-13 增補 280（歸檔 `庫存品項記預設供應商`）
+> **基準：`sql/applied/` 有 610 個檔案**。驗證 4/4，提交後查過線上（34 樣有預設供應商，只有鑰匙圈空著）。
+> - 🆕 `inv_items.supplier_id`：預設供應商；空的第一次入庫時由 `admin_inv_receipt_post_tx` 自動記，已經有的不改。
+> - 🆕 `admin_inv_item_supplier_tx(p_item, p_supplier)`（只有總部）；`admin_inv_overview_tx` 的品項多回 `supplier_id`、`supplier`。
+>
 > ### 🆕 2026-12-13 增補 279（歸檔 `還原歷史進貨_紅家牛肉麵`）
 > **基準：`sql/applied/` 有 609 個檔案**。驗證 7/7，提交後查過線上（歷史進貨單 59 張 100,800，函式 595 支）。
 > - 🆕 `inv_receipts.is_history`：補登的歷史進貨。🔴 **沒有寫 `inv_moves`**（不動庫存，作廢也不扣）、不算 `_fin_receipt_from`（開始用進貨單的日期）、
