@@ -1,5 +1,10 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-14 增補 290（歸檔 `同名商品只能有一個`）
+> **基準：`sql/applied/` 有 620 個檔案**。索引 176 → **177**。驗證 4/4 ＋ 行為 7/7（`sql/checks/2026-12-14_驗同名商品擋下.sql`），提交後查過線上（測試沒留東西）。
+> - 唯一索引 **`uq_products_name (org_id, btrim(name)) where deleted_at is null`**：同名的商品只能有一個（停用的也算、刪掉的不算）。
+> - `admin_upsert_product_tx` 多一道同名檢查，回 `dup_name`，訊息寫出原本那一個的貨號（簽名不變）；兩人同時建由索引擋下，一樣回 `dup_name`。
+>
 > ### 🆕 2026-12-14 增補 289（歸檔 `厚片各口味上POS`）
 > **基準：`sql/applied/` 有 619 個檔案**。`product_taxonomy` 多一個子類 `TST`「厚片」（排在甜點後面，POS 多一個分頁）；
 > `products` 多 15 個 `FNB-TST-*`（一種口味一個，都 60 元，品名跟 `inv_items` 同名），`FNB-DES-TOAST` 停用；
