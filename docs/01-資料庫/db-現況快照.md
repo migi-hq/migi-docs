@@ -1,5 +1,16 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-15 增補 295（歸檔 `POS賣出扣庫存與當下成本`）
+> **基準：`sql/applied/` 有 625 個檔案**。函式多 6 支、觸發器多 2 個、`order_items` 多 1 欄。驗證 7/7，提交後查過線上。
+> - 🆕 `order_items.unit_cost numeric(14,4)`：賣出當下一份的食材成本（結帳時蓋上去，之後不改；null ＝ 當時算不出來）。`v_real_order_items` 跟著多這一欄。舊訂單不補。
+> - 🆕 `trg_order_items_stock`（`order_items` AFTER INSERT，statement 級）：記成本 ＋ 照 `product_recipes` 扣庫存（`inv_moves.type = 'sale'`、`ref_table = 'orders'`）。
+>   只扣庫存品項、測試帳號的訂單不扣、帳面可以是負的；兩段各自包起來，出錯不擋結帳、記 `app_events` 的 `inv_error`。
+> - 🆕 `trg_orders_void_stock`（`orders` 的 status：paid → void）：把這張訂單扣掉的加回去（`sale_void`），成本用當初扣的數字。
+> - 🆕 `_product_unit_cost(product, store)`：一份成本唯一一份算法；`_inv_item_cost(item)`：品項進貨單價攤掉買幾送幾（`admin_product_items_tx` 改叫它，簽名不變）。
+> - 🆕 `admin_inv_moves_tx(store, item, limit)`：後台讀一個品項的異動紀錄（`_inv_can`）；`_inv_log_error`。內部用的 5 支前端都叫不到。
+> - `_health_checks`：`inv_` 開頭的錯誤在畫面上寫「庫存」（只多一個分支）。
+> - 行為測試 `sql/checks/2026-12-14_驗POS賣出扣庫存.sql`。
+>
 > ### 🆕 2026-12-14 增補 294（歸檔 `商品庫存消耗說明改一句`）
 > **基準：`sql/applied/` 有 624 個檔案**。只改 `product_recipes` 的資料表說明一句（「賣一份會消耗哪些品項」），結構與行為都沒變。驗證 3/3，提交後查過線上。
 > - 全資料庫的說明與函式都沒有舊名字了 —— 增補 293 那份的驗證 ⑥ 印紅就是被舊的那句說明觸發的。
