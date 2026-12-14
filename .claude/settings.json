@@ -31,6 +31,10 @@
           {
             "type": "command",
             "command": "python \"C:/Users/user/Desktop/migi github/.claude/hooks/cd_guard.py\""
+          },
+          {
+            "type": "command",
+            "command": "python \"C:/Users/user/Desktop/migi github/.claude/hooks/add_guard.py\""
           }
         ]
       }

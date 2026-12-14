@@ -54,6 +54,8 @@ migi github/           ← Claude Code 的 project folder 選這層
 🔴 **提交只加自己改的檔案，一個一個寫檔名**（2026-12-14）：好幾個對話視窗共用同一個資料夾，
 `git add -u`／`git add .`／`git commit -a` 會把別的視窗改到一半的檔案一起推上去 ——
 12-14 管理後台的視窗就這樣把門市 POS 視窗還沒提交的 `Coupons.jsx` 帶上正式站。提交前先看 `git status`，不是自己改的不要加。
+✅ 同日變成 hook（`.claude/hooks/add_guard.py`，每個視窗都會載入）：`git add -u／-A／--all／.`、`git commit -a／-am／--all` 一律擋下，
+並列出目前改過的檔案；沒有逃生門。⚠ `git add <資料夾>` 它判斷不了，資料夾裡有沒有別人的檔案要自己看。
 
 ## 技術棧
 
