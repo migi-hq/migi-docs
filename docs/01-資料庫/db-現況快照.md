@@ -1,5 +1,21 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-14 增補 289（歸檔 `厚片各口味上POS`）
+> **基準：`sql/applied/` 有 619 個檔案**。`product_taxonomy` 多一個子類 `TST`「厚片」（排在甜點後面，POS 多一個分頁）；
+> `products` 多 15 個 `FNB-TST-*`（一種口味一個，都 60 元，品名跟 `inv_items` 同名），`FNB-DES-TOAST` 停用；
+> `product_recipes` 15 列（每種口味 ＝ 自己那個品項 1 片做 1 份）。驗證 6/6（跑了兩次：第一次那張表還沒有），提交後查過線上（POS 清單 15 種）。
+>
+> ### 🆕 2026-12-14 增補 288（歸檔 `商品一份用掉與毛利`）
+> **基準：`sql/applied/` 有 618 個檔案**。表 113 → **114**、函式 606 → **607**。驗證 6/6 ＋ 行為 8/8（`sql/checks/2026-12-14_驗商品一份用掉.sql`），提交後查過線上（測試沒留東西）。
+> - 新表 **`product_recipes`**（RLS 開、0 policy）：`product_id`／`line_no`／`item_id`（→ `inv_items`）或 `item_group`（同一類任一種，存名稱尾字，例「厚片」）恰好一個／`yield`（一個單位做幾份）。
+>   《進銷存系統設計》第八節那一張表，日後 POS 結帳扣庫存也讀它。寫入只走存商品那一支。
+> - `admin_upsert_product_tx` 多第 14 個參數 **`p_uses jsonb default null`**（DROP 重建、已補 GRANT）：null＝不動、陣列＝整組換掉、`[]`＝清掉；
+>   元素 `{ item: 品項 uuid 或 'g:尾字', yield }`。先整組檢查完才動商品（這支失敗是回 `ok:false`）。
+> - `admin_list_products_tx` 每個商品多回 `uses`。
+> - 新函式 **`admin_product_items_tx()`**（`can('product.write')`）：每個品項 `key／name／unit／supplier／active／is_stock／cost／q12／p12／a12`；
+>   `cost` ＝ `buy_price` 把買幾送幾攤進去（40 元買 25 送 1 ⇒ 38.4615），後三個是近 12 個月進了多少、其中花錢買的、付了多少。
+> - 成本與毛利的加減乘除在前端 `migi-admin/src/lib/margin.js`（有測試）；「哪些品項算同一類」只有 `turnover.js` 的 `groupItems` 一份定義。
+>
 > ### 🆕 2026-12-14 增補 287（歸檔 `本季延長到2027年6月底`）
 > **基準：`sql/applied/` 有 617 個檔案**。只有資料：`rank_seasons` 剩一列 —— 2026H2「2026–2027 段位賽」2026-07-01 → 2027-07-01（不含），2027H1 刪除；結構沒變。
 >
