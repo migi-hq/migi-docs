@@ -9,7 +9,7 @@
 > - 🆕 `_product_unit_cost(product, store)`：一份成本唯一一份算法；`_inv_item_cost(item)`：品項進貨單價攤掉買幾送幾（`admin_product_items_tx` 改叫它，簽名不變）。
 > - 🆕 `admin_inv_moves_tx(store, item, limit)`：後台讀一個品項的異動紀錄（`_inv_can`）；`_inv_log_error`。內部用的 5 支前端都叫不到。
 > - `_health_checks`：`inv_` 開頭的錯誤在畫面上寫「庫存」（只多一個分支）。
-> - 行為測試 `sql/checks/2026-12-14_驗POS賣出扣庫存.sql`。
+> - 行為 10/10（`sql/checks/2026-12-14_驗POS賣出扣庫存.sql`，含「故意讓扣庫存失敗 ⇒ 訂單照樣成立」），回滾後查過線上沒留樣本。
 >
 > ### 🆕 2026-12-14 增補 294（歸檔 `商品庫存消耗說明改一句`）
 > **基準：`sql/applied/` 有 624 個檔案**。只改 `product_recipes` 的資料表說明一句（「賣一份會消耗哪些品項」），結構與行為都沒變。驗證 3/3，提交後查過線上。
