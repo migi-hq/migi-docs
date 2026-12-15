@@ -1,5 +1,11 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-15 增補 300（歸檔 `採購單叫貨與到貨加鐘點`）
+> **基準：`sql/applied/` 有 630 個檔案**。驗證 3/3，提交後查過線上。
+> - `inv_pos` 加 `ordered_hour`、`expected_hour`（0～23，空的＝沒指定；舊單都是空的）。
+> - `admin_inv_po_save_tx` 改簽名：最後多 `p_ordered_hour int = null, p_expected_hour int = null`（舊版已 DROP，授權補回 authenticated）；同一天到貨的鐘點不能比叫貨早。
+> - `admin_inv_po_tx` 多回這兩格；`_inv_po_order_text` 有鐘點就接在日期後面（12/15 23:00、希望 12/17 14:00 到貨）。
+>
 > ### 🆕 2026-12-15 增補 299（歸檔 `採購單記下叫貨時間`）
 > **基準：`sql/applied/` 有 629 個檔案**。驗證 3/3，提交後查過線上。
 > - `inv_pos` 加 `called_at`、`called_by_staff_id`：真的跟廠商叫貨的時間與誰叫的；空的＝還沒叫（舊單不回填）。
