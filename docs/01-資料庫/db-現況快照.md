@@ -1,5 +1,8 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-16 增補 303（歸檔 `採購單進度帶職稱`）
+> **基準：`sql/applied/` 有 633 個檔案**。`admin_inv_po_tx` 多回 `roles`（by／approved／called／ended／edited 各是什麼職稱），其他不變。驗證通過，提交後查過線上。
+>
 > ### 🆕 2026-12-16 增補 302（歸檔 `採購單叫貨前可以修改`）
 > **基準：`sql/applied/` 有 632 個檔案**。驗證全過（行為 6/6），提交後查過線上。
 > - `admin_inv_po_save_tx` 改簽名：`(p_store, p_supplier, p_expected, p_note, p_lines, p_expected_hour, p_id, p_ordered, p_ordered_hour)`，給 `p_id` 就是修改那一張（單號不變）。`p_ordered`、`p_ordered_hour` 不看，只為了舊畫面送來不出錯，之後可以收掉。
