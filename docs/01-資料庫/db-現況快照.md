@@ -1,5 +1,16 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-15 增補 296（歸檔 `叫貨小幫手_群組叫貨`）
+> **基準：`sql/applied/` 有 626 個檔案**。表多 2 張、函式多 7 支（public 一般函式共 621 支）、`inv_pos` 多 3 欄；沒有改任何既有函式。驗證 6/6，提交後查過線上。
+> - 🆕 `line_bot_groups`（`group_id` 主鍵，`C` ＋ 32 個十六進位字）：叫貨小幫手（另一個 LINE 官方帳號 `@949hsmkj`）加入過的群組；`left_at` 有值＝已經不在裡面。RLS 開、0 policy。
+> - 🆕 `inv_supplier_groups`（主鍵 `supplier_id, store_id`）：這間店跟這家廠商的叫貨群組（跟客戶編號一樣跟著店）。RLS 開、0 policy。
+> - 🆕 `inv_pos.line_sent_at`／`line_sent_by_staff_id`／`line_sent_n`：小幫手把這張採購單傳到群組的時間、誰按的、傳了幾次。
+> - 🆕 `_inv_po_order_text(po)`：叫貨內容**唯一一份**（門市與日期、客戶編號、每一行、希望到貨日、備註、單號）；`_inv_po_qty(n)` 數量寫法（同前端 fmtQty）。
+> - 🆕 後台三支（`authenticated`）：`admin_order_bot_tx(store)` 讀群組與綁定（`_inv_can`）、`admin_inv_supplier_group_tx(supplier, store, group)` 綁定或解除（`can('finance.write')`）、
+>   `admin_inv_po_send_info_tx(po)` 叫貨內容＋會傳到哪個群組＋傳過沒有（`_inv_can`；等核准與已取消的 `can_send = false`）。
+> - 🆕 只給服務身分兩支：`order_bot_group_tx(group, name, event)` 加入／離開群組、`order_bot_sent_tx(po, staff)` 傳成功後記一筆。Edge Function `order-bot` 在叫。
+> - ⏳ 行為測試 `sql/checks/2026-12-15_驗叫貨小幫手.sql`（11 格）還沒跑；真的傳到 LINE 群組要等 Edge Function 部署、小幫手進群組後實機按一次。
+>
 > ### 🆕 2026-12-15 增補 295（歸檔 `POS賣出扣庫存與當下成本`）
 > **基準：`sql/applied/` 有 625 個檔案**。函式多 6 支、觸發器多 2 個、`order_items` 多 1 欄。驗證 7/7，提交後查過線上。
 > - 🆕 `order_items.unit_cost numeric(14,4)`：賣出當下一份的食材成本（結帳時蓋上去，之後不改；null ＝ 當時算不出來）。`v_real_order_items` 跟著多這一欄。舊訂單不補。

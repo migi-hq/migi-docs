@@ -1842,11 +1842,12 @@ migi github/           ← Claude Code 的 project folder 選這層
                 在「複製給廠商」左邊，用 LINE 官方的網址把叫貨內容帶進 LINE —— 供應商的 LINE 欄位是官方帳號 ID（@ 開頭）⇒ 直接進聊天室；
                 個人或群組（LINE 欄位填了別的，或叫貨方式選 LINE）⇒ 先選傳送對象。用按的人自己的 LINE 傳、要人按送出；
                 🔴 官方帳號不能傳訊息給另一個官方帳號 ⇒ 馬芬（只有官方帳號）只能靠這顆，機器人傳不到
-              · 🚧 **12-15 叫貨小幫手**（使用者：「我開一個官方帳號，名稱：叫貨小幫手」，選「按了才傳」；`migi-admin` 552ae6a 已推，**後端還沒跑**）：
+              · 🚧 **12-15 叫貨小幫手**（使用者：「我開一個官方帳號，名稱：叫貨小幫手」，選「按了才傳」；`migi-admin` 552ae6a 已推；
+                官方帳號「MIGI 叫貨小幫手」`@949hsmkj` 已開（輕用量）；**SQL 12-15 跑過並歸檔（6/6，查過線上）**；⏳ 還沒做：Secrets、部署 `order-bot`、填 Webhook、邀進群組實機按一次）：
                 另一個 LINE 官方帳號，邀進跟廠商的群組；供應商頁選「叫貨群組」（跟著店），採購單卡片「傳到叫貨群組」取代「LINE 叫貨」，
                 按了先確認，傳過的記時間與誰傳的、按鈕變「再傳一次」。則數算小幫手自己的（傳到群組：幾個人算幾則），不吃客人的額度。
                 ```
-                SQL        sql/pending/2026-12-15_叫貨小幫手_群組叫貨.sql（line_bot_groups、inv_supplier_groups、inv_pos 三欄、五支函式）
+                SQL        sql/applied/2026-12-15_叫貨小幫手_群組叫貨.sql（line_bot_groups、inv_supplier_groups、inv_pos 三欄、五支函式）
                 行為測試   sql/checks/2026-12-15_驗叫貨小幫手.sql（11 格，Dashboard 跑）
                 收發程式   supabase/functions/order-bot（Verify JWT 關；Secrets：LINE_ORDER_SECRET、LINE_ORDER_TOKEN —— 不是客人帳號那兩個）
                 ```

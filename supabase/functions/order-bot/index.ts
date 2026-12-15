@@ -19,7 +19,7 @@
       這裡只收一個採購單的 id，不收文字也不收群組。傳成功才記一筆（order_bot_sent_tx）。
 
    ── 部署 ────────────────────────────────────────────
-   先跑 sql/pending/2026-12-15_叫貨小幫手_群組叫貨.sql
+   先跑 sql/applied/2026-12-15_叫貨小幫手_群組叫貨.sql
    Supabase Dashboard → Edge Functions → 新增 `order-bot` → 貼上 → **Verify JWT 關掉**（LINE 不會帶登入憑證；後台那條路這支自己驗）→ Deploy
    Secrets（叫貨小幫手那個頻道的，LINE Developers → Messaging API 頻道）：
      LINE_ORDER_SECRET = Basic settings 的 Channel secret
