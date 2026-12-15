@@ -1,5 +1,12 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-16 增補 305（歸檔 `退貨給廠商與店間調撥`）
+> **基準：`sql/applied/` 有 635 個檔案**。函式共 630 支。驗證與行為 8/8，提交後查過線上（四張表 RLS 開、0 列；八支新函式只有 authenticated 叫得動）。
+> - 新表 `inv_returns`、`inv_return_lines`、`inv_transfers`、`inv_transfer_lines`（0 policy）；單號 RT、TR
+> - `fin_entries` 加 `return_id`、`transfer_id`，source 多 return、transfer，**這兩種金額可以是負的**；`inv_moves.type` 多 return_void
+> - 新函式 `admin_inv_return_save／refunded／void_tx`、`admin_inv_transfers／transfer／transfer_save／receive／cancel_tx`
+> - `admin_inv_receipt_tx` 多回 can_return、returns、每行 id 與 returned_qty；`admin_inv_receipts_tx` 多回 returned；`admin_fin_range_tx` 每筆多回 doc
+>
 > ### 🆕 2026-12-16 增補 304（歸檔 `提示文字老闆改執行長`）
 > **基準：`sql/applied/` 有 634 個檔案**。15 支函式回給畫面的提示文字「老闆」改「執行長」，判斷、權限、簽名都沒變；role 的值照舊是 owner。驗證通過，提交後查過線上。
 >
