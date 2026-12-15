@@ -79,7 +79,7 @@ begin
                           and r->>'sent_at' is null and (r->>'sent_n')::int = 0 and (r->>'staff_id')::uuid = v_hqid
                           and t like '【叫貨】' || v_store || ' ' || extract(month from v_today)::int || '/' || extract(day from v_today)::int || E'\n%'
                           and t like E'%\n客戶編號 T-001\n%'
-                          and t like E'%\n測試叫貨水餃包 2 箱\n%'
+                          and t like E'%\n・測試叫貨水餃包 × 2 箱\n%'
                           and t like E'%\n希望 ' || extract(month from v_today + 2)::int || '/' || extract(day from v_today + 2)::int || E' 到貨\n%'
                           and t like E'%\n請走後門\n單號 ' || (select doc_no from inv_pos where id = v_po)
                          then '✅' else '🔴 ' || coalesce(r::text, '沒有回傳') end
