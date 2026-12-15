@@ -1,5 +1,13 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-15 增補 299（歸檔 `採購單記下叫貨時間`）
+> **基準：`sql/applied/` 有 629 個檔案**。驗證 3/3，提交後查過線上。
+> - `inv_pos` 加 `called_at`、`called_by_staff_id`：真的跟廠商叫貨的時間與誰叫的；空的＝還沒叫（舊單不回填）。
+> - 🆕 `admin_inv_po_called_tx(p_id, p_called = true)`：標記已叫貨，false 是復原（已經傳進群組的不給復原）；只給 authenticated，門市範圍問 `_inv_can`。
+> - `order_bot_sent_tx` 傳成功時一併記 `called_at`；`admin_inv_pos_tx`、`admin_inv_po_tx` 多回 `called_at`（後者多 `called_by`）。
+> - `_inv_po_order_text` 重新排版：門市與日期／「・品名 × 數量 單位」／到貨、備註、單號，中間空一行。
+> - 🔴 `status = 'sent'` 只代表可以收貨，不代表叫了貨；畫面的「待叫貨／已叫貨」看 `called_at`。
+>
 > ### 🆕 2026-12-15 增補 298（歸檔 `刪掉厚片沒分口味`）
 > **基準：`sql/applied/` 有 628 個檔案**。只改資料：進貨品項「厚片（沒分口味）」刪掉（沒有任何單在用；使用者：「留著沒意義，厚片金額都不一樣」）。各口味 15 種照舊。驗證 2/2，提交後查過線上。
 >
