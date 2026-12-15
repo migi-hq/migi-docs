@@ -1,5 +1,12 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-16 增補 302（歸檔 `採購單叫貨前可以修改`）
+> **基準：`sql/applied/` 有 632 個檔案**。驗證全過（行為 6/6），提交後查過線上。
+> - `admin_inv_po_save_tx` 改簽名：`(p_store, p_supplier, p_expected, p_note, p_lines, p_expected_hour, p_id, p_ordered, p_ordered_hour)`，給 `p_id` 就是修改那一張（單號不變）。`p_ordered`、`p_ordered_hour` 不看，只為了舊畫面送來不出錯，之後可以收掉。
+> - 能改的條件：pending／sent、`called_at` 與 `line_sent_at` 都空、沒有任何進貨單；`admin_inv_po_tx` 回 `can_edit`（同一個條件）、`edited_at`、`edited_by`。
+> - `inv_pos` 加 `edited_at`、`edited_by_staff_id`，拿掉 `ordered_hour`。`ordered_on` 開單時是當天，真的叫貨那一刻改成那一天。
+> - `_inv_po_order_text` 的時間：叫過了寫 `called_at`，還沒叫寫現在。
+>
 > ### 🆕 2026-12-15 增補 301（歸檔 `叫貨內容加採購人與手機`）
 > **基準：`sql/applied/` 有 631 個檔案**。只改 `_inv_po_order_text`：單號移到門市與日期下面，最下面加採購人（開單的人的 staff.name）與手機（他的會員手機，沒有就帶門市電話）。驗證 2/2，提交後查過線上。
 >

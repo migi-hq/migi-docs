@@ -155,12 +155,12 @@ begin
   v_msg := v_msg || case when (r->>'ok')::boolean and (r->>'can_master')::boolean = false then '✅' else '🔴 ' || left(r::text, 60) end || ' ⑭c 店長看得到自己的店' || E'\n';
 
   -- ⑮ 店長開大單（3 箱＝72 包，沒填金額 ⇒ 用平均成本 100 估 7,200 ＞ 門檻）⇒ 等核准；小單（5 包估 500）⇒ 直接叫貨
-  r := public.admin_inv_po_save_tx(v_s01, v_sup, (now() at time zone 'Asia/Taipei')::date, null, null,
+  r := public.admin_inv_po_save_tx(v_s01, v_sup, null, null,
          jsonb_build_array(jsonb_build_object('kind', 'item', 'item_id', v_item, 'buy_qty', 3)));
   v_po := (r->>'id')::uuid;
   v_msg := v_msg || case when r->>'status' = 'pending' and r->>'doc_no' like 'PO-S01-%' and (r->>'estimate')::int = 7200
                          then '✅' else '🔴 ' || r::text end || ' ⑮a 店長大單（估 7,200）等核准' || E'\n';
-  r := public.admin_inv_po_save_tx(v_s01, v_sup, (now() at time zone 'Asia/Taipei')::date, null, null,
+  r := public.admin_inv_po_save_tx(v_s01, v_sup, null, null,
          jsonb_build_array(jsonb_build_object('kind', 'item', 'item_id', v_item, 'qty', 5)));
   v_msg := v_msg || case when r->>'status' = 'sent' then '✅' else '🔴 ' || r::text end || ' ⑮b 店長小單直接叫貨' || E'\n';
 

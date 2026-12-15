@@ -63,17 +63,17 @@ begin
                          then '✅' else '🔴 ' || r::text end || ' ⓓ 店長沒掛採購單 1,501 擋下，沒留下進貨單' || E'\n';
 
   -- ══ 店長：開採購單（估 9,000 ⇒ 等核准；預估 1,000 ⇒ 直接叫貨），預估有存下來 ══════════
-  r := public.admin_inv_po_save_tx(v_s01, v_sup, v_today, null, null,
+  r := public.admin_inv_po_save_tx(v_s01, v_sup, null, null,
          jsonb_build_array(jsonb_build_object('kind', 'item', 'item_id', v_item, 'qty', 90)));
   v_big := (r->>'id')::uuid;
   select id into v_bigl from inv_po_lines where po_id = v_big;
   v_msg := v_msg || case when r->>'status' = 'pending' and (select est_total from inv_pos where id = v_big) = 9000
                          then '✅' else '🔴 ' || r::text end || ' ⓔ 店長大單（沒填金額、估 9,000 ＞ 8,000）等核准，預估存 9,000' || E'\n';
-  r := public.admin_inv_po_save_tx(v_s01, v_sup, v_today, null, null,
+  r := public.admin_inv_po_save_tx(v_s01, v_sup, null, null,
          jsonb_build_array(jsonb_build_object('kind', 'item', 'item_id', v_item, 'qty', 10, 'amount', 1000)));
   v_po2 := (r->>'id')::uuid;
   select id into v_po2l from inv_po_lines where po_id = v_po2;
-  r := public.admin_inv_po_save_tx(v_s01, v_sup, v_today, null, null,
+  r := public.admin_inv_po_save_tx(v_s01, v_sup, null, null,
          jsonb_build_array(jsonb_build_object('kind', 'item', 'item_id', v_item, 'qty', 10, 'amount', 1000)));
   v_po3 := (r->>'id')::uuid;
   select id into v_po3l from inv_po_lines where po_id = v_po3;
@@ -153,7 +153,7 @@ begin
            || ' ⓤ 核准後店長收 5,200 ⇒ 已到齊' || E'\n';
 
   -- 調高但沒過核准門檻 ⇒ 直接改，不用等核准
-  r := public.admin_inv_po_save_tx(v_s01, v_sup, v_today, null, null,
+  r := public.admin_inv_po_save_tx(v_s01, v_sup, null, null,
          jsonb_build_array(jsonb_build_object('kind', 'item', 'item_id', v_item, 'qty', 10, 'amount', 1000)));
   v_po4 := (r->>'id')::uuid;
   r := public.admin_inv_po_raise_tx(v_po4, 2000, '多叫一箱');

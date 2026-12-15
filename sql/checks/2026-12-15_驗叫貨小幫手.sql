@@ -70,14 +70,14 @@ begin
                          then '✅' else '🔴 ' || r::text end || ' ④ 綁定成功；小幫手不在的群組、不存在的供應商都擋下，原本的綁定沒被動到' || E'\n';
 
   -- ⑤ 開一張採購單（總部開的直接是已叫貨）：2 箱 ＋ 一行非庫存的字，希望後天到
-  r := public.admin_inv_po_save_tx(v_s01, v_sup, v_today, v_today + 2, '請走後門',
+  r := public.admin_inv_po_save_tx(v_s01, v_sup, v_today + 2, '請走後門',
          jsonb_build_array(jsonb_build_object('kind', 'item', 'item_id', v_item, 'buy_qty', 2, 'amount', 2400)));
   v_po := (r->>'id')::uuid;
   r := public.admin_inv_po_send_info_tx(v_po);
   t := r->>'text';
   v_msg := v_msg || case when (r->>'ok')::boolean and (r->>'can_send')::boolean and r->'group'->>'id' = v_g1 and r->'group'->>'name' = '測試叫貨群'
                           and r->>'sent_at' is null and (r->>'sent_n')::int = 0 and (r->>'staff_id')::uuid = v_hqid
-                          and t like '【叫貨】' || v_store || E'\n' || extract(month from v_today)::int || '/' || extract(day from v_today)::int || E'\n%'
+                          and t like '【叫貨】' || v_store || E'\n' || extract(month from v_today)::int || '/' || extract(day from v_today)::int || ' %'
                           and t like E'%\n客戶編號 T-001\n%'
                           and t like E'%\n・測試叫貨水餃包 × 2 箱\n%'
                           and t like E'%\n希望 ' || extract(month from v_today + 2)::int || '/' || extract(day from v_today + 2)::int || E' 到貨\n%'
@@ -103,7 +103,7 @@ begin
                          then '✅' else '🔴 ' || r::text end || ' ⑦ 店長：看得到自己店的叫貨內容與群組，改不了綁定' || E'\n';
 
   -- ⑧ 店長開大單（18,000，超過核准門檻）⇒ 等老闆核准 ⇒ 不能叫貨
-  r := public.admin_inv_po_save_tx(v_s01, v_sup, v_today, null, null,
+  r := public.admin_inv_po_save_tx(v_s01, v_sup, null, null,
          jsonb_build_array(jsonb_build_object('kind', 'item', 'item_id', v_item, 'qty', 90, 'amount', 18000)));
   v_big := (r->>'id')::uuid;
   x := public.admin_inv_po_send_info_tx(v_big);
