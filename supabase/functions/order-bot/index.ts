@@ -96,7 +96,7 @@ async function onLineEvent(ev: LineEvent) {
       // 回覆訊息不扣則數。一句話讓群組裡的人知道它是做什麼的
       const r = await line('/v2/bot/message/reply', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ replyToken: ev.replyToken, messages: [{ type: 'text', text: '大家好，我是叫貨小幫手。之後的叫貨單會由我傳到這個群組。' }] }),
+        body: JSON.stringify({ replyToken: ev.replyToken, messages: [{ type: 'text', text: '大家好，我是 MIGI 叫貨小幫手。之後的叫貨單會由我傳到這個群組。' }] }),
       })
       if (!r.ok) console.error('[order-bot] 加入群組後回覆失敗', r.status, await r.text())
     }
