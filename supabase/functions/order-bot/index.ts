@@ -5,7 +5,7 @@
    使用者：「我開一個官方帳號，名稱：叫貨小幫手」→ 邀進跟廠商的 LINE 群組，採購單按「傳到叫貨群組」就替人把叫貨內容傳進去。
    則數算在叫貨小幫手自己的額度（傳到群組：群組有幾個人就算幾則），不吃客人成桌通知的額度。
 
-   這一支做兩件事，看請求是誰打來的：
+   這一支做三件事，看請求是誰打來的：
 
    ① LINE 打來的（帶 X-Line-Signature）
       · join   叫貨小幫手被邀進群組 → 問 LINE 這個群組叫什麼 → 記進資料庫（order_bot_group_tx）→ 在群組裡回一句（回覆不扣則數）
@@ -17,6 +17,8 @@
       用「按的人自己的登入」叫 admin_inv_po_send_info_tx ——
       這張單他能不能看、能不能傳（等老闆核准與已取消的不行）、傳什麼字、傳到哪個群組，**全部由資料庫決定**，
       這裡只收一個採購單的 id，不收文字也不收群組。傳成功才記一筆（order_bot_sent_tx）。
+
+   ③ 管理後台打開供應商頁：{ refresh_store } → 問 LINE 每個群組現在叫什麼，改過名的更新（群組改名 LINE 不會通知）。
 
    ── 部署 ────────────────────────────────────────────
    先跑 sql/applied/2026-12-15_叫貨小幫手_群組叫貨.sql
@@ -79,6 +81,27 @@ async function signatureOk(raw: string, sig: string | null): Promise<boolean> {
   return diff === 0
 }
 
+// 這個群組現在叫什麼（問名稱不算訊息則數）；問不到回 null
+async function groupNameOf(groupId: string): Promise<string | null> {
+  try {
+    const r = await line(`/v2/bot/group/${encodeURIComponent(groupId)}/summary`)
+    return r.ok ? ((await r.json()) as { groupName?: string }).groupName ?? null : null
+  } catch { return null }
+}
+/* 群組改名 LINE 不會通知 ⇒ 在「會看到名字的時候」更新（12-15 使用者問多久更新一次）：打開供應商頁、傳叫貨單。
+   只改名字那一欄（不走 join，不動加入時間）。回傳最新的名字；問不到或寫不進去就沿用舊的 */
+async function syncName(groupId: string, old: string | null): Promise<{ name: string | null; changed: boolean }> {
+  const name = (await groupNameOf(groupId))?.trim().slice(0, 120) || null
+  if (!name || name === old) return { name: old, changed: false }
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/line_bot_groups?group_id=eq.${encodeURIComponent(groupId)}`, {
+    method: 'PATCH',
+    headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+    body: JSON.stringify({ name, updated_at: new Date().toISOString() }),
+  })
+  if (!r.ok) console.error('[order-bot] 群組名稱寫不進去', r.status, await r.text())
+  return { name, changed: r.ok }
+}
+
 type LineEvent = { type: string; replyToken?: string; source?: { type?: string; groupId?: string } }
 
 // ① LINE 打來的
@@ -86,11 +109,7 @@ async function onLineEvent(ev: LineEvent) {
   const groupId = ev.source?.type === 'group' ? ev.source.groupId : undefined
   if (!groupId) return                       // 一對一聊天、多人聊天室都不理：叫貨只傳群組
   if (ev.type === 'join') {
-    let name: string | null = null
-    try {
-      const r = await line(`/v2/bot/group/${encodeURIComponent(groupId)}/summary`)
-      if (r.ok) name = ((await r.json()) as { groupName?: string }).groupName ?? null
-    } catch { /* 拿不到群組名稱照樣記，後台會顯示「沒有名稱的群組」 */ }
+    const name = await groupNameOf(groupId)   // 拿不到照樣記，後台會顯示「沒有名稱的群組」
     await asService('order_bot_group_tx', { p_group: groupId, p_name: name, p_event: 'join' })
     if (ev.replyToken) {
       // 回覆訊息不扣則數。一句話讓群組裡的人知道它是做什麼的
@@ -137,7 +156,17 @@ async function sendPo(token: string, poId: string) {
     const done = await asService('order_bot_sent_tx', { p_po: poId, p_staff: info.staff_id ?? null })
     sentAt = done?.sent_at ?? null
   } catch (e) { console.error('[order-bot] 已經傳出去，但紀錄沒寫進去', e) }
-  return json({ ok: true, group: group.name ?? null, sent_at: sentAt })
+  const name = await syncName(group.id, group.name ?? null).then((x) => x.name).catch(() => group.name ?? null)
+  return json({ ok: true, group: name, sent_at: sentAt })
+}
+
+// ③ 管理後台打開供應商頁：更新這個機構每個群組的名字，回幾個變了。能綁定群組的人（總部、老闆）才做
+async function refreshNames(token: string, store: string) {
+  let b: { ok?: boolean; can_bind?: boolean; groups?: { id: string; name: string }[] } | null = null
+  try { b = await asUser(token, 'admin_order_bot_tx', { p_store: store }) } catch { /* 下面一起擋 */ }
+  if (!b || b.ok !== true || b.can_bind !== true) return json({ ok: false, reason: 'forbidden' })
+  const done = await Promise.all((b.groups ?? []).slice(0, 50).map((g) => syncName(g.id, g.name).catch(() => ({ changed: false }))))
+  return json({ ok: true, changed: done.filter((x) => x.changed).length })
 }
 
 Deno.serve(async (req) => {
@@ -161,7 +190,9 @@ Deno.serve(async (req) => {
   // ② 管理後台打來的
   const token = (req.headers.get('authorization') ?? '').replace(/^Bearer\s+/i, '')
   let poId = ''
-  try { poId = String(JSON.parse(raw).po_id ?? '') } catch { /* 下面一起擋 */ }
+  let store = ''
+  try { const b = JSON.parse(raw); poId = String(b.po_id ?? ''); store = String(b.refresh_store ?? '') } catch { /* 下面一起擋 */ }
+  if (token && /^[0-9a-f-]{36}$/i.test(store)) return await refreshNames(token, store)
   if (!token || !/^[0-9a-f-]{36}$/i.test(poId)) return json({ ok: false, reason: 'bad_request', message: '少了採購單' }, 400)
   return await sendPo(token, poId)
 })
