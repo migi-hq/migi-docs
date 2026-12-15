@@ -15,7 +15,7 @@
 
    ② 管理後台打來的（帶登入的 Authorization）：{ po_id }
       用「按的人自己的登入」叫 admin_inv_po_send_info_tx ——
-      這張單他能不能看、能不能傳（等老闆核准與已取消的不行）、傳什麼字、傳到哪個群組，**全部由資料庫決定**，
+      這張單他能不能看、能不能傳（等執行長核准與已取消的不行）、傳什麼字、傳到哪個群組，**全部由資料庫決定**，
       這裡只收一個採購單的 id，不收文字也不收群組。傳成功才記一筆（order_bot_sent_tx）。
 
    ③ 管理後台打開供應商頁：{ refresh_store } → 問 LINE 每個群組現在叫什麼，改過名的更新（群組改名 LINE 不會通知）。
@@ -132,7 +132,7 @@ async function sendPo(token: string, poId: string) {
     return json({ ok: false, reason: 'forbidden', message: '請重新登入後再試' }, 200)
   }
   if (!info || info.ok !== true) return json(info ?? { ok: false, reason: 'load_failed', message: '讀不到這張採購單' })
-  if (info.can_send !== true) return json({ ok: false, reason: 'bad_status', message: '等老闆核准或已取消的採購單不能叫貨' })
+  if (info.can_send !== true) return json({ ok: false, reason: 'bad_status', message: '等執行長核准或已取消的採購單不能叫貨' })
   const group = info.group as { id?: string; name?: string } | null
   if (!group?.id) return json({ ok: false, reason: 'no_group', message: '這家供應商還沒有設定叫貨群組' })
   const text = String(info.text ?? '')
@@ -160,7 +160,7 @@ async function sendPo(token: string, poId: string) {
   return json({ ok: true, group: name, sent_at: sentAt })
 }
 
-// ③ 管理後台打開供應商頁：更新這個機構每個群組的名字，回幾個變了。能綁定群組的人（總部、老闆）才做
+// ③ 管理後台打開供應商頁：更新這個機構每個群組的名字，回幾個變了。能綁定群組的人（總部、執行長）才做
 async function refreshNames(token: string, store: string) {
   let b: { ok?: boolean; can_bind?: boolean; groups?: { id: string; name: string }[] } | null = null
   try { b = await asUser(token, 'admin_order_bot_tx', { p_store: store }) } catch { /* 下面一起擋 */ }
