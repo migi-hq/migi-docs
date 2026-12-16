@@ -1,5 +1,8 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-16 增補 307（歸檔 `訂閱改成設定每月扣款日`）
+> **基準：`sql/applied/` 有 637 個檔案**。函式仍 638 支、簽名沒變。`admin_sub_save_tx` 收 `day`／`month`／`cancel_days`，下次扣款日由後端算；`admin_subs_tx` 多回 `day`、`cancel_days`。YouTube 29 筆扣款與每月費用搬到當月 1 號。行為 4/4，提交後查過線上。
+
 > ### 🆕 2026-12-16 增補 306（歸檔 `訂閱與月費`）
 > **基準：`sql/applied/` 有 636 個檔案**。函式共 638 支。驗證與行為 8/8，提交後查過線上。
 > 三張新表（RLS 開、0 policy）：`pay_cards`（名稱＋末四碼，不存完整卡號）、`subscriptions`（store_id null ＝ 總部）、`sub_charges`（同一項同一天只有一筆，entry_id 指到每月費用）。
