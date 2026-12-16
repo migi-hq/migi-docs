@@ -1,5 +1,10 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-16 增補 306（歸檔 `訂閱與月費`）
+> **基準：`sql/applied/` 有 636 個檔案**。函式共 638 支。驗證與行為 8/8，提交後查過線上。
+> 三張新表（RLS 開、0 policy）：`pay_cards`（名稱＋末四碼，不存完整卡號）、`subscriptions`（store_id null ＝ 總部）、`sub_charges`（同一項同一天只有一筆，entry_id 指到每月費用）。
+> `fin_entries.source` 多一種 `sub`；排程 `sub-charge` 每天台北 00:20 跑 `_sub_post()`。提醒天數只有 `_sub_notice` 一份（清單與首頁共用）。
+
 > ### 🆕 2026-12-16 增補 305（歸檔 `退貨給廠商與店間調撥`）
 > **基準：`sql/applied/` 有 635 個檔案**。函式共 630 支。驗證與行為 8/8，提交後查過線上（四張表 RLS 開、0 列；八支新函式只有 authenticated 叫得動）。
 > - 新表 `inv_returns`、`inv_return_lines`、`inv_transfers`、`inv_transfer_lines`（0 policy）；單號 RT、TR
