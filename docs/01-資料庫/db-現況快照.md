@@ -1,5 +1,9 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-16 增補 308（歸檔 `每家供應商各自的單價`）
+> **基準：`sql/applied/` 有 638 個檔案**。函式共 639 支（多 `_inv_item_reprice`，前端叫不到），簽名都沒變、沒有新表。行為 5/5，提交後查過線上。
+> `inv_items.buy_price` ＝ 跟**預設供應商**最近一次買的單價：`admin_inv_receipt_post_tx` 只有跟那家買才更新（原本不管跟誰買都蓋）、`admin_inv_receipt_void_tx` 退回前一次、`admin_inv_item_supplier_tx` 換家就跟著換並清掉搭贈；`admin_inv_overview_tx` 每個品項多回 `sup_prices`（供應商 id → 最近一次單價）。
+
 > ### 🆕 2026-12-16 增補 307（歸檔 `訂閱改成設定每月扣款日`）
 > **基準：`sql/applied/` 有 637 個檔案**。函式仍 638 支、簽名沒變。`admin_sub_save_tx` 收 `day`／`month`／`cancel_days`，下次扣款日由後端算；`admin_subs_tx` 多回 `day`、`cancel_days`。YouTube 29 筆扣款與每月費用搬到當月 1 號。行為 4/4，提交後查過線上。
 
