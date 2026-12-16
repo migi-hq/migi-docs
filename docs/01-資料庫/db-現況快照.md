@@ -1,5 +1,10 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-17 增補 309（歸檔 `擦手紙與紙巾改記營業耗材`）
+> **基準：`sql/applied/` 有 639 個檔案**。只改資料，函式仍 639 支、沒有新表。驗證 4/4，提交後查過線上。
+> 樂清擦手紙、柔拭紙巾兩個品項改記 `ops_supplies`，連同已開的採購單、進貨單明細與那筆 360 元費用。
+> `inv_items.kind` 從這天起**畫面不再用**：存檔時前端照 `cost_category` 推（四個進貨細項對應 food／drink／snack／merch，其餘 supply），分組一律看 `cost_category`。
+
 > ### 🆕 2026-12-16 增補 308（歸檔 `每家供應商各自的單價`）
 > **基準：`sql/applied/` 有 638 個檔案**。函式共 639 支（多 `_inv_item_reprice`，前端叫不到），簽名都沒變、沒有新表。行為 5/5，提交後查過線上。
 > `inv_items.buy_price` ＝ 跟**預設供應商**最近一次買的單價：`admin_inv_receipt_post_tx` 只有跟那家買才更新（原本不管跟誰買都蓋）、`admin_inv_receipt_void_tx` 退回前一次、`admin_inv_item_supplier_tx` 換家就跟著換並清掉搭贈；`admin_inv_overview_tx` 每個品項多回 `sup_prices`（供應商 id → 最近一次單價）。
