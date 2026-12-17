@@ -1,5 +1,10 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-17 增補 311（歸檔 `進貨單入庫後改收貨日與備註`）
+> **基準：`sql/applied/` 有 641 個檔案**。函式 639 → **640 支**（新增 `admin_inv_receipt_edit_tx`，只給 authenticated）。驗證 6/6，提交後查過線上。
+> `inv_receipts` 加 `edited_at`、`edited_by_staff_id`（入庫後最後一次改收貨日或備註；發票號碼不算）；`admin_inv_receipt_tx` 的 receipt 多回 `edited_at`、`edited_by`。
+> 改收貨日 ⇒ 同一張的 `fin_entries.entry_date` 跟著改（`return_id is null` 的那幾筆）；`inv_moves` 只增不改，維持原本時間。擋：作廢、已在月結帳單、未來、晚於退貨日。
+
 > ### 🆕 2026-12-17 增補 310（歸檔 `還原歷史進貨_可樂機原料`）
 > **基準：`sql/applied/` 有 640 個檔案**。只改資料，函式仍 639 支、沒有新表。驗證 6/6，提交後查過線上。
 > 太古可口可樂多 109 張歷史進貨單（`is_history = true`、428 行、483,995），舊費用「可樂機原料」109 筆標刪除、換成進貨單記的；庫存與應付都沒動。
