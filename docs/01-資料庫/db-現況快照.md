@@ -1,5 +1,10 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-19 增補 322（歸檔 `外幣訂閱估計值跟著實際扣款`）
+> **基準：`sql/applied/` 有 654 個檔案**。函式數不變（只改內容）。驗證 3/3，提交後查過線上。
+> · `admin_sub_charge_amount_tx`：填的是外幣訂閱最近的一筆扣款 ⇒ `subscriptions.twd` 改成這次的實際台幣（下次扣款日先記這個數）；台幣訂閱、較早的月份不動。
+> · 一次對齊：Google Workspace 估計台幣 448 → 468（11 月實際扣款）。
+
 > ### 🆕 2026-12-19 增補 321（歸檔 `補登Google_Workspace訂閱`）
 > **基準：`sql/applied/` 有 653 個檔案**。只新增資料，結構沒動。驗證 3/3，提交後查過線上。
 > · `subscriptions` 一筆 Google Workspace Business Standard：記在總部（`store_id` null）、USD 14、`anchor_day = 31`（月底）、下次 12/31、國泰 CUBE 卡 9119。
