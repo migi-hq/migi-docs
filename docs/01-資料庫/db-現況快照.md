@@ -1,5 +1,12 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-19 增補 319（歸檔 `回本與預算`）
+> **基準：`sql/applied/` 有 651 個檔案**。函式 641 → 643 支。驗證 5/5，提交後查過線上。
+> · `fin_categories.pay_hourly`（薪資支出－兼職）`cost_behavior` 改成 `fixed`（使用者：24 小時營業、沒客人班也照排）。
+> · 新增 `_fin_payback_core(org, store)`（只有 postgres／service_role）＋ `admin_fin_payback_tx(store)`（`can('finance.read')`，authenticated）：
+>   回 `capex`（這間店開店投資合計、押金、各大類）與 `months`（營收、固定、變動、折舊；state ＝ done／pre／miss）。
+>   營收與折舊直接讀 `_fin_pnl_core`；固定＋變動逐月等於每月損益費用 − 折舊。自由店：done 28、miss 1（本月）、pre 5（2024/03–07）。
+
 > ### 🆕 2026-12-19 增補 318（歸檔 `補登自由店11月薪資`）
 > **基準：`sql/applied/` 有 650 個檔案**。只新增資料，結構沒動。驗證 5/5，提交後查過線上。
 > · 自由店 2026/11 人事 8 筆 128,018，都記在 11/30、`source = 'import'`：薪資支出－兼職 7 筆 119,030（一人一筆、應發）、
