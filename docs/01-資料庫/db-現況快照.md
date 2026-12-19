@@ -1,5 +1,16 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-19 增補 320（歸檔 `總部記帳單位`）
+> **基準：`sql/applied/` 有 652 個檔案**。函式 643 → 644 支（新增 `_hq_store`）。驗證 7/7，提交後查過線上。
+> · `stores` 多一列「MIGI 總部」：`code = 'HQ'`、`store_type = '總部'`（CHECK 加了這個值）、`is_virtual = true`、`is_active = false`、掛總部法人。
+>   POS／會員 App 的 `list_stores_tx` 只列 `is_active` ⇒ 看不到；後台記錢的頁面用前端 `finStores()` 才列出來。
+> · `_hq_store(org)`（只有 postgres／service_role）找總部那一列。
+> · 門市範圍加上總部（`not is_virtual or store_type = '總部'`）：`_fin_pnl_core`（p_store null ＝ 全公司，含總部）、`admin_fin_assets_tx`、`admin_fin_asset_save_tx`、`admin_fin_asset_move_tx`。
+> · `_sub_post`：`store_id` 是 null（記在總部）的訂閱，扣款寫進總部的 `fin_entries`（之前不進任何損益）。
+> · `admin_fin_pnl_tx` 多回 `hq`；選總部時沒有營收的月份 `src = 'hq'`、`rev_total = 0`。
+> · 營收類別 `royalty_in`「權利金收入」（留給日後收加盟店月費，只有總部能選，前端過濾）。
+> · 🔴 總部費用不分攤到門市（使用者）：門市損益、回本與預算都不含總部。
+
 > ### 🆕 2026-12-19 增補 319（歸檔 `回本與預算`）
 > **基準：`sql/applied/` 有 651 個檔案**。函式 641 → 643 支。驗證 5/5，提交後查過線上。
 > · `fin_categories.pay_hourly`（薪資支出－兼職）`cost_behavior` 改成 `fixed`（使用者：24 小時營業、沒客人班也照排）。
