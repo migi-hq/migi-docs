@@ -1,5 +1,12 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-20 增補 328（歸檔 `訂閱扣款附帳單`）
+> **基準：`sql/applied/` 有 660 個檔案**。函式 644 → 645 支（新增 `admin_sub_charge_file_tx`）。驗證 4/4，提交後查過線上。
+> · `sub_charges` 多 `file_path`、`file_name`（一筆扣款一個檔）。檔案放 bucket `asset-files`，路徑 `<機構>/subs/<扣款>/<亂數>`。
+> · `_asset_file_ok` 多一種：第二段是 `subs` ⇒ 扣款屬於這個機構＋`can('finance.write'／'finance.read')`；財產的三條原封不動。
+> · `admin_sub_charge_file_tx(id, path, name)`：path 給 null ＝ 拿掉；回 `old_path` 讓前端刪舊檔。authenticated 才叫得到。
+> · `admin_subs_tx` 多回 `org` 與每筆扣款的 `file`（`{path, name}`）。
+
 > ### 🆕 2026-12-20 增補 327（歸檔 `Gandi網域改成付款日`）
 > **基準：`sql/applied/` 有 659 個檔案**。只改資料。驗證 2/2，提交後查過線上。
 > · Gandi 網域：扣款與每月費用 6/23 → 6/20（Gandi 帳單 2026062000038 的付款日；6/23 是電子發票開立日）、下次續約 2027/6/20、憑證備註補帳單編號。
