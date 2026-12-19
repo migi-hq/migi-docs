@@ -1,5 +1,11 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-19 增補 321（歸檔 `補登Google_Workspace訂閱`）
+> **基準：`sql/applied/` 有 653 個檔案**。只新增資料，結構沒動。驗證 3/3，提交後查過線上。
+> · `subscriptions` 一筆 Google Workspace Business Standard：記在總部（`store_id` null）、USD 14、`anchor_day = 31`（月底）、下次 12/31、國泰 CUBE 卡 9119。
+>   Google 用完再收（每月 1 號扣上個月）⇒ 費用照所屬月份記在月底。
+> · 7～11 月 5 筆 `sub_charges`（全標估計值，1 美元暫用 32 元）＋ 5 筆總部 `fin_entries`（`source = 'sub'`）：202／224／224／427／448，合計 1,525。
+
 > ### 🆕 2026-12-19 增補 320（歸檔 `總部記帳單位`）
 > **基準：`sql/applied/` 有 652 個檔案**。函式 643 → 644 支（新增 `_hq_store`）。驗證 7/7，提交後查過線上。
 > · `stores` 多一列「MIGI 總部」：`code = 'HQ'`、`store_type = '總部'`（CHECK 加了這個值）、`is_virtual = true`、`is_active = false`、掛總部法人。
