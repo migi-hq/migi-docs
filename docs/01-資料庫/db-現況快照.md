@@ -1,5 +1,13 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-21 增補 338（歸檔 `預算`）
+> **基準：`sql/applied/` 有 670 個檔案**。驗證 6/6，提交後查過線上。
+> · 新表 `fin_budgets`（store_id, month, line, amount；PK 三欄）：line ＝ `rev` 或費用大類代碼（`grp_*`）；RLS 開、0 policy。折舊與攤提不訂預算。
+> · `report_targets.revenue_target` 刪掉 ⇒ 營收目標只在 `fin_budgets`（line `rev`）；`report_targets` 只剩兩平上座率。
+> · `_ops_report_core` 的「本月營收目標」改讀 `fin_budgets`（只換那一行）；`admin_set_report_target_tx` 簽名不變，營收寫 `fin_budgets`。
+> · 新函式 `admin_fin_budget_tx(store, from, to)`（can finance.read，store null ＝ 全部門市加總）、
+>   `admin_fin_budget_save_tx(store, cells jsonb, breakeven)`（can target.write，amount null ＝ 刪那一格）；兩支 grant authenticated。
+
 > ### 🆕 2026-12-20 增補 337（歸檔 `Claude與ChatGPT補上付款卡片`）
 > **基準：`sql/applied/` 有 669 個檔案**。只改資料。驗證 3/3，提交後查過線上。
 > · Claude Max 4～7 月 ⇒ 中信 MUJI 9097（使用者確認）；Claude 九筆全部有卡（9097 ×5、3779 ×4）。
