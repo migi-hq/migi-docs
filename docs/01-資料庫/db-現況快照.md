@@ -1,5 +1,22 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-20 增補 330（歸檔 `訂閱扣款各記一張卡`）
+> **基準：`sql/applied/` 有 662 個檔案**。函式數不變（`admin_sub_charge_amount_tx` DROP 重建）。驗證 6/6，提交後查過線上。
+> · `sub_charges.card_id`（→ `pay_cards`）：這一筆用哪張卡付的；現有 51 筆裡 41 筆照訂閱當時的卡帶入。
+> · `admin_sub_charge_amount_tx(id, amount, p_card_id, p_set_card)`：`p_set_card = true` 才改卡（null ＝ 清掉），別的機構的卡回 `bad_card`。authenticated 才叫得到。
+> · `admin_subs_tx` 每筆扣款多回 `card_id`。
+> · 🔴 這一份的 `_sub_post` 蓋掉了增補 329（月結）加的「已結算月份改記下一個月」⇒ 合併版另一份 `訂閱自動記帳合併月結與卡片`。
+
+> ### 🆕 2026-12-20 增補 329（歸檔 `月結與匯出`）
+> **基準：`sql/applied/` 有 661 個檔案**。函式 645 → 659 支（新增 14 支，見下）。驗證 9/9 ＋ 行為 22/22（`sql/checks/2026-12-20_驗月結鎖帳.sql`，全部回滾），提交後查過線上。
+> · 新表 `fin_close_state`（一間店一列：`closed_month` 已結到哪個月、`first_month` 第一次結算的月份）、`fin_close_log`（結算／重新打開的紀錄，含 snapshot 與原因，只增不改）。兩張都開 RLS、0 policy。
+> · 擋寫入的觸發器：`trg_fin_entries_close_guard`（`_fin_entries_close_guard`）、`trg_inv_moves_close_guard`（`_inv_moves_close_guard`，台北日期）、`trg_fin_assets_close_guard`（`_fin_assets_close_guard`，只擋會改到已結算月份折舊的欄位）。擋的那句話由 `_fin_close_guard(store, date, what)` 組，財產另有 `_fin_close_asset_guard`。
+> · 小工具：`_fin_closed_through(store)`（回月底日期，沒結過是 null）、`_fin_month_label(date)`。
+> · 跳過已結算月份：`_fin_carry`（每月固定費用帶入）、`_sub_post`（訂閱扣款落在已結算月份 ⇒ 記在下一個未結算月份 1 號）。
+> · `can('finance.reopen')` 只給 owner。
+> · 給後台：`admin_fin_close_tx`、`admin_fin_close_month_tx`、`admin_fin_close_do_tx`、`admin_fin_reopen_tx`、`admin_fin_export_tx`（內部 `_fin_export_core`、`_fin_close_detail`，前端叫不到；`_fin_close_detail` 另授權給 `supabase_read_only_user`）。
+> · 不鎖：POS 訂單、錢包（`live_from` 還沒設，POS 營收不進損益）。
+
 > ### 🆕 2026-12-20 增補 328（歸檔 `訂閱扣款附帳單`）
 > **基準：`sql/applied/` 有 660 個檔案**。函式 644 → 645 支（新增 `admin_sub_charge_file_tx`）。驗證 4/4，提交後查過線上。
 > · `sub_charges` 多 `file_path`、`file_name`（一筆扣款一個檔）。檔案放 bucket `asset-files`，路徑 `<機構>/subs/<扣款>/<亂數>`。
