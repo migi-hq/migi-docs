@@ -1,5 +1,10 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-21 增補 339（歸檔 `兩平上座率改名打平上座率`）
+> **基準：`sql/applied/` 有 671 個檔案**。只換給人看的字。驗證 3/3，提交後查過線上。
+> · `_daily_report_payload`（LINE 日報「（打平 42%」）、`admin_set_report_target_tx`、`admin_fin_budget_save_tx`（錯誤訊息）「兩平」→「打平」；欄位名 `breakeven_occupancy` 不改。
+> · ⏸ 打平上座率自動算刻意沒做：系統只記到全店約 4% 的桌時，等正式上線（全部桌走 POS）再做。
+
 > ### 🆕 2026-12-21 增補 338（歸檔 `預算`）
 > **基準：`sql/applied/` 有 670 個檔案**。驗證 6/6，提交後查過線上。
 > · 新表 `fin_budgets`（store_id, month, line, amount；PK 三欄）：line ＝ `rev` 或費用大類代碼（`grp_*`）；RLS 開、0 policy。折舊與攤提不訂預算。
