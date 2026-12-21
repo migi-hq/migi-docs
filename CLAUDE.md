@@ -1892,7 +1892,16 @@ migi github/           ← Claude Code 的 project folder 選這層
               狀態標記三種                還在進行中 ＝ 膠囊　已經結束（已作廢、已取消、已停用、已報廢）＝ 灰色小標 as-gone-tag ＋ 整列 off
                                           有問題要處理 ＝ 紅點紅字 as-rep-tag／as-wty-tag　　正常結束（已入庫、已收到）不放標記
               ```
-              ⏳ 還沒換新版面的舊頁（門市、積分級距、會員等級、優惠券、會員、同桌評價、簡訊紀錄、場次查詢、智慧計分板）換的時候照這套
+              🔴 **共用元素（12-21 使用者：「記得規則並建立共用元素」）—— 新頁、改舊頁一律用，不要自己再寫一次 className**：
+              ```
+              lib/ListParts.jsx   PageBar／NewButton（頂列與新增鈕）、LoadError、Kpis（數字列）、Group／GroupHead（分組標題，主檔帶欄位名稱）、
+                                  Row（一列）、Name／Text／DateCell／Num（格子）、Status（三種狀態標記，唯一的寫法）、Empty、ListTotal
+              lib/useListPane.js  清單＋右邊卡片的開關：open／addNew／close／guard（改到一半先問）／ask／Esc 收起／dirty／busy／msg
+              範例                pages/Staff.jsx
+              ```
+              欄寬仍由每頁自己一個 class 給（表頭與列共用），新的格子種類或標記先加進 ListParts.jsx 再用
+              ✅ 12-21 九頁舊頁（門市、積分級距、會員等級、優惠券、會員、同桌評價、簡訊紀錄、場次查詢、智慧計分板）照這套換新；
+                智慧計分板維持使用者 10-11 定的精簡卡格線，只換頂端、狀態標記與右側面板
             · ✅ **12-21 店員管理改成清單＋右邊卡片**（`migi-admin` 76a9981，`sql/applied/2026-12-21_修改店員_原地改姓名角色門市.sql` 6/6 ＋ 行為 11/11）：
               照角色分組、點一列可改姓名角色門市、移除收在卡片最下面；🔴 改門市走 `admin_update_staff_tx`（原地改），
               不要用 `grant_staff_tx`（換門市會多建一列、拆開操作紀錄）；不能改自己的角色。沒綁 LINE 一律說「無法登入 POS 與後台」
