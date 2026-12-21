@@ -124,6 +124,23 @@ async function onLineEvent(ev: LineEvent) {
   }
 }
 
+/* 🆕 2026-12-22 問 LINE 叫貨小幫手這個月的上限與已用則數（兩個介面都免費、不吃則數），回報進資料庫 ⇒ 後台「串接服務」看得到。
+   傳完叫貨單、打開供應商頁時各問一次；問不到只記下原因，不影響叫貨 */
+async function reportQuota() {
+  try {
+    const [q, u] = await Promise.all([line('/v2/bot/message/quota'), line('/v2/bot/message/quota/consumption')])
+    if (!q.ok || !u.ok) {
+      await asService('order_bot_quota_report_tx', { p_type: null, p_cap: null, p_used: null, p_error: `quota ${q.status}・consumption ${u.status}` })
+      return
+    }
+    const quota = await q.json() as { type: string; value?: number }
+    const usage = await u.json() as { totalUsage: number }
+    await asService('order_bot_quota_report_tx', { p_type: quota.type, p_cap: quota.value ?? null, p_used: usage.totalUsage, p_error: null })
+  } catch (e) {
+    console.warn('[order-bot] 問不到推播額度', e)
+  }
+}
+
 // ② 管理後台打來的
 async function sendPo(token: string, poId: string) {
   let info: Record<string, unknown> | null = null
@@ -147,7 +164,8 @@ async function sendPo(token: string, poId: string) {
     const detail = await r.text()
     console.error('[order-bot] 傳到群組失敗', r.status, detail)
     // 429：這個月的則數用完了。400／403：通常是它已經不在群組裡
-    const message = r.status === 429 ? '叫貨小幫手這個月的免費則數用完了，請改用「LINE 叫貨」或「複製給廠商」'
+    if (r.status === 429) await reportQuota()
+    const message = r.status === 429 ? '叫貨小幫手這個月的免費則數用完了，請改用「複製給廠商」'
       : `傳不進「${group.name ?? '群組'}」，叫貨小幫手可能已經不在群組裡了`
     return json({ ok: false, reason: r.status === 429 ? 'quota' : 'push_failed', message })
   }
@@ -156,7 +174,10 @@ async function sendPo(token: string, poId: string) {
     const done = await asService('order_bot_sent_tx', { p_po: poId, p_staff: info.staff_id ?? null })
     sentAt = done?.sent_at ?? null
   } catch (e) { console.error('[order-bot] 已經傳出去，但紀錄沒寫進去', e) }
-  const name = await syncName(group.id, group.name ?? null).then((x) => x.name).catch(() => group.name ?? null)
+  const [name] = await Promise.all([
+    syncName(group.id, group.name ?? null).then((x) => x.name).catch(() => group.name ?? null),
+    reportQuota(),
+  ])
   return json({ ok: true, group: name, sent_at: sentAt })
 }
 
@@ -165,7 +186,10 @@ async function refreshNames(token: string, store: string) {
   let b: { ok?: boolean; can_bind?: boolean; groups?: { id: string; name: string }[] } | null = null
   try { b = await asUser(token, 'admin_order_bot_tx', { p_store: store }) } catch { /* 下面一起擋 */ }
   if (!b || b.ok !== true || b.can_bind !== true) return json({ ok: false, reason: 'forbidden' })
-  const done = await Promise.all((b.groups ?? []).slice(0, 50).map((g) => syncName(g.id, g.name).catch(() => ({ changed: false }))))
+  const [done] = await Promise.all([
+    Promise.all((b.groups ?? []).slice(0, 50).map((g) => syncName(g.id, g.name).catch(() => ({ changed: false })))),
+    reportQuota(),
+  ])
   return json({ ok: true, changed: done.filter((x) => x.changed).length })
 }
 

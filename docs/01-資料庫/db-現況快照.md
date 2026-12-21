@@ -1,5 +1,19 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-22 增補 345（歸檔 `串接服務加叫貨小幫手額度`）
+> **基準：`sql/applied/` 有 678 個檔案**。驗證 6/6，提交後查過線上（兩列、限制 1 或 2、串接服務 7 列）。
+> · `line_quota_status` 的 CHECK 從 `id = 1` 放寬成 `id in (1, 2)`：1 ＝ MIGI 咪吉麻將（客人用），2 ＝ 叫貨小幫手。`line_quota_due_tx`／`line_quota_report_tx` 照舊只認 1。
+> · 新函式 `order_bot_quota_report_tx(p_type, p_cap, p_used, p_error)`：只給 service_role，Edge Function `order-bot` 傳完叫貨單、打開供應商頁時回報進 id = 2。
+> · 新函式 `_order_bot_quota_item()`：串接服務「叫貨小幫手｜推播額度（本月）」那一列，≥ 80% 留意、用完要處理；`_integration_checks()` 在最後 return 前接上它。
+
+> ### 🆕 2026-12-22 增補 344（歸檔 `首頁接健康檢查與串接服務的紅燈`）
+> **基準：`sql/applied/` 有 677 個檔案**。驗證 5/5（含假資料正對照），提交後查過線上。
+> · `admin_home_tx` 的 `todo` 多 `health`／`integrations`：`{ bad, warn, first }`，只數 `_health_checks()`／`_integration_checks()` 的結果，判斷不另寫一份。簽名不變。
+
+> ### 🆕 2026-12-22 增補 343（歸檔 `作廢的訂單記在作廢那天`）
+> **基準：`sql/applied/` 有 676 個檔案**。驗證 4/4 ＋ 行為 5/5（`sql/checks/2026-12-22_驗作廢記在作廢那天.sql`，回滾後查過），提交後查過線上。
+> · `_fin_pnl_core`：付過款、之後作廢（有 `voided_at`）的單，付款那個月記正的、作廢那天的營業日所在月份記負的（金額、折扣、各營收類別）。沒有作廢時間的舊單、上線日之前付款的單照舊不算。簽名不變。
+
 > ### 🆕 2026-12-21 增補 342（歸檔 `損益表細項加總`）
 > **基準：`sql/applied/` 有 675 個檔案**。驗證 3/3（今年全公司費用細項加總 2,794,150 ＝ 大類加總），提交後查過線上。
 > · 新函式 `admin_fin_item_totals_tx(p_store, p_from, p_to)`：DEFINER、`can('finance.read')`、只給 authenticated。回 `rows: [{ month, code, amount }]` ＝ 每個細項每個月的費用加總。
