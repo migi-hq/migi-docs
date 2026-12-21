@@ -1,5 +1,11 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-21 增補 340（歸檔 `修改店員_原地改姓名角色門市`）
+> **基準：`sql/applied/` 有 672 個檔案**。驗證 6/6 ＋ 行為 11/11（`sql/checks/2026-12-21_驗修改店員.sql`，回滾後查過沒留東西），提交後查過線上；`public` 函式 662 支。
+> · 新函式 `admin_update_staff_tx(p_staff_id, p_store_id, p_role, p_name)`：`can('staff.write')`、DEFINER、只給 authenticated；**原地改那一列**（staff_id 不變），`updated_by` 從登入身分取。
+> · 🔴 不用 `grant_staff_tx` 改門市：它用「會員＋門市」找列，換門市會多建一列新的 staff_id，過去的操作紀錄跟新身分斷開。
+> · 擋：姓名必填、角色四種、門市要是本機構還在的、**不能改自己的角色**（改姓名可以）、同一位會員同一間店只能一列。
+
 > ### 🆕 2026-12-21 增補 339（歸檔 `兩平上座率改名打平上座率`）
 > **基準：`sql/applied/` 有 671 個檔案**。只換給人看的字。驗證 3/3，提交後查過線上。
 > · `_daily_report_payload`（LINE 日報「（打平 42%」）、`admin_set_report_target_tx`、`admin_fin_budget_save_tx`（錯誤訊息）「兩平」→「打平」；欄位名 `breakeven_occupancy` 不改。
