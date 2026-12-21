@@ -1,0 +1,384 @@
+<title>橫向報表三種版型</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  color-scheme: light;
+  --bg:#F6F5F4; --card:#FFFFFF; --raise:#F8F7F6; --line:#ECEAE9; --divider:#DED9D5;
+  --text:#2E2B2C; --mute:#726D69; --gray1:#5C5754; --tag:#F2F0EE;
+  --brand:#FAD6DC; --tint:#FFECF1; --blight:#FFE7EE; --accent:#974B5F;
+  --font:'Inter','Noto Sans TC',system-ui,sans-serif;
+}
+body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:14px;padding-inline:20px;padding-block:20px 60px}
+.wrap{max-width:1400px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1{font-size:22px;margin:0;text-wrap:balance}
+.lead{color:var(--gray1);margin:4px 0 0;max-width:70ch;line-height:1.6}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{font:inherit;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 16px;cursor:pointer;color:var(--text);font-weight:600}
+.tab[aria-selected=true]{background:var(--text);color:#fff;border-color:var(--text)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.why{display:flex;flex-direction:column;gap:6px;line-height:1.6}
+.why b{font-size:16px}
+.why ul{margin:0;padding-left:20px;color:var(--gray1)}
+.src{font-size:12px;color:var(--mute)}
+.src a{color:var(--mute)}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.bar h2{font-size:16px;margin:0 auto 0 0}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+.seg button{font:inherit;font-size:13px;border:0;background:#fff;padding:6px 12px;cursor:pointer;color:var(--text)}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--text);color:#fff}
+.chip{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;cursor:pointer}
+.chip:hover{border-color:var(--text)}
+.scroll{overflow-x:auto;border-top:1px solid var(--line)}
+table{border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums;width:100%}
+th,td{white-space:nowrap}
+.neg{color:var(--accent)}
+.dash{color:var(--mute)}
+
+/* ── A：依月份展開 ── */
+.ta th,.ta td{padding:9px 12px;text-align:right;border-bottom:1px solid var(--line);background:#fff}
+.ta thead th{font-size:12px;color:var(--mute);font-weight:600;position:sticky;top:0}
+.ta th:first-child,.ta td:first-child{text-align:left;position:sticky;left:0;z-index:1;min-width:150px}
+.ta .tot{position:sticky;right:0;font-weight:700;border-left:1px solid var(--line)}
+.ta tr.sub td{font-weight:700;border-top:1px solid var(--text)}
+.ta tr.net td{font-weight:700;border-top:2px solid var(--text);border-bottom:2px solid var(--text)}
+.ta tr.child td:first-child{padding-left:34px;color:var(--gray1)}
+.ta tr.child td{color:var(--gray1);font-size:13px}
+.ta .tg{border:0;background:none;font:inherit;cursor:pointer;padding:0;color:inherit;display:inline-flex;gap:6px;align-items:center}
+.ta .tg i{font-style:normal;display:inline-block;width:12px;transition:transform .15s;color:var(--mute)}
+.ta .tg[aria-expanded=true] i{transform:rotate(90deg)}
+.ta small{display:block;font-size:11px;color:var(--mute);font-weight:400}
+.ta tr:hover td{background:var(--raise)}
+.ta .miss{color:var(--mute);background:var(--raise)}
+.ta input{width:84px;border:0;border-bottom:1px dashed transparent;background:transparent;font:inherit;text-align:right;padding:2px 0;color:var(--text)}
+.ta input:hover{border-bottom-color:var(--divider)}
+.ta input:focus{outline:0;border-bottom:1px solid var(--text)}
+
+/* ── B：本期對預算 ── */
+.months{display:flex;gap:4px;flex-wrap:wrap}
+.months button{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:6px;padding:5px 9px;cursor:pointer;min-width:40px}
+.months button[aria-pressed=true]{background:var(--text);color:#fff;border-color:var(--text)}
+.months button:disabled{color:var(--divider);cursor:default}
+.tb th,.tb td{padding:9px 12px;text-align:right;border-bottom:1px solid var(--line)}
+.tb thead tr:first-child th{font-size:13px;color:var(--text);font-weight:700;border-bottom:0;text-align:center}
+.tb thead tr:last-child th{font-size:12px;color:var(--mute);font-weight:600}
+.tb th:first-child,.tb td:first-child{text-align:left;min-width:140px;position:sticky;left:0;background:#fff}
+.tb .gap{border-left:1px solid var(--divider)}
+.tb tr.sub td{font-weight:700;border-top:1px solid var(--text)}
+.tb tr.net td{font-weight:700;border-top:2px solid var(--text);border-bottom:2px solid var(--text)}
+.tb .var{font-weight:600}
+.tb .bad{color:var(--accent)}
+.tb .bad{font-weight:700}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0;border:1px solid var(--line);border-radius:10px;margin-bottom:14px}
+.kpis>div{padding:12px 16px;display:flex;flex-direction:column;gap:2px}
+.kpis>div+div{border-left:1px solid var(--line)}
+.kpis span{font-size:12px;color:var(--mute)}
+.kpis b{font-size:20px}
+.kpis small{font-size:12px;color:var(--gray1)}
+.tb2 th,.tb2 td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line)}
+.tb2 thead th{font-size:12px;color:var(--mute);font-weight:600}
+.tb2 th:first-child,.tb2 td:first-child{text-align:left;position:sticky;left:0;background:#fff;min-width:110px}
+.tb2 .tools{display:flex;gap:6px;justify-content:flex-start}
+.tb2 .tools button{font:inherit;font-size:12px;border:1px solid var(--line);background:#fff;border-radius:6px;padding:3px 8px;cursor:pointer}
+.tb2 .tools button:hover{border-color:var(--text)}
+.tb2 input{width:78px;border:1px solid var(--line);border-radius:6px;font:inherit;text-align:right;padding:4px 6px;background:#fff}
+.tb2 input:focus{outline:0;border-color:var(--text)}
+.tb2 small{display:block;font-size:11px;color:var(--mute);margin-top:2px}
+
+/* ── C：試算表式 ── */
+.tc{border:1px solid var(--divider)}
+.tc th,.tc td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:0;height:32px;text-align:right}
+.tc thead th{background:var(--raise);font-size:12px;color:var(--gray1);font-weight:600;padding:0 10px;position:sticky;top:0}
+.tc th:first-child,.tc td:first-child{position:sticky;left:0;z-index:1;text-align:left;background:var(--raise);padding:0 10px;font-weight:600;min-width:120px;border-right:1px solid var(--divider)}
+.tc td span{display:block;padding:0 10px;line-height:32px}
+.tc tr.sub td,.tc tr.sub td:first-child{font-weight:700;background:#FBFAF9}
+.tc tr.net td,.tc tr.net td:first-child{font-weight:700;background:var(--tag)}
+.tc td.cell{cursor:cell}
+.tc td.cell:focus{outline:2px solid var(--text);outline-offset:-2px}
+.tc td.sel{outline:2px solid var(--text);outline-offset:-2px}
+.tc .spark{width:96px;padding:0 8px}
+.tc .spark svg{display:block}
+.legend{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--gray1)}
+.legend i{display:inline-block;width:46px;height:10px;border-radius:3px;background:linear-gradient(90deg,#fff,var(--brand))}
+.formula{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin-bottom:10px;font-size:13px;background:#fff}
+.formula b{background:var(--raise);border-radius:4px;padding:2px 8px;font-weight:600;min-width:84px}
+.formula span{color:var(--gray1)}
+.tc input.edit{width:100%;box-sizing:border-box;border:0;font:inherit;text-align:right;padding:0 10px;height:30px;outline:0;background:#fff}
+.hidden{display:none!important}
+.note{font-size:12px;color:var(--mute);margin-top:10px}
+@media (max-width:640px){.kpis>div+div{border-left:0;border-top:1px solid var(--line)}}
+</style>
+
+<div class="wrap">
+  <div>
+    <h1>橫向報表：三種版型</h1>
+    <p class="lead">每月損益與預算表都是「列是科目、欄是月份」的橫向報表。下面三種是照 QuickBooks、Restaurant365、Xero 與試算表式規劃工具整理的做法，每一種都畫了每月損益與預算表兩張。數字是預覽用的假資料（自由店 2026 年，營收預算每月 35 萬）。表格可以左右捲，按鈕都能按。</p>
+  </div>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true" data-v="a">A　依月份展開</button>
+    <button class="tab" role="tab" aria-selected="false" data-v="b">B　本期對預算</button>
+    <button class="tab" role="tab" aria-selected="false" data-v="c">C　試算表式</button>
+  </div>
+
+  <!-- A -->
+  <section data-p="a">
+    <div class="card why">
+      <b>A　依月份展開（QuickBooks 的「Display columns by：Month」）</b>
+      <ul>
+        <li>每個月一欄，最左欄與最右「合計」固定不動，中間左右捲。</li>
+        <li>大類可以展開看細項、收起來只看大類；收起來合計不變。</li>
+        <li>「占營收 %」打開時，每格下面多一行小字（QuickBooks 叫 % of income）。</li>
+        <li>預算表同一個版型：格子平常沒有框，滑過才出現底線，看起來就是一張報表。</li>
+      </ul>
+      <div class="src">參考：<a href="https://quickbooks.intuit.com/learn-support/en-us/help-article/customize-reports/customize-reports-quickbooks-online/L0gKmSawG_US_en_US?uid=l9yw138v" target="_blank" rel="noopener">QuickBooks 自訂報表說明</a>、<a href="https://quickbooks.intuit.com/learn-support/en-us/reports-and-accounting/re-profit-and-loss-show-the-percentage-of-income-and-expenses/01/392290" target="_blank" rel="noopener">損益表顯示占營收比例</a></div>
+    </div>
+    <div class="card">
+      <div class="bar"><h2>每月損益</h2>
+        <div class="seg" id="aPct"><button aria-pressed="false" data-x="0">只看金額</button><button aria-pressed="true" data-x="1">占營收 %</button></div>
+        <button class="chip" id="aAll">全部展開</button></div>
+      <div class="scroll"><table class="ta" id="aPnl"></table></div>
+    </div>
+    <div class="card">
+      <div class="bar"><h2>預算表</h2>
+        <div class="seg" id="aLast"><button aria-pressed="false" data-x="0">只看預算</button><button aria-pressed="true" data-x="1">顯示去年</button></div></div>
+      <div class="scroll"><table class="ta" id="aBud"></table></div>
+    </div>
+  </section>
+
+  <!-- B -->
+  <section data-p="b" class="hidden">
+    <div class="card why">
+      <b>B　本期對預算（Restaurant365 的「Period and YTD vs Budget」、Xero 的「Budget Variance」）</b>
+      <ul>
+        <li>一次只看一個月：本月實際、預算、差異、差異率；右邊同樣四欄是年初到這個月。</li>
+        <li>不利的差異（營收低於預算、費用高於預算）標桃紅粗體，一眼看出哪一列出事。</li>
+        <li>上面一排是這個月的重點：營收、主要成本率、損益、跟預算差多少。</li>
+        <li>預算表改成「一列一個工具」：照去年加幾成、整年同一個數，跟 Xero 預算管理的調整工具一樣。</li>
+      </ul>
+      <div class="src">參考：<a href="https://docs.restaurant365.com/docs/profit-and-loss" target="_blank" rel="noopener">Restaurant365 損益報表</a>、<a href="https://docs.restaurant365.com/docs/sales-and-prime-cost" target="_blank" rel="noopener">Restaurant365 營收與主要成本</a>、<a href="https://www.calxa.com/xero-budget-reports/" target="_blank" rel="noopener">Xero 預算差異報表說明（Calxa）</a></div>
+    </div>
+    <div class="card">
+      <div class="bar"><h2>每月損益</h2><div class="months" id="bMonths"></div></div>
+      <div class="kpis" id="bKpi"></div>
+      <div class="scroll"><table class="tb" id="bPnl"></table></div>
+    </div>
+    <div class="card">
+      <div class="bar"><h2>預算表</h2></div>
+      <div class="scroll"><table class="tb2" id="bBud"></table></div>
+      <div class="note">按「去年 +5%」會把這一列 12 個月照去年同月加 5% 填好；「每月一樣」會把 1 月的數字複製到整年。</div>
+    </div>
+  </section>
+
+  <!-- C -->
+  <section data-p="c" class="hidden">
+    <div class="card why">
+      <b>C　試算表式（Excel、Google 試算表，以及 Jirav、Fathom 這類規劃工具）</b>
+      <ul>
+        <li>每一格都有格線，最左欄和表頭固定；點一格會選起來，方向鍵移動。</li>
+        <li>每月損益的費用格依「占營收多少」上粉色，越深占越多，哪個月哪一項偏高一眼看到。</li>
+        <li>最右邊一條趨勢小圖，看這一列整年怎麼走。</li>
+        <li>預算表：點一格直接打字、Enter 往下、Tab 往右；上面一條顯示選中那一格是什麼，跟試算表的公式列一樣。</li>
+      </ul>
+      <div class="src">參考做法：一般試算表的凍結窗格、條件式格式與走勢圖。</div>
+    </div>
+    <div class="card">
+      <div class="bar"><h2>每月損益</h2><div class="legend">占營收 <i></i> 越深越多</div></div>
+      <div class="scroll"><table class="tc" id="cPnl"></table></div>
+    </div>
+    <div class="card">
+      <div class="bar"><h2>預算表</h2></div>
+      <div class="formula"><b id="cRef">—</b><span id="cVal">點一格開始改</span></div>
+      <div class="scroll"><table class="tc" id="cBud"></table></div>
+    </div>
+  </section>
+</div>
+
+<script>
+(function(){
+const M = [1,2,3,4,5,6,7,8,9,10,11,12];
+const G = [['cogs','銷貨成本'],['labor','人事'],['ops','營運'],['mkt','行銷'],['occ','場地'],['adm','管理']];
+// 2026 實際（12 月營收還沒補）
+const ACT = {
+  rev:[311935,383246,366237,363492,394211,394324,390136,391594,326005,329414,323098,null],
+  cogs:[27091,25184,38428,25776,29300,31100,30400,30800,26200,26600,25900,6000],
+  labor:[123259,118121,112715,114267,121000,122800,121900,122300,118700,119300,118200,60000],
+  ops:[25259,31377,31250,36864,30900,32100,31800,32000,29100,29400,28900,12000],
+  mkt:[0,746,0,0,0,0,0,0,0,0,0,0],
+  occ:Array(12).fill(39822),
+  adm:[17050,14000,14125,14000,15200,15600,15400,15500,14900,15000,14800,5000],
+  dep:Array(12).fill(53319)
+};
+// 去年（2025）
+const LAST = {
+  rev:[315205,272975,299007,258910,267504,256650,246828,258210,258792,292170,244768,252245],
+  cogs:[24100,21000,23500,20900,21800,20600,19800,20500,21000,23900,19400,20200],
+  labor:[112000,108000,115000,110500,112300,109900,108000,110200,111000,114800,107600,108900],
+  ops:[24500,22000,23800,22600,23100,22400,22900,23300,22800,24600,22100,22300],
+  mkt:[0,500,0,0,800,0,0,0,0,1200,0,0],
+  occ:Array(12).fill(39822),
+  adm:[14000,13500,14200,13800,13900,13700,13600,13800,13700,14100,13500,13600]
+};
+// 預算（2026，可以改）
+const BUD = {rev:Array(12).fill(350000),cogs:Array(12).fill(28000),labor:Array(12).fill(120000),ops:Array(12).fill(28000),mkt:Array(12).fill(2000),occ:Array(12).fill(39822),adm:Array(12).fill(15000)};
+// 細項（只給 A 展開用，金額照比例拆）
+const KIDS = {cogs:[['進貨－食材',.55],['進貨－飲料原料',.35],['進貨－零食',.10]],labor:[['薪資支出－正職',.62],['薪資支出－兼職',.28],['保險費',.10]],ops:[['營業耗材',.45],['水電瓦斯費',.40],['修繕費',.15]],mkt:[['廣告費',1]],occ:[['租金支出',1]],adm:[['軟體訂閱',.5],['勞務費－會計師',.3],['手續費',.2]]};
+
+const f = n => n==null ? '—' : (n<0?'−':'') + Math.round(Math.abs(n)).toLocaleString('en-US');
+const pc = (a,b) => (a==null||!b) ? '' : (a/b*100).toFixed(1)+'%';
+const sum = a => a.reduce((s,x)=>s+(x||0),0);
+const expM = (src,i,withDep) => G.reduce((s,[k])=>s+(src[k][i]||0),0) + (withDep && src.dep ? src.dep[i] : 0);
+const okM = i => ACT.rev[i]!=null;           // 營收補好的月份
+const el = id => document.getElementById(id);
+
+/* 分頁 */
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===t));
+  document.querySelectorAll('[data-p]').forEach(p=>p.classList.toggle('hidden',p.dataset.p!==t.dataset.v));
+});
+function seg(id,cb){ el(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{el(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b)); cb(b.dataset.x==='1')}) }
+
+/* ── A ── */
+let aPct=true, aOpen=new Set(['ops']);
+function drawA(){
+  const totRev = sum(ACT.rev.map((r,i)=>okM(i)?r:0));
+  const cell = (v,i,rev,cls='') => {
+    if(!okM(i)) return `<td class="miss">${v==null?'—':f(v)}</td>`;
+    return `<td class="${cls}${v<0?' neg':''}">${f(v)}${aPct?`<small>${pc(v,rev)}</small>`:''}</td>`;
+  };
+  const tot = (vals,cls='') => { const t=sum(vals.map((v,i)=>okM(i)?v:0)); return `<td class="tot ${cls}${t<0?' neg':''}">${f(t)}${aPct?`<small>${pc(t,totRev)}</small>`:''}</td>` };
+  let h = `<thead><tr><th>科目</th>${M.map(m=>`<th>${m} 月</th>`).join('')}<th class="tot">合計</th></tr></thead><tbody>`;
+  h += `<tr class="sub"><td>營收</td>${M.map((m,i)=>cell(ACT.rev[i],i,ACT.rev[i])).join('')}${tot(ACT.rev)}</tr>`;
+  for(const [k,l] of G){
+    const open=aOpen.has(k);
+    h += `<tr><td><button class="tg" aria-expanded="${open}" data-k="${k}"><i>▸</i>${l}</button></td>${M.map((m,i)=>cell(ACT[k][i],i,ACT.rev[i])).join('')}${tot(ACT[k])}</tr>`;
+    if(open) for(const [n,p] of KIDS[k]) h += `<tr class="child"><td>${n}</td>${M.map((m,i)=>cell(Math.round(ACT[k][i]*p),i,ACT.rev[i])).join('')}${tot(ACT[k].map(x=>Math.round(x*p)))}</tr>`;
+    if(k==='labor'){ const pr=M.map((m,i)=>ACT.cogs[i]+ACT.labor[i]); h += `<tr class="sub"><td>主要成本</td>${M.map((m,i)=>cell(pr[i],i,ACT.rev[i])).join('')}${tot(pr)}</tr>` }
+  }
+  h += `<tr><td>折舊與攤提</td>${M.map((m,i)=>cell(ACT.dep[i],i,ACT.rev[i])).join('')}${tot(ACT.dep)}</tr>`;
+  const ex = M.map((m,i)=>expM(ACT,i,true)), net = M.map((m,i)=>(ACT.rev[i]||0)-ex[i]);
+  h += `<tr class="sub"><td>費用合計</td>${M.map((m,i)=>cell(ex[i],i,ACT.rev[i])).join('')}${tot(ex)}</tr>`;
+  h += `<tr class="net"><td>損益</td>${M.map((m,i)=>okM(i)?cell(net[i],i,ACT.rev[i]):'<td class="miss">還沒補</td>').join('')}${tot(net)}</tr></tbody>`;
+  el('aPnl').innerHTML=h;
+  el('aPnl').querySelectorAll('.tg').forEach(b=>b.onclick=()=>{const k=b.dataset.k; aOpen.has(k)?aOpen.delete(k):aOpen.add(k); drawA()});
+  el('aAll').textContent = aOpen.size===G.length ? '全部收起' : '全部展開';
+}
+el('aAll').onclick=()=>{ aOpen = aOpen.size===G.length ? new Set() : new Set(G.map(g=>g[0])); drawA() };
+seg('aPct',v=>{aPct=v;drawA()});
+
+let aLast=true;
+function drawABud(){
+  const row = (k,l,cls='') => `<tr class="${cls}"><td>${l}</td>${M.map((m,i)=>`<td><input inputmode="numeric" data-k="${k}" data-i="${i}" value="${f(BUD[k][i])}">${aLast?`<small>去年 ${f(LAST[k][i])}</small>`:''}</td>`).join('')}<td class="tot">${f(sum(BUD[k]))}${aLast?`<small>去年 ${f(sum(LAST[k]))}</small>`:''}</td></tr>`;
+  let h = `<thead><tr><th>科目</th>${M.map(m=>`<th>${m} 月</th>`).join('')}<th class="tot">全年</th></tr></thead><tbody>`;
+  h += row('rev','營收','sub');
+  for(const [k,l] of G) h += row(k,l);
+  const ex=M.map((m,i)=>expM(BUD,i,false)), net=M.map((m,i)=>BUD.rev[i]-ex[i]);
+  h += `<tr class="sub"><td>費用合計</td>${ex.map(v=>`<td>${f(v)}</td>`).join('')}<td class="tot">${f(sum(ex))}</td></tr>`;
+  h += `<tr class="net"><td>預算損益</td>${net.map(v=>`<td class="${v<0?'neg':''}">${f(v)}</td>`).join('')}<td class="tot">${f(sum(net))}</td></tr></tbody>`;
+  el('aBud').innerHTML=h;
+  el('aBud').querySelectorAll('input').forEach(inp=>inp.onchange=()=>{BUD[inp.dataset.k][+inp.dataset.i]=+inp.value.replace(/[^\d]/g,'')||0; drawABud(); drawB(); drawCBud()});
+}
+seg('aLast',v=>{aLast=v;drawABud()});
+
+/* ── B ── */
+let bM = 10; // 11 月
+function drawB(){
+  el('bMonths').innerHTML = M.map((m,i)=>`<button aria-pressed="${i===bM}" ${okM(i)?'':'disabled'} data-i="${i}">${m} 月</button>`).join('');
+  el('bMonths').querySelectorAll('button').forEach(b=>b.onclick=()=>{bM=+b.dataset.i;drawB()});
+  const ytd = (src,k) => sum(src[k].slice(0,bM+1));
+  const lines = [['rev','營收',1],...G.map(([k,l])=>[k,l,-1])];
+  const varCell = (a,b,dir) => { const d=a-b; const bad = dir>0 ? d<0 : d>0; return `<td class="var ${d===0?'':bad?'bad':'good'}">${f(d)}</td><td class="${bad&&d!==0?'bad':''}">${b?(d/b*100).toFixed(1)+'%':'—'}</td>` };
+  let h = `<thead><tr><th></th><th colspan="4">${bM+1} 月</th><th colspan="4" class="gap">年初至 ${bM+1} 月</th></tr><tr><th>科目</th><th>實際</th><th>預算</th><th>差異</th><th>差異率</th><th class="gap">實際</th><th>預算</th><th>差異</th><th>差異率</th></tr></thead><tbody>`;
+  for(const [k,l,dir] of lines){
+    const a=ACT[k][bM], b=BUD[k][bM], ya=ytd(ACT,k), yb=ytd(BUD,k);
+    h += `<tr class="${k==='rev'?'sub':''}"><td>${l}</td><td>${f(a)}</td><td>${f(b)}</td>${varCell(a,b,dir)}<td class="gap">${f(ya)}</td><td>${f(yb)}</td>${varCell(ya,yb,dir)}</tr>`;
+    if(k==='labor'){ const a2=ACT.cogs[bM]+ACT.labor[bM], b2=BUD.cogs[bM]+BUD.labor[bM], ya2=ytd(ACT,'cogs')+ytd(ACT,'labor'), yb2=ytd(BUD,'cogs')+ytd(BUD,'labor');
+      h += `<tr class="sub"><td>主要成本</td><td>${f(a2)}</td><td>${f(b2)}</td>${varCell(a2,b2,-1)}<td class="gap">${f(ya2)}</td><td>${f(yb2)}</td>${varCell(ya2,yb2,-1)}</tr>` }
+  }
+  const ea=expM(ACT,bM,false), eb=expM(BUD,bM,false); let yea=0,yeb=0; for(let i=0;i<=bM;i++){yea+=expM(ACT,i,false);yeb+=expM(BUD,i,false)}
+  h += `<tr class="sub"><td>費用合計</td><td>${f(ea)}</td><td>${f(eb)}</td>${varCell(ea,eb,-1)}<td class="gap">${f(yea)}</td><td>${f(yeb)}</td>${varCell(yea,yeb,-1)}</tr>`;
+  const na=ACT.rev[bM]-ea, nb=BUD.rev[bM]-eb, yna=ytd(ACT,'rev')-yea, ynb=ytd(BUD,'rev')-yeb;
+  h += `<tr class="net"><td>損益（不含折舊）</td><td class="${na<0?'neg':''}">${f(na)}</td><td>${f(nb)}</td>${varCell(na,nb,1)}<td class="gap">${f(yna)}</td><td>${f(ynb)}</td>${varCell(yna,ynb,1)}</tr></tbody>`;
+  el('bPnl').innerHTML=h;
+  const prime=(ACT.cogs[bM]+ACT.labor[bM])/ACT.rev[bM]*100, pb=(BUD.cogs[bM]+BUD.labor[bM])/BUD.rev[bM]*100;
+  el('bKpi').innerHTML = `
+    <div><span>營收</span><b>$${f(ACT.rev[bM])}</b><small>${ACT.rev[bM]<BUD.rev[bM]?'比預算少':'比預算多'} ${f(Math.abs(ACT.rev[bM]-BUD.rev[bM]))}</small></div>
+    <div><span>主要成本率</span><b>${prime.toFixed(1)}%</b><small>預算 ${pb.toFixed(1)}%</small></div>
+    <div><span>損益（不含折舊）</span><b class="${na<0?'neg':''}">$${f(na)}</b><small>預算 $${f(nb)}</small></div>
+    <div><span>年初至今損益</span><b class="${yna<0?'neg':''}">$${f(yna)}</b><small>${yna<ynb?'落後':'超前'}預算 ${f(Math.abs(yna-ynb))}</small></div>`;
+  drawBBud();
+}
+function drawBBud(){
+  const lines=[['rev','營收'],...G];
+  let h = `<thead><tr><th>科目</th><th style="text-align:left">快速填</th>${M.map(m=>`<th>${m} 月</th>`).join('')}<th>全年</th></tr></thead><tbody>`;
+  for(const [k,l] of lines) h += `<tr><td>${l}</td><td><div class="tools"><button data-k="${k}" data-t="up">去年 +5%</button><button data-k="${k}" data-t="flat">每月一樣</button></div></td>${M.map((m,i)=>`<td><input inputmode="numeric" data-k="${k}" data-i="${i}" value="${f(BUD[k][i])}"><small>去年 ${f(LAST[k][i])}</small></td>`).join('')}<td><b>${f(sum(BUD[k]))}</b></td></tr>`;
+  el('bBud').innerHTML = h+'</tbody>';
+  el('bBud').querySelectorAll('.tools button').forEach(b=>b.onclick=()=>{const k=b.dataset.k; BUD[k] = b.dataset.t==='up' ? LAST[k].map(x=>Math.round(x*1.05)) : Array(12).fill(BUD[k][0]); drawB(); drawABud(); drawCBud()});
+  el('bBud').querySelectorAll('input').forEach(inp=>inp.onchange=()=>{BUD[inp.dataset.k][+inp.dataset.i]=+inp.value.replace(/[^\d]/g,'')||0; drawB(); drawABud(); drawCBud()});
+}
+
+/* ── C ── */
+function spark(vals){
+  const v=vals.map(x=>x==null?null:x), ok=v.filter(x=>x!=null); if(!ok.length) return '';
+  const mx=Math.max(...ok), mn=Math.min(...ok), w=80, h=20, sx=w/11;
+  const pts=v.map((x,i)=>x==null?null:[i*sx, h-2-(mx===mn?.5:(x-mn)/(mx-mn))*(h-4)]).filter(Boolean);
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><polyline fill="none" stroke="#2E2B2C" stroke-width="1.4" points="${pts.map(p=>p.join(',')).join(' ')}"/><circle cx="${pts.at(-1)[0]}" cy="${pts.at(-1)[1]}" r="2.2" fill="#974B5F"/></svg>`;
+}
+function heat(p){ // p: 占營收比例 0～0.4 → 白到品牌粉
+  const t=Math.max(0,Math.min(1,p/0.35)); const c=(a,b)=>Math.round(a+(b-a)*t);
+  return `rgb(${c(255,250)},${c(255,214)},${c(255,220)})`;
+}
+function drawC(){
+  let h = `<thead><tr><th>科目</th>${M.map(m=>`<th>${m} 月</th>`).join('')}<th>合計</th><th class="spark">趨勢</th></tr></thead><tbody>`;
+  const totRev=sum(ACT.rev.map((r,i)=>okM(i)?r:0));
+  h += `<tr class="sub"><td>營收</td>${M.map((m,i)=>`<td><span>${okM(i)?f(ACT.rev[i]):'—'}</span></td>`).join('')}<td><span>${f(totRev)}</span></td><td class="spark">${spark(ACT.rev)}</td></tr>`;
+  for(const [k,l] of G){
+    h += `<tr><td>${l}</td>${M.map((m,i)=>okM(i)?`<td style="background:${heat(ACT[k][i]/ACT.rev[i])}" title="占營收 ${pc(ACT[k][i],ACT.rev[i])}"><span>${f(ACT[k][i])}</span></td>`:`<td><span class="dash">${f(ACT[k][i])}</span></td>`).join('')}<td><span>${f(sum(ACT[k].map((x,i)=>okM(i)?x:0)))}</span></td><td class="spark">${spark(ACT[k].map((x,i)=>okM(i)?x:null))}</td></tr>`;
+  }
+  h += `<tr><td>折舊與攤提</td>${M.map((m,i)=>`<td><span${okM(i)?'':' class="dash"'}>${f(ACT.dep[i])}</span></td>`).join('')}<td><span>${f(53319*11)}</span></td><td class="spark"></td></tr>`;
+  const net=M.map((m,i)=>okM(i)?ACT.rev[i]-expM(ACT,i,true):null);
+  h += `<tr class="net"><td>損益</td>${net.map(v=>`<td><span class="${v<0?'neg':''}">${v==null?'—':f(v)}</span></td>`).join('')}<td><span>${f(sum(net))}</span></td><td class="spark">${spark(net)}</td></tr></tbody>`;
+  el('cPnl').innerHTML=h;
+}
+const LAB = {rev:'營收',cogs:'銷貨成本',labor:'人事',ops:'營運',mkt:'行銷',occ:'場地',adm:'管理'};
+const ROWS = ['rev',...G.map(g=>g[0])];
+let cSel=[0,0];
+function drawCBud(){
+  let h = `<thead><tr><th>科目</th>${M.map(m=>`<th>${m} 月</th>`).join('')}<th>全年</th><th class="spark">對去年</th></tr></thead><tbody>`;
+  ROWS.forEach((k,r)=>{
+    h += `<tr class="${k==='rev'?'sub':''}"><td>${LAB[k]}</td>${M.map((m,i)=>`<td class="cell" tabindex="${r===cSel[0]&&i===cSel[1]?0:-1}" data-r="${r}" data-i="${i}"><span>${f(BUD[k][i])}</span></td>`).join('')}<td><span>${f(sum(BUD[k]))}</span></td><td><span class="${(k==='rev')===(sum(BUD[k])<sum(LAST[k]))?'neg':''}">${((sum(BUD[k])/sum(LAST[k])-1)*100).toFixed(0)}%</span></td></tr>`;
+  });
+  const ex=M.map((m,i)=>expM(BUD,i,false)), net=M.map((m,i)=>BUD.rev[i]-ex[i]);
+  h += `<tr class="sub"><td>費用合計</td>${ex.map(v=>`<td><span>${f(v)}</span></td>`).join('')}<td><span>${f(sum(ex))}</span></td><td></td></tr>`;
+  h += `<tr class="net"><td>預算損益</td>${net.map(v=>`<td><span class="${v<0?'neg':''}">${f(v)}</span></td>`).join('')}<td><span>${f(sum(net))}</span></td><td></td></tr></tbody>`;
+  el('cBud').innerHTML=h;
+  el('cBud').querySelectorAll('td.cell').forEach(td=>{
+    td.onclick=()=>select(+td.dataset.r,+td.dataset.i);
+    td.ondblclick=()=>edit(td);
+    td.onkeydown=e=>{
+      const [r,i]=cSel;
+      if(e.key==='ArrowRight'){select(r,Math.min(11,i+1));e.preventDefault()}
+      else if(e.key==='ArrowLeft'){select(r,Math.max(0,i-1));e.preventDefault()}
+      else if(e.key==='ArrowDown'){select(Math.min(ROWS.length-1,r+1),i);e.preventDefault()}
+      else if(e.key==='ArrowUp'){select(Math.max(0,r-1),i);e.preventDefault()}
+      else if(e.key==='Enter'||/^\d$/.test(e.key)){edit(td,/^\d$/.test(e.key)?e.key:null);e.preventDefault()}
+    };
+  });
+  showRef();
+}
+function cellAt(r,i){return el('cBud').querySelector(`td.cell[data-r="${r}"][data-i="${i}"]`)}
+function showRef(){const [r,i]=cSel; el('cRef').textContent=`${LAB[ROWS[r]]} ${i+1} 月`; el('cVal').textContent=`預算 ${f(BUD[ROWS[r]][i])}　去年 ${f(LAST[ROWS[r]][i])}　雙擊或直接打字就能改`}
+function select(r,i){cSel=[r,i]; el('cBud').querySelectorAll('td.cell').forEach(t=>{t.tabIndex=-1;t.classList.remove('sel')}); const td=cellAt(r,i); td.tabIndex=0; td.classList.add('sel'); td.focus(); showRef()}
+function edit(td,first){
+  const r=+td.dataset.r,i=+td.dataset.i,k=ROWS[r];
+  td.innerHTML=`<input class="edit" inputmode="numeric" value="${first??BUD[k][i]}">`;
+  const inp=td.querySelector('input'); inp.focus(); if(first==null) inp.select();
+  let done=false;
+  const commit=(move)=>{ if(done) return; done=true; BUD[k][i]=+inp.value.replace(/[^\d]/g,'')||0; drawCBud(); drawABud(); drawB();
+    const [nr,ni]= move==='down'?[Math.min(ROWS.length-1,r+1),i]:move==='right'?[r,Math.min(11,i+1)]:[r,i]; select(nr,ni) };
+  inp.onkeydown=e=>{ if(e.key==='Enter'){commit('down');e.preventDefault()} else if(e.key==='Tab'){commit('right');e.preventDefault()} else if(e.key==='Escape'){done=true;drawCBud();select(r,i)} };
+  inp.onblur=()=>commit(null);
+}
+
+drawA(); drawABud(); drawB(); drawC(); drawCBud();
+})();
+</script>
