@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>採購與進貨手機版</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light;--bg:#F6F5F4;--ink:#2E2B2C;--t2:#5C5754;--mute:#726D69;--line:#ECEAE9;--tag:#F2F0EE;--raise:#F8F7F6;--div:#DED9D5;--brand:#FAD6DC;--acc:#974B5F}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#E4DFDB;color:var(--ink);font:15px/1.5 Inter,"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.wrap{max-width:980px;margin:0 auto;padding-block:20px 40px;padding-inline:16px}
+h1.t{font-size:22px;margin:0 0 12px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px}
+.seg{display:flex;flex-wrap:wrap;gap:4px;background:#fff;border-radius:20px;padding:4px;max-width:100%}
+.seg button{border:0;background:none;border-radius:999px;padding:7px 14px;font-size:14px;color:var(--t2)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff;font-weight:600}
+#which{display:none}
+.pair{display:flex;gap:36px;justify-content:center;margin-top:18px}
+.col{width:391px;max-width:100%}
+.cap{margin:0 6px 8px;font-weight:700;font-size:16px}
+.phone{position:relative;height:740px;border-radius:30px;overflow:hidden;background:var(--bg);border:8px solid var(--ink)}
+.scr{height:100%;overflow:auto;scrollbar-width:none}.scr::-webkit-scrollbar{display:none}
+.scr img{display:block;width:100%}
+.top{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);padding:8px 14px;min-height:54px;display:flex;align-items:center;gap:8px}
+.menu{width:38px;height:38px;margin:0 -2px 0 -8px;border:0;background:none;display:grid;place-items:center;flex:none}
+.top h2{font-size:18px;margin:0;line-height:1.3;white-space:nowrap;flex:none}
+.pw{margin-left:auto;position:relative}.st{height:34px;max-width:100%;display:flex;align-items:center;gap:5px;padding:0 8px;border-radius:8px;border:1px solid var(--raise);background:var(--raise);font-size:14px;font-weight:700}.st svg{width:16px;height:16px;flex:none;fill:none;stroke:var(--t2);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.st span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.drop{position:absolute;right:0;top:42px;width:270px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 6px 24px rgba(0,0,0,.25)}.drop small{display:block;font-size:11px;font-weight:700;color:var(--mute);padding:9px 10px 3px}.drop button{display:flex;gap:10px;width:100%;border:0;background:none;border-radius:8px;padding:10px;font-size:14px;text-align:left}.drop button.on{background:var(--tag);font-weight:700}.drop i{font-style:normal;width:16px}
+.oth{max-width:391px;margin:28px auto 0;display:grid;gap:10px}.oth>b{font-size:15px}.oth .top{position:relative;border:1px solid var(--line);border-radius:10px;width:375px;max-width:100%}
+.body{padding:12px;display:grid;gap:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.k{border:0;background:var(--ink);color:#fff;border-radius:999px;height:44px;font-weight:700}
+.o{border:1px solid var(--div);background:#fff;border-radius:999px;height:42px;font-weight:600;font-size:14px}
+.bar{display:flex;gap:10px}
+.dt{flex:1;border:1px solid var(--div);background:#fff;border-radius:8px;height:40px;padding:0 12px;display:flex;align-items:center;gap:8px;font-size:14px}.dt b{font-weight:700}.dt i{font-style:normal;font-size:10px;color:var(--mute);margin-left:auto}.st i{font-style:normal;font-size:11px;color:var(--mute)}
+.fl{flex:none;border:1px solid var(--div);background:#fff;border-radius:8px;height:40px;padding:0 14px;display:flex;align-items:center;gap:7px;font-size:14px;font-weight:600}
+.fl svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round}
+.fl em{font-style:normal;background:var(--ink);color:#fff;border-radius:999px;min-width:19px;height:19px;font-size:12px;display:grid;place-items:center}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.kp{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kp span,.k3 span{font-size:12px;color:var(--t2);display:block}.kp b{font-size:20px;line-height:1.3;display:block;font-variant-numeric:tabular-nums}.kp small{font-size:12px;color:var(--mute);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.k3{display:grid;grid-template-columns:repeat(3,1fr);margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.k3 button{border:0;background:none;text-align:left;padding:0 0 0 12px;border-left:1px solid var(--line)}.k3 button:first-child{padding-left:0;border:0}
+.k3 b{font-size:16px}.k3 .z b{color:var(--mute);font-weight:500}
+.sr{display:flex;align-items:center;gap:8px;background:var(--raise);border-radius:999px;height:40px;padding:0 14px}
+.sr input{border:0;background:none;flex:1;outline:0;font-size:16px}.sr svg{width:16px;height:16px;stroke:var(--mute);fill:none;stroke-width:2;flex:none}
+.gh{display:flex;justify-content:space-between;font-size:14px;font-weight:700;padding:16px 0 8px}.gh small{font-weight:400;color:var(--mute);font-size:13px;margin-left:6px}
+.r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:11px 0}
+.r b{font-weight:600}.r .am{font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+.r .d{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.r .d u{text-decoration:none;color:var(--t2);margin-right:8px;font-variant-numeric:tabular-nums}
+.chip{background:var(--brand);border-radius:999px;font-size:12px;font-weight:600;padding:1px 9px;justify-self:end;align-self:center}
+.sum{display:flex;justify-content:space-between;border-top:2px solid var(--ink);padding-top:12px;font-weight:700}
+.none{padding:28px 0;text-align:center;color:var(--mute)}
+.back{border:1px solid var(--div);background:#fff;border-radius:999px;padding:8px 16px;font-size:14px;font-weight:600;justify-self:start}
+.h3{font-size:18px;font-weight:700}.no{font-size:12px;color:var(--mute)}
+.m3{display:grid;grid-template-columns:repeat(3,1fr);margin:12px 0 4px;font-size:14px;font-weight:600}.m3 span{display:block;font-size:12px;font-weight:400;color:var(--t2)}
+.tot{display:flex;justify-content:space-between;align-items:baseline;border-top:2px solid var(--ink);padding-top:12px;margin-bottom:16px}.tot b{font-size:24px}
+.sheet{position:absolute;inset:0;z-index:9;display:flex;align-items:flex-end;background:rgba(46,43,44,.4)}
+.pan{background:#fff;border-radius:18px 18px 0 0;padding:8px 18px 18px;width:100%;max-height:86%;overflow:auto}
+.pan .g{width:36px;height:4px;border-radius:2px;background:var(--div);margin:2px auto 10px}
+.pan h4{font-size:13px;color:var(--t2);margin:14px 0 8px}
+.ch{display:flex;flex-wrap:wrap;gap:8px}.ch button{border:1px solid var(--div);background:#fff;border-radius:999px;padding:7px 14px;font-size:14px}.ch button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.lk{border:0;background:none;padding:14px 0 0;text-decoration:underline;text-underline-offset:3px;font-weight:600;font-size:14px}
+@media(max-width:840px){#which{display:flex}.col{display:none}.pair[data-w="0"] .col:nth-child(1),.pair[data-w="1"] .col:nth-child(2){display:block}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 class="t">採購與進貨　手機版</h1>
+  <div class="ctl">
+    <div class="seg" id="scene" role="group" aria-label="情況"></div>
+    <div class="seg" id="which" role="group" aria-label="版本"></div>
+  </div>
+  <div class="pair" id="pair" data-w="1">
+    <div class="col"><div class="cap">現在（正式站截圖）</div><div class="phone"><div class="scr"><img src="now.jpg" alt="正式站手機版現在的樣子：按鈕、篩選各佔好幾排，清單沒有金額，長品名超出卡片"></div></div></div>
+    <div class="col"><div class="cap">建議</div><div class="phone" id="p"></div></div>
+  </div>
+</div>
+<div class="wrap" style="padding-block:0 40px"><div class="oth" id="oth"></div></div>
+<script>
+{
+const R = [['12/22', '尚青', '雞蛋、青江菜', 160], ['12/19', '全聯', '豬肉片', 165], ['12/18', '小北百貨', '垃圾袋', 185], ['12/18', '友利水餃', '水餃', 1900], ['12/17', '馬芬厚片', '巧克力厚片、起士火腿厚片、奶酥厚片、玉米焗烤厚片、起士肉鬆厚片', 1755], ['12/16', '志成免洗餐具', '冷熱紙杯晶點黑16oz', 1150], ['12/16', '尚青', '雞蛋、青江菜', 160], ['12/16', '尚青', '雞蛋、青江菜', 160], ['12/16', 'DUSKIN 樂清', '樂清柔拭紙巾300', 360], ['12/11', '太古可口可樂', '二氧化碳7.5公斤桶裝、可口可樂ZERO汽水糖漿袋10L', 7450], ['12/10', '旺來昌', '可果美番茄醬500g、統一龜甲萬甘醇醬油1600ml', 266], ['12/10', '友利水餃', '水餃', 5700], ['12/04', '紅家牛肉麵', '炸醬乾麵、椒麻乾麵', 2000]].map((r, i) => ({ i, d: r[0], s: r[1], n: r[2], a: r[3], st: '已入庫' }))
+const O = [{ i: 90, d: '12/22', s: '太古可口可樂', n: '可口可樂糖漿袋20L、二氧化碳', a: 4285, st: '等執行長核准', po: 1 }, { i: 91, d: '12/21', s: '友利水餃', n: '水餃', a: 1900, st: '已叫貨', po: 1 }]
+const S = { scene: 0, q: '', sup: '', st: '', by: 0, open: false, id: null, y: 0 }
+const m = (n) => '$' + n.toLocaleString('en-US'); const f = (n) => n.toLocaleString('en-US')
+const p = document.getElementById('p'); const $ = (x) => document.getElementById(x)
+const MENU = '<button class="menu" aria-label="選單"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>'
+const all = () => (S.scene ? O : []).concat(R)
+const ST = [['直營', 'MAYU 高雄自由店'], ['直營', 'MIGI 前鎮店'], ['直營', 'MIGI 台南東區店'], ['加盟', 'MAYU 苓雅館'], ['加盟', 'MAYU 西屯館'], ['自家場', '永康雀友場'], ['系統授權', '大雅雀藝館']]
+S.store = ST[0][1]; S.pick = false
+const head = (t, live, n) => `<div class="top">${MENU}<h2>${t}</h2><div class="pw"><button class="st"${live ? ` data-pick aria-expanded="${S.pick}"` : ''}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 6.5V13h11V6.5M2 6.5l1.2-3.5h9.6L14 6.5H2zM6.5 13V9.5h3V13"/></svg><span>${n || S.store}</span><i>▼</i></button>${live && S.pick ? `<div class="drop">${ST.map(([g, x], i) => (i && ST[i - 1][0] === g ? '' : `<small>${g}</small>`) + `<button data-store="${x}" class="${x === S.store ? 'on' : ''}"><i>${x === S.store ? '✓' : ''}</i>${x}</button>`).join('')}</div>` : ''}</div></div>`
+const row = (r) => `<button class="r" data-r="${r.i}"><b>${S.by ? r.n : r.s}</b><span class="am">${r.po ? '約 ' : ''}${f(r.a)}</span><span class="d"><u>${r.d}</u>${S.by ? '' : r.n}</span>${r.po ? `<span class="chip">${r.st}</span>` : ''}</button>`.replace('<b>', '<b style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">')
+const grp = (t, xs, u) => xs.length ? `<div class="gh"><span>${t}<small>${xs.length} 張</small></span><span>${m(xs.reduce((a, x) => a + x.a, 0))}</span></div>${xs.map(row).join('')}` : ''
+function listHtml () {
+  const xs = all().filter((r) => (!S.q || (r.s + r.n).includes(S.q)) && (!S.sup || r.s === S.sup) && (!S.st || r.st === S.st))
+  const done = xs.filter((r) => !r.po)
+  if (!xs.length) return '<div class="none">沒有符合的。</div>'
+  const g = S.by ? [...new Set(xs.map((r) => r.s))].map((s) => [s, xs.filter((r) => r.s === s)]).sort((a, b) => b[1].reduce((t, x) => t + x.a, 0) - a[1].reduce((t, x) => t + x.a, 0)).map(([s, y]) => grp(s, y)).join('') : grp('還沒到貨', xs.filter((r) => r.po)) + grp('2026 年 12 月', done)
+  return g + (done.length ? `<div class="sum"><span>已入庫合計　${done.length} 張</span><span>${m(done.reduce((a, x) => a + x.a, 0))}</span></div>` : '')
+}
+function detail (r) {
+  const L = r.s === '尚青' ? [['雞蛋', '2 盒・每盒 $60', 120], ['青江菜', '2 把・每把 $20', 40]] : [[r.n, r.po ? '還沒到貨' : '', r.a]]
+  return `<div class="body"><button class="back" data-b>‹ 採購與進貨</button><div class="card"><div class="h3">${r.s}</div><div class="no">${r.po ? 'PO' : 'PR'}-S01-26${r.d.replace('/', '')}-0001</div>
+  <div class="m3"><div><span>${r.po ? '開單日' : '收貨日'}</span>2026/${r.d}</div><div><span>登記人</span>執行長</div><div><span>${r.po ? '狀態' : '憑證'}</span>${r.po ? r.st : '沒有憑證'}</div></div>
+  ${L.map((x) => `<div class="r"><b>${x[0]}</b><span class="am">${f(x[2])}</span><span class="d">${x[1]}</span></div>`).join('')}
+  <div class="tot"><span>合計</span><b>${r.po ? '約 ' : ''}${m(r.a)}</b></div>
+  <div class="two">${r.po ? '<button class="o">取消採購單</button><button class="k" style="height:42px">' + (r.st === '已叫貨' ? '入庫' : '核准') + '</button>' : '<button class="o" style="color:var(--acc)">作廢這張進貨單</button><button class="o">退貨</button>'}</div></div></div>`
+}
+const chips = (key, xs) => `<div class="ch">${xs.map(([v, t]) => `<button data-f="${key}" data-val="${v}" aria-pressed="${String(S[key]) === String(v)}">${t}</button>`).join('')}</div>`
+function draw () {
+  $('scene').innerHTML = ['都入庫了', '有還沒到貨的採購單'].map((t, i) => `<button data-s="${i}" aria-pressed="${i === S.scene}">${t}</button>`).join('')
+  $('which').innerHTML = ['現在', '建議'].map((t, i) => `<button data-v="${i}" aria-pressed="${$('pair').dataset.w === String(i)}">${t}</button>`).join('')
+  const old = p.querySelector('.scr'); const y = old ? old.scrollTop : 0
+  const cur = all().find((r) => r.i === S.id); const n = (S.sup ? 1 : 0) + (S.st ? 1 : 0) + (S.by ? 1 : 0)
+  const c = (s) => all().filter((r) => r.st === s).length
+  const top = head("採購與進貨", 1)
+  p.innerHTML = `<div class="scr">${top}${cur ? detail(cur) : `<div class="body">
+    <div class="two"><button class="k">＋ 開採購單</button><button class="k">＋ 開進貨單</button></div>
+    <div class="card"><div class="kp"><div><span>進貨金額</span><b>${m(21411)}</b><small>已入庫 13 張</small></div><div><span>供應商</span><b>10 家</b><small>最多：友利水餃 $7,600</small></div></div>
+      <div class="k3">${[['等執行長核准', '等執行長核准'], ['待叫貨', '待叫貨'], ['等到貨', '已叫貨']].map(([t, s]) => `<button data-q="${s}" class="${c(s) ? '' : 'z'}"><span>${t}</span><b>${c(s)} 張</b></button>`).join('')}</div></div>
+    <div class="bar"><button class="dt"><b>本月</b>12/01 – 12/22<i>▼</i></button><button class="fl" data-open><svg viewBox="0 0 16 16"><path d="M2 4h12M4.5 8h7M7 12h2"/></svg>篩選${n ? `<em>${n}</em>` : ''}</button></div>
+    <div class="card"><label class="sr"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><input id="q" value="${S.q}" placeholder="搜尋單號、品項、發票" aria-label="搜尋"></label><div id="list">${listHtml()}</div></div></div>`}</div>` +
+    (S.open ? `<div class="sheet" data-x><div class="pan" role="dialog" aria-label="篩選"><div class="g"></div>
+      <h4>分組方式</h4>${chips('by', [[0, '依日期'], [1, '依供應商']])}
+      <h4>狀態</h4>${chips('st', [['', '全部'], ...[...new Set(all().map((r) => r.st))].map((s) => [s, s])])}
+      <h4>供應商</h4>${chips('sup', [['', '全部'], ...[...new Set(all().map((r) => r.s))].map((s) => [s, s])])}
+      <button class="lk">門檻設定</button>
+      <div class="two" style="margin-top:16px"><button class="o" data-clr>全部清除</button><button class="k" style="height:42px" data-close>看結果</button></div></div></div>` : '')
+  p.querySelector('.scr').scrollTop = cur ? 0 : S.back ? S.y : y; S.back = false
+}
+document.addEventListener('input', (e) => { if (e.target.id === 'q') { S.q = e.target.value.trim(); $('list').innerHTML = listHtml() } })
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button'); const d = b ? b.dataset : {}
+  if ('pick' in d) S.pick = !S.pick
+  else if (d.store) { S.store = d.store; S.pick = false }
+  else if (S.pick && !e.target.closest('.drop')) S.pick = false
+  else if (d.s) Object.assign(S, { scene: +d.s, id: null, sup: '', st: '', q: '' })
+  else if (d.v) $('pair').dataset.w = d.v
+  else if (d.r) { S.y = p.querySelector('.scr').scrollTop; S.id = +d.r }
+  else if ('b' in d) { S.id = null; S.back = true }
+  else if (d.q) S.st = S.st === d.q ? '' : d.q
+  else if ('open' in d) S.open = true
+  else if (d.f) S[d.f] = d.f === 'by' ? +d.val : d.val
+  else if ('clr' in d) Object.assign(S, { by: 0, st: '', sup: '' })
+  else if ('close' in d || 'x' in e.target.dataset) S.open = false
+  else return
+  draw()
+})
+draw()
+$('oth').innerHTML = '<b>頁名比較長的頁</b>' + [['每月費用登記', 'MAYU 高雄自由店'], ['應付與付款排程', 'MIGI 台南東區店'], ['應付與付款排程', 'MAYU 高雄自由店']].map(([t, n]) => head(t, 0, n)).join('')
+}
+</script>
+</body>
+</html>
