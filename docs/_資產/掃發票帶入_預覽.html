@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>掃發票帶入進貨單</title>
+<meta name="claude:search" content="MIGI 管理後台「開進貨單」的掃發票預覽：拍電子發票證明聯，讀左右兩個 QR Code，自動帶入發票號碼、日期、供應商與品項。發票上的品名第一次要選對應哪個進貨品項，之後同一家同一個名稱自動帶入。白底灰線的後台樣式，粉紅色標示選中。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light;--bg:#F6F5F4;--card:#fff;--raise:#F8F7F6;--line:#ECEAE9;--div:#DED9D5;--ink:#2E2B2C;--t2:#5C5754;--mute:#726D69;--tag:#F2F0EE;--brand:#FAD6DC;--tint:#FFECF1;--acc:#974B5F}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:16px 24px 40px}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:4px 0 16px}
+.crumb{color:var(--t2);font-size:14px}.crumb b{color:var(--ink);font-size:18px;font-weight:700}
+.back{border:1px solid var(--div);background:#fff;border-radius:999px;padding:4px 12px;font-size:13px;cursor:pointer}
+.back:hover{border-color:var(--ink)}
+.sp{flex:1}
+.btn{height:38px;padding:0 16px;border-radius:8px;border:1px solid var(--div);background:#fff;cursor:pointer;font-weight:500;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.btn:hover{border-color:var(--ink)}
+.btn.pri{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn.pri:disabled{background:var(--div);border-color:var(--div);cursor:default}
+.btn:focus-visible,.back:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 380px;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.cols>section{padding:18px 20px}
+.cols>aside{border-left:1px solid var(--line);padding:18px 20px;display:flex;flex-direction:column;gap:14px}
+h2{font-size:16px;margin:0 0 12px;font-weight:700}
+.lab{font-size:13px;color:var(--t2);display:flex;flex-direction:column;gap:4px}
+.inp{height:38px;border:1px solid var(--div);border-radius:8px;padding:0 10px;background:#fff;width:100%;font-size:15px}
+select.inp{appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%235C5754' fill='none' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 12px center;padding-right:30px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+table{width:100%;border-collapse:collapse}
+th{font-size:12px;color:var(--mute);font-weight:600;text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.tot{display:flex;justify-content:space-between;align-items:baseline;padding:12px 6px 0;border-top:2px solid var(--ink);margin-top:-1px}
+.tot b{font-size:22px;font-variant-numeric:tabular-nums}
+.empty{color:var(--mute);padding:28px 6px;text-align:center}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;background:var(--tag);color:var(--t2);margin-left:6px;vertical-align:1px}
+.tag.pk{background:var(--brand);color:var(--ink)}
+.small{font-size:12px;color:var(--mute)}
+.warn{color:var(--acc);font-size:13px;display:flex;gap:6px;align-items:flex-start}
+.warn::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--acc);margin-top:7px;flex:none}
+.drop{border:1.5px dashed var(--div);border-radius:12px;padding:28px 16px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;background:var(--raise)}
+.drop.on{border-color:var(--ink);background:#fff}
+.drop svg{width:44px;height:44px}
+textarea.inp{height:84px;padding:8px 10px;font-size:13px;font-family:ui-monospace,Consolas,monospace;resize:vertical}
+.photo{width:100%;border:1px solid var(--line);border-radius:8px;background:#fff;display:block}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px}
+.kv span{color:var(--t2)}.kv b{font-weight:600;font-variant-numeric:tabular-nums}
+.ok{color:var(--t2)}
+.map{display:flex;flex-direction:column;gap:6px}
+.map .row2{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.map select{max-width:260px}
+.pack{width:64px;height:32px;font-size:14px;text-align:right}
+.chk{display:inline-flex;gap:6px;align-items:center;font-size:13px;color:var(--t2);cursor:pointer}
+.inv-n{font-size:15px;color:var(--ink)}
+.inv-n s{color:var(--mute)}
+.note{font-size:12px;color:var(--mute);margin-top:18px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;display:flex;gap:10px;align-items:center;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+.toast i{width:22px;height:22px;border-radius:50%;background:var(--brand);color:var(--ink);display:grid;place-items:center;font-style:normal;font-size:13px}
+@media(max-width:900px){.cols{grid-template-columns:1fr}.cols>aside{border-left:0;border-top:1px solid var(--line)}.wrap{padding:12px 16px 40px}}
+.only-s{display:none}
+@media(max-width:600px){.only-s{display:block}.grid2{grid-template-columns:1fr}.hide-s{display:none}td,th{padding-inline:4px}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><p class="small">讀取中…</p></div>
+<div class="toast" id="toast"><i>✓</i><span id="toastT"></span></div>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+{
+/* ── 預覽用的假資料：進貨品項與供應商（正式版讀後台的） ── */
+const ITEMS = [
+  { id: 'i1', name: '沙茶醬', unit: '罐', stock: true },
+  { id: 'i2', name: '辣椒醬', unit: '瓶', stock: false },
+  { id: 'i3', name: '免洗湯匙', unit: '包', stock: false },
+  { id: 'i4', name: '醬油', unit: '瓶', stock: false },
+  { id: 'i5', name: '水餃', unit: '包', stock: true },
+  { id: 'i6', name: '番茄醬', unit: '瓶', stock: false }
+]
+const SUPS = [
+  { id: 's1', name: '旺來昌', ban: '25956023' },
+  { id: 's2', name: '友利水餃', ban: '' },
+  { id: 's3', name: 'DUSKIN 樂清', ban: '' }
+]
+/* 範例：第一次對過一樣（沙茶醬），另外兩樣還沒對過 */
+const SEED = { '25956023|牛頭牌沙茶醬-2號(737g)12': { item: 'i1', pack: 1 } }
+const KEY = 'migi_invscan_map_v1'
+let MAP
+try { MAP = JSON.parse(localStorage.getItem(KEY)) || { ...SEED } } catch { MAP = { ...SEED } }
+const saveMap = () => { try { localStorage.setItem(KEY, JSON.stringify(MAP)) } catch {} }
+
+const S = {
+  view: 'form',
+  form: { sup: '', date: today(), inv: '', other: 0, lines: [] },
+  used: [],          // 這次預覽已經帶入過的發票號碼
+  scan: null,        // { photo, left, right, inv, lines, err, msgs }
+  drag: false
+}
+
+function today () { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
+const fmt = (n) => Number(n).toLocaleString('zh-TW', { maximumFractionDigits: 2 })
+const norm = (s) => String(s).trim().replace(/\s+/g, ' ')
+const $ = (id) => document.getElementById(id)
+function toast (t) { $('toastT').textContent = t; $('toast').classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => $('toast').classList.remove('on'), 2400) }
+
+/* ── 解析：財政部《電子發票證明聯一維及二維條碼規格說明》1.9 版 ──
+   左方前 77 碼：字軌號碼 10、民國日期 7、隨機碼 4、銷售額 8（16 進位）、總計額 8（16 進位）、買方統編 8、賣方統編 8、加密驗證 24
+   之後以冒號接：自行使用區 10、記載品目筆數、總品目筆數、中文編碼參數（0 Big5／1 UTF-8／2 Base64）、品名:數量:單價…
+   右方開頭固定 **，接續左方放不下的部分 */
+function bytesToText (bytes, enc) {
+  try { return new TextDecoder(enc === '0' ? 'big5' : 'utf-8').decode(new Uint8Array(bytes)) } catch { return '' }
+}
+function b64Bytes (s) { try { return Array.from(atob(s.replace(/\s/g, '')), (c) => c.charCodeAt(0)) } catch { return null } }
+
+/* codes: [{ text, bytes? }] —— 從照片讀到的每一個 QR Code；貼上的文字沒有 bytes */
+function parseInvoice (codes) {
+  const lat = (c) => c.bytes ? String.fromCharCode(...c.bytes) : c.text
+  const leftC = codes.find((c) => /^[A-Z]{2}\d{8}\d{7}/.test(lat(c)))
+  const rightC = codes.find((c) => lat(c).startsWith('**'))
+  if (!leftC) return { err: rightC ? '只讀到右邊的 QR Code，左邊那個要一起拍進去' : '讀不到發票的 QR Code' }
+  const head = lat(leftC)
+  const inv = {
+    no: head.slice(0, 10),
+    date: `${Number(head.slice(10, 13)) + 1911}-${head.slice(13, 15)}-${head.slice(15, 17)}`,
+    rand: head.slice(17, 21),
+    sales: parseInt(head.slice(21, 29), 16),
+    total: parseInt(head.slice(29, 37), 16),
+    buyer: head.slice(37, 45),
+    seller: head.slice(45, 53)
+  }
+  const restL = head.slice(77)
+  const parts = restL.split(':')            // ['', 自行使用區, 記載筆數, 總筆數, 編碼, …]
+  inv.shown = Number(parts[2]) || 0
+  inv.count = Number(parts[3]) || 0
+  const enc = parts[4]
+  // 品項那一段：左方第 5 個冒號之後 ＋ 右方去掉 **
+  const cut = nthIndex(restL, ':', 5)
+  let body = ''
+  if (enc === '2') {
+    const a = b64Bytes(cut < 0 ? '' : restL.slice(cut + 1)) || []
+    const b = rightC ? (b64Bytes(lat(rightC).slice(2)) || []) : []
+    body = bytesToText([...a, ...b], '1')
+  } else if (leftC.bytes) {
+    const lb = leftC.bytes; const off = 77 + (cut < 0 ? restL.length : cut + 1)
+    const rb = rightC && rightC.bytes ? rightC.bytes.slice(2) : []
+    body = bytesToText([...lb.slice(off), ...rb], enc) || ''
+    if (rightC && !rightC.bytes) body += rightC.text.slice(2)
+  } else {
+    body = (cut < 0 ? '' : restL.slice(cut + 1)) + (rightC ? rightC.text.slice(2) : '')
+  }
+  const f = body.split(':')
+  const lines = []
+  for (let i = 0; i + 2 < f.length + 1 && lines.length < (inv.shown || 99); i += 3) {
+    const name = norm(f[i] || ''); const qty = Number(f[i + 1]); const price = Number(f[i + 2])
+    if (!name || !isFinite(qty) || !isFinite(price) || f[i + 1] === undefined) break
+    lines.push({ text: name, qty, price })
+  }
+  const msgs = []
+  if (!rightC && inv.shown > lines.length) msgs.push('右邊的 QR Code 沒讀到，品項不完整，請重拍一張兩個都清楚的')
+  if (inv.count > inv.shown) msgs.push(`這張發票有 ${inv.count} 項，QR Code 只放得下 ${inv.shown} 項，剩下的要自己補`)
+  return { inv, lines, msgs, enc, hasRight: !!rightC }
+}
+function nthIndex (s, ch, n) { let i = -1; while (n-- > 0) { i = s.indexOf(ch, i + 1); if (i < 0) return -1 } return i }
+
+/* ── 讀照片：一張照片有兩個 QR Code。讀取套件一次只認一個，兩個同時在畫面裡會把定位方塊混在一起，
+   所以先切左右兩半各讀一次；照片拍成直的時候兩個是上下排，再切上下；最後才讀整張 ── */
+async function readImage (src) {
+  const img = await loadImg(src)
+  const k = Math.min(1, 1800 / Math.max(img.width, img.height))
+  const W = Math.round(img.width * k); const H = Math.round(img.height * k)
+  const regions = [[0, 0, 0.5, 1], [0.5, 0, 0.5, 1], [0, 0, 0.55, 1], [0.45, 0, 0.55, 1], [0, 0, 1, 0.5], [0, 0.5, 1, 0.5], [0, 0, 1, 1]]
+  const found = []
+  const have = () => found.some((f) => /^[A-Z]{2}\d{15}/.test(f.text)) && found.some((f) => f.text.startsWith('**'))
+  for (const [fx, fy, fw, fh] of regions) {
+    if (have()) break
+    const w = Math.round(W * fw); const h = Math.round(H * fh)
+    const c = document.createElement('canvas'); c.width = w; c.height = h
+    const x = c.getContext('2d', { willReadFrequently: true })
+    x.drawImage(img, img.width * fx, img.height * fy, img.width * fw, img.height * fh, 0, 0, w, h)
+    const r = window.jsQR(x.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: 'attemptBoth' })
+    if (r && !found.some((f) => f.text === r.data)) found.push({ text: r.data, bytes: Array.from(r.binaryData || []) })
+  }
+  return found
+}
+function loadImg (src) { return new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src }) }
+
+/* ── 範例發票：照規格組出左右兩段，畫成一張「照片」，再走一次真的讀取流程 ── */
+function sampleStrings () {
+  const total = 335; const sales = Math.round(total / 1.05)
+  const hex = (n) => n.toString(16).toUpperCase().padStart(8, '0')
+  const head = 'HH52424590' + '1151222' + '8642' + hex(sales) + hex(total) + '00000000' + '25956023' + 'Qk1JR0lQUkVWSUVXU0FNUExF'
+  return [head + ':**********:3:3:1:B.B美美辣醬(165g)[純素]12 s9:1:45:', '**牛頭牌沙茶醬-2號(737g)12:1:245:瑞-元寶彎湯匙/PS 24F:1:45']
+}
+function sampleImage () {
+  const [l, r] = sampleStrings()
+  window.qrcode.stringToBytes = (s) => Array.from(new TextEncoder().encode(s))
+  const mk = (s) => { const q = window.qrcode(0, 'L'); q.addData(s, 'Byte'); q.make(); return q }
+  const ql = mk(l); const qr = mk(r)
+  const size = Math.max(ql.getModuleCount(), qr.getModuleCount()); const m = 4; const qz = 4 * m
+  const qw = size * m + qz * 2
+  const c = document.createElement('canvas'); c.width = qw * 2 + 60; c.height = qw + 150
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height)
+  x.fillStyle = '#222'; x.textAlign = 'center'
+  x.font = '600 26px "Noto Sans TC",sans-serif'; x.fillText('電子發票證明聯', c.width / 2, 40)
+  x.font = '600 22px Inter,sans-serif'; x.fillText('115年11-12月  HH-52424590', c.width / 2, 74)
+  x.font = '15px Inter,sans-serif'; x.fillText('2026-12-22 13:51:09   隨機碼 8642   總計 335', c.width / 2, 102)
+  const draw = (q, ox) => { const n = q.getModuleCount(); for (let rr = 0; rr < n; rr++) for (let cc = 0; cc < n; cc++) if (q.isDark(rr, cc)) x.fillRect(ox + qz + cc * m, 130 + qz + rr * m - qz, m, m) }
+  draw(ql, 20); draw(qr, qw + 40)
+  return c.toDataURL('image/png')
+}
+
+/* ── 對照：「哪一家、發票上寫什麼」→ 品項 ── */
+function supByBan (ban) { return SUPS.find((s) => s.ban && s.ban === ban) }
+function buildScan (photo, codes) {
+  const p = parseInvoice(codes)
+  if (p.err) { S.scan = { photo, err: p.err, codes }; return }
+  const sup = supByBan(p.inv.seller)
+  const lines = p.lines.map((l) => {
+    const m = MAP[`${p.inv.seller}|${l.text}`]
+    return { ...l, item: m ? m.item : '', pack: m ? m.pack : 1, remember: true, auto: !!m, newName: '' }
+  })
+  S.scan = { photo, inv: p.inv, lines, msgs: p.msgs, sup, enc: p.enc, codes }
+}
+
+/* ── 畫面 ── */
+const ICON_QR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="18" height="18"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v.01M14 21h3M18 18h3v3"/></svg>'
+
+function render () {
+  $('app').innerHTML = S.view === 'form' ? formView() : scanView()
+  bind()
+}
+
+function formView () {
+  const f = S.form
+  const sum = f.lines.reduce((s, l) => s + l.sub, 0) + Number(f.other || 0)
+  return `
+  <div class="top">
+    <button class="back" id="bk0">‹ 採購與進貨</button>
+    <div class="crumb">ERP 進銷存 › 採購與進貨 › <b>開進貨單</b></div>
+  </div>
+  <div class="cols">
+    <section>
+      <h2>品項</h2>
+      <table>
+        <thead><tr><th>品名</th><th class="n">數量</th><th>單位</th><th class="n">單價</th><th class="n">小計</th></tr></thead>
+        <tbody>${f.lines.length ? f.lines.map((l) => `<tr>
+          <td>${esc(l.name)}${l.stock ? '' : '<span class="tag">非庫存</span>'}${l.newItem ? '<span class="tag pk">新品項</span>' : ''}<div class="small">發票：${esc(l.text)}</div></td>
+          <td class="n">${fmt(l.qty)}</td><td>${esc(l.unit)}</td><td class="n">${fmt(l.price)}</td><td class="n">${fmt(l.sub)}</td></tr>`).join('')
+          : '<tr><td colspan="5" class="empty">還沒有品項。按右上「掃發票帶入」，或照平常一樣自己加。</td></tr>'}</tbody>
+      </table>
+      ${f.lines.length ? `<div class="tot"><span>${f.lines.length} 樣${Number(f.other) ? `，其他 ${fmt(f.other)}` : ''}</span><b>$${fmt(sum)}</b></div>` : ''}
+    </section>
+    <aside>
+      <button class="btn pri" id="go">${ICON_QR}掃發票帶入</button>
+      <label class="lab">供應商<select class="inp" id="fSup"><option value="">請選擇</option>${SUPS.map((s) => `<option value="${s.id}"${f.sup === s.id ? ' selected' : ''}>${esc(s.name)}</option>`).join('')}</select></label>
+      <div class="grid2">
+        <label class="lab">收貨日<input class="inp" type="date" id="fDate" value="${esc(f.date)}"></label>
+        <label class="lab">發票號碼<input class="inp" id="fInv" value="${esc(f.inv)}" placeholder="選填"></label>
+      </div>
+      <label class="lab">其他（袋子、運費、折扣）<input class="inp" id="fOther" inputmode="numeric" value="${f.other || ''}" placeholder="0"></label>
+      <button class="btn pri" disabled>入庫</button>
+      <p class="small" style="margin:0">預覽：「入庫」不會真的寫進去。</p>
+    </aside>
+  </div>`
+}
+
+function scanView () {
+  const s = S.scan
+  return `
+  <div class="top">
+    <button class="back" id="bk">‹ 開進貨單</button>
+    <div class="crumb">ERP 進銷存 › 採購與進貨 › 開進貨單 › <b>掃發票</b></div>
+    <span class="sp"></span>
+    ${s && s.inv ? '<button class="btn" id="again">重拍一張</button>' : ''}
+  </div>
+  ${!s || s.err ? pickView(s) : resultView(s)}`
+}
+
+function pickView (s) {
+  return `
+  <div class="cols">
+    <section>
+      <div class="drop${S.drag ? ' on' : ''}" id="drop">
+        ${ICON_QR.replace('width="18" height="18"', '')}
+        <div style="font-size:16px;font-weight:600">拍發票，或把照片拖進來</div>
+        <div class="small">左右兩個 QR Code 都要清楚拍進去</div>
+        <label class="btn pri" for="file">選照片／拍照</label>
+        <input type="file" id="file" accept="image/*" capture="environment" hidden>
+        <button class="btn" id="demo">用範例發票試試</button>
+      </div>
+      ${s && s.err ? `<p class="warn" style="margin-top:14px">${esc(s.err)}</p>${s.photo ? `<img class="photo" src="${s.photo}" alt="剛剛的照片" style="margin-top:8px;max-width:420px">` : ''}` : ''}
+    </section>
+    <aside>
+      <h2 style="margin:0">或貼上 QR Code 的內容</h2>
+      <p class="small" style="margin:0">用手機的掃碼 App 掃完，把文字貼過來。左右兩個各貼一行。</p>
+      <textarea class="inp" id="paste" placeholder="HH52424590115122286420000013F0000014F…"></textarea>
+      <button class="btn" id="usePaste">讀取</button>
+    </aside>
+  </div>`
+}
+
+function resultView (s) {
+  const i = s.inv
+  const sum = s.lines.reduce((t, l) => t + l.qty * l.price, 0)
+  const diff = i.total - sum
+  const dup = S.used.includes(i.no)
+  const need = s.lines.filter((l) => !l.item).length
+  const opt = (l) => `<option value="">請選擇對應的品項</option>
+      <optgroup label="庫存">${ITEMS.filter((x) => x.stock).map((x) => `<option value="${x.id}"${l.item === x.id ? ' selected' : ''}>${esc(x.name)}（${x.unit}）</option>`).join('')}</optgroup>
+      <optgroup label="非庫存">${ITEMS.filter((x) => !x.stock).map((x) => `<option value="${x.id}"${l.item === x.id ? ' selected' : ''}>${esc(x.name)}（${x.unit}）</option>`).join('')}</optgroup>
+      <option value="new"${l.item === 'new' ? ' selected' : ''}>＋ 當成新的非庫存品項</option>`
+  return `
+  <div class="cols">
+    <section>
+      <h2>發票上的品項 <span class="small" style="font-weight:400">第一次出現的要選一次，之後同一家同一個名稱自動帶入</span></h2>
+      <table>
+        <thead><tr><th>發票上寫的</th><th class="n hide-s">數量</th><th class="n hide-s">單價</th><th>對到哪個品項</th></tr></thead>
+        <tbody>${s.lines.map((l, k) => {
+          const it = ITEMS.find((x) => x.id === l.item)
+          return `<tr>
+          <td><div class="inv-n">${esc(l.text)}</div><div class="small only-s">${fmt(l.qty)} × ${fmt(l.price)} ＝ ${fmt(l.qty * l.price)}</div></td>
+          <td class="n hide-s">${fmt(l.qty)}</td><td class="n hide-s">${fmt(l.price)}</td>
+          <td><div class="map">
+            ${l.auto && it ? `<div><b>${esc(it.name)}</b><span class="tag pk">上次對過</span> <button class="back" data-k="${k}" data-act="unmap" style="margin-left:6px">改</button></div>`
+              : `<div class="row2"><select class="inp" data-k="${k}" data-act="item">${opt(l)}</select></div>`}
+            ${l.item === 'new' ? `<input class="inp" data-k="${k}" data-act="nname" value="${esc(l.newName || cleanName(l.text))}" placeholder="品項名稱">` : ''}
+            ${l.item && !l.auto ? `<div class="row2">
+              <label class="chk">發票 1 個 ＝ <input class="inp pack" data-k="${k}" data-act="pack" inputmode="decimal" value="${l.pack}"> ${esc(it ? it.unit : '個')}</label>
+              <label class="chk"><input type="checkbox" data-k="${k}" data-act="rem"${l.remember ? ' checked' : ''}>記住，下次自動帶入</label></div>` : ''}
+          </div></td></tr>`
+        }).join('')}</tbody>
+      </table>
+      ${s.msgs.map((m) => `<p class="warn">${esc(m)}</p>`).join('')}
+    </section>
+    <aside>
+      <h2 style="margin:0">發票</h2>
+      <div class="kv">
+        <span>發票號碼</span><b>${esc(i.no)}</b>
+        <span>日期</span><b>${esc(i.date.replaceAll('-', '/'))}</b>
+        <span>賣方</span><b>${s.sup ? esc(s.sup.name) : '<span style="color:var(--acc)">還沒建這家供應商</span>'}</b>
+        <span>統一編號</span><b>${esc(i.seller)}</b>
+        ${i.buyer !== '00000000' ? `<span>買方統編</span><b>${esc(i.buyer)}</b>` : ''}
+        <span>總計</span><b>${fmt(i.total)}</b>
+        <span>品項加總</span><b>${fmt(sum)}${diff ? `　<span style="color:var(--acc)">差 ${fmt(diff)}</span>` : '　<span class="ok">對得上</span>'}</b>
+      </div>
+      ${diff ? `<p class="warn" style="margin:0">差額 ${fmt(diff)} 會放進「其他」（通常是折扣或袋子）</p>` : ''}
+      ${!s.sup ? `<p class="warn" style="margin:0">先到供應商頁建「統一編號 ${esc(i.seller)}」這一家，或帶入後在進貨單上自己選</p>` : ''}
+      ${dup ? `<p class="warn" style="margin:0">這張發票剛剛已經帶入過了</p>` : ''}
+      ${s.photo ? `<img class="photo" src="${s.photo}" alt="發票照片">` : ''}
+      <button class="btn pri" id="apply"${need ? ' disabled' : ''}>${need ? `還有 ${need} 樣沒選品項` : '帶入進貨單'}</button>
+      <button class="btn" id="reset" style="align-self:flex-start;font-size:13px;height:32px">清掉預覽記住的對照</button>
+    </aside>
+  </div>
+  <p class="note">預覽：品項清單與供應商是範例；「記住」只存在這個瀏覽器。照片只在這台電腦上讀，不會上傳。</p>`
+}
+/* 發票品名去掉規格尾巴當預設名稱，例如「B.B美美辣醬(165g)[純素]12 s9」→「B.B美美辣醬」 */
+function cleanName (t) { return norm(t.replace(/[([［【].*$/, '').replace(/[-－]\s*\d.*$/, '')) || norm(t) }
+
+function bind () {
+  const on = (id, ev, fn) => { const e = $(id); if (e) e.addEventListener(ev, fn) }
+  on('go', 'click', () => { S.view = 'scan'; S.scan = null; render() })
+  on('bk0', 'click', () => toast('預覽：這一層回到採購與進貨'))
+  on('bk', 'click', () => { S.view = 'form'; render() })
+  on('again', 'click', () => { S.scan = null; render() })
+  on('fSup', 'change', (e) => { S.form.sup = e.target.value })
+  on('fDate', 'change', (e) => { S.form.date = e.target.value })
+  on('fInv', 'input', (e) => { S.form.inv = e.target.value })
+  on('fOther', 'input', (e) => { S.form.other = Number(e.target.value) || 0 })
+  on('demo', 'click', async () => { const src = sampleImage(); await handlePhoto(src) })
+  on('file', 'change', async (e) => { const f = e.target.files[0]; if (f) await handlePhoto(URL.createObjectURL(f)) })
+  on('usePaste', 'click', () => {
+    const rows = $('paste').value.split(/\n+/).map((t) => t.trim()).filter(Boolean)
+    if (!rows.length) return
+    buildScan(null, rows.map((t) => ({ text: t }))); render()
+  })
+  const d = $('drop')
+  if (d) {
+    d.addEventListener('dragover', (e) => { e.preventDefault(); if (!S.drag) { S.drag = true; d.classList.add('on') } })
+    d.addEventListener('dragleave', () => { S.drag = false; d.classList.remove('on') })
+    d.addEventListener('drop', async (e) => { e.preventDefault(); S.drag = false; const f = e.dataTransfer.files[0]; if (f) await handlePhoto(URL.createObjectURL(f)) })
+  }
+  document.querySelectorAll('[data-act]').forEach((el) => {
+    const k = Number(el.dataset.k); const l = S.scan && S.scan.lines[k]; const act = el.dataset.act
+    if (!l) return
+    if (act === 'item') el.addEventListener('change', () => { l.item = el.value; render() })
+    if (act === 'unmap') el.addEventListener('click', () => { l.auto = false; render() })
+    if (act === 'pack') el.addEventListener('change', () => { l.pack = Math.max(0.001, Number(el.value) || 1) })
+    if (act === 'rem') el.addEventListener('change', () => { l.remember = el.checked })
+    if (act === 'nname') el.addEventListener('input', () => { l.newName = el.value })
+  })
+  on('apply', 'click', apply)
+  on('reset', 'click', () => { MAP = { ...SEED }; saveMap(); toast('已清掉，回到只記得沙茶醬'); if (S.scan && S.scan.codes) { buildScan(S.scan.photo, S.scan.codes); render() } })
+}
+
+async function handlePhoto (src) {
+  $('app').querySelector('.drop')?.insertAdjacentHTML('beforeend', '<div class="small">讀取中…</div>')
+  try {
+    const codes = await readImage(src)
+    buildScan(src, codes)
+  } catch { S.scan = { photo: src, err: '這張照片打不開，換一張試試' } }
+  render()
+}
+
+function apply () {
+  const s = S.scan; const i = s.inv
+  const lines = s.lines.map((l) => {
+    let it = ITEMS.find((x) => x.id === l.item)
+    if (l.item === 'new') {
+      it = { id: 'n' + Date.now() + Math.random(), name: norm(l.newName || cleanName(l.text)), unit: '個', stock: false, fresh: true }
+      ITEMS.push(it)
+    }
+    if (l.remember && !l.auto) MAP[`${i.seller}|${l.text}`] = { item: it.id, pack: l.pack }
+    const qty = l.qty * l.pack; const sub = Math.round(l.qty * l.price)
+    return { name: it.name, unit: it.unit, stock: it.stock, newItem: !!it.fresh, text: l.text, qty, price: Math.round(sub / qty * 100) / 100, sub }
+  })
+  saveMap()
+  const sum = lines.reduce((t, l) => t + l.sub, 0)
+  S.form = { ...S.form, sup: s.sup ? s.sup.id : S.form.sup, date: i.date, inv: i.no, other: i.total - sum, lines }
+  if (!S.used.includes(i.no)) S.used.push(i.no)
+  S.view = 'form'; render()
+  toast(`已帶入 ${lines.length} 樣，總計 ${fmt(i.total)}`)
+}
+
+render()
+window.__test = { parseInvoice, sampleStrings, readImage, sampleImage }
+}
+</script>
+</body>
+</html>
