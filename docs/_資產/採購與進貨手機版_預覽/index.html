@@ -64,6 +64,12 @@ h1.t{font-size:22px;margin:0 0 12px}
 .pan h4{font-size:13px;color:var(--t2);margin:14px 0 8px}
 .ch{display:flex;flex-wrap:wrap;gap:8px}.ch button{border:1px solid var(--div);background:#fff;border-radius:999px;padding:7px 14px;font-size:14px}.ch button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
 .lk{border:0;background:none;padding:14px 0 0;text-decoration:underline;text-underline-offset:3px;font-weight:600;font-size:14px}
+.fm{height:92%;background:#fff;border-radius:18px 18px 0 0;width:100%;display:flex;flex-direction:column;animation:up .2s ease}@keyframes up{from{transform:translateY(40px)}}
+.fm .hd{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line);font-weight:700;font-size:16px}.fm .hd button{border:0;background:none;font-size:22px;line-height:1}
+.fm .md{flex:1;overflow:auto;padding:14px 18px;display:grid;gap:12px;align-content:start}.fm .ft{padding:12px 18px 14px;border-top:1px solid var(--line)}.fm .ft .k{width:100%}
+.fm label{font-size:13px;color:var(--t2);display:grid;gap:4px}.fm .in{border:1px solid var(--div);border-radius:8px;height:40px;padding:0 12px;font-size:16px;color:var(--ink);display:flex;align-items:center;justify-content:space-between;background:#fff;width:100%}
+.fm .ln{display:grid;grid-template-columns:68px 74px 1fr 32px;gap:8px;align-items:center}.fm .u{display:flex;border:1px solid var(--line);border-radius:999px;padding:2px;font-size:13px}.fm .u b{background:var(--ink);color:#fff;border-radius:999px;padding:3px 9px}.fm .u span{padding:3px 8px}
+.fm .x{width:30px;height:30px;border:1px solid var(--div);border-radius:50%;background:#fff}.fm .tt{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding-top:12px}.fm .tt b{font-size:24px}
 @media(max-width:840px){#which{display:flex}.col{display:none}.pair[data-w="0"] .col:nth-child(1),.pair[data-w="1"] .col:nth-child(2){display:block}}
 </style>
 </head>
@@ -75,8 +81,8 @@ h1.t{font-size:22px;margin:0 0 12px}
     <div class="seg" id="which" role="group" aria-label="版本"></div>
   </div>
   <div class="pair" id="pair" data-w="1">
-    <div class="col"><div class="cap">現在（正式站截圖）</div><div class="phone"><div class="scr"><img src="now.jpg" alt="正式站手機版現在的樣子：按鈕、篩選各佔好幾排，清單沒有金額，長品名超出卡片"></div></div></div>
-    <div class="col"><div class="cap">建議</div><div class="phone" id="p"></div></div>
+    <div class="col"><div class="cap">改之前</div><div class="phone"><div class="scr"><img src="now.jpg" alt="正式站手機版現在的樣子：按鈕、篩選各佔好幾排，清單沒有金額，長品名超出卡片"></div></div></div>
+    <div class="col"><div class="cap">現在（已上線）</div><div class="phone" id="p"></div></div>
   </div>
 </div>
 <div class="wrap" style="padding-block:0 40px"><div class="oth" id="oth"></div></div>
@@ -109,16 +115,25 @@ function detail (r) {
   <div class="tot"><span>合計</span><b>${r.po ? '約 ' : ''}${m(r.a)}</b></div>
   <div class="two">${r.po ? '<button class="o">取消採購單</button><button class="k" style="height:42px">' + (r.st === '已叫貨' ? '入庫' : '核准') + '</button>' : '<button class="o" style="color:var(--acc)">作廢這張進貨單</button><button class="o">退貨</button>'}</div></div></div>`
 }
+const form = () => { const po = S.form === 'po'; return `<div class="sheet"><div class="fm" role="dialog" aria-label="開單"><div class="hd">${po ? '開採購單' : '開進貨單'}<button data-cf aria-label="關閉">×</button></div><div class="md">
+  ${po ? '' : '<button class="o">掃發票帶入</button>'}
+  <label>供應商<span class="in">友利水餃 <i style="font-style:normal">▾</i></span></label>
+  ${po ? '<label>希望到貨日<span class="in">2026/12/24</span></label>' : '<div class="two"><label>收貨日<span class="in">2026/12/22</span></label><label>發票號碼<input class="in" placeholder="選填"></label></div>'}
+  <label>備註<input class="in" placeholder="選填"></label>
+  <b style="border-top:1px solid var(--line);padding-top:14px">${po ? '叫貨明細' : '進貨明細'}　1 項</b><span class="in">水餃 <i style="font-style:normal">▾</i></span>
+  <div class="ln"><span class="in">10</span><span style="color:var(--t2)">包</span><span class="in" style="justify-content:flex-end">190</span><button class="x" aria-label="拿掉">×</button></div>
+  <button class="o" style="justify-self:start;padding:0 18px;height:36px">＋ 加品項</button>
+  <div class="tt"><span>${po ? '預估' : '合計'}</span><b>$1,900</b></div></div><div class="ft"><button class="k" data-cf>${po ? '開採購單' : '入庫'}</button></div></div></div>` }
 const chips = (key, xs) => `<div class="ch">${xs.map(([v, t]) => `<button data-f="${key}" data-val="${v}" aria-pressed="${String(S[key]) === String(v)}">${t}</button>`).join('')}</div>`
 function draw () {
   $('scene').innerHTML = ['都入庫了', '有還沒到貨的採購單'].map((t, i) => `<button data-s="${i}" aria-pressed="${i === S.scene}">${t}</button>`).join('')
-  $('which').innerHTML = ['現在', '建議'].map((t, i) => `<button data-v="${i}" aria-pressed="${$('pair').dataset.w === String(i)}">${t}</button>`).join('')
+  $('which').innerHTML = ['改之前', '現在'].map((t, i) => `<button data-v="${i}" aria-pressed="${$('pair').dataset.w === String(i)}">${t}</button>`).join('')
   const old = p.querySelector('.scr'); const y = old ? old.scrollTop : 0
   const cur = all().find((r) => r.i === S.id); const n = (S.sup ? 1 : 0) + (S.st ? 1 : 0) + (S.by ? 1 : 0)
   const c = (s) => all().filter((r) => r.st === s).length
   const top = head("採購與進貨", 1)
   p.innerHTML = `<div class="scr">${top}${cur ? detail(cur) : `<div class="body">
-    <div class="two"><button class="k">＋ 開採購單</button><button class="k">＋ 開進貨單</button></div>
+    <div class="two"><button class="k" data-form="po">＋ 開採購單</button><button class="k" data-form="re">＋ 開進貨單</button></div>
     <div class="card"><div class="kp"><div><span>進貨金額</span><b>${m(21411)}</b><small>已入庫 13 張</small></div><div><span>供應商</span><b>10 家</b><small>最多：友利水餃 $7,600</small></div></div>
       <div class="k3">${[['等執行長核准', '等執行長核准'], ['待叫貨', '待叫貨'], ['等到貨', '已叫貨']].map(([t, s]) => `<button data-q="${s}" class="${c(s) ? '' : 'z'}"><span>${t}</span><b>${c(s)} 張</b></button>`).join('')}</div></div>
     <div class="bar"><button class="dt"><b>本月</b>12/01 – 12/22<i>▼</i></button><button class="fl" data-open><svg viewBox="0 0 16 16"><path d="M2 4h12M4.5 8h7M7 12h2"/></svg>篩選${n ? `<em>${n}</em>` : ''}</button></div>
@@ -129,6 +144,7 @@ function draw () {
       <h4>供應商</h4>${chips('sup', [['', '全部'], ...[...new Set(all().map((r) => r.s))].map((s) => [s, s])])}
       <button class="lk">門檻設定</button>
       <div class="two" style="margin-top:16px"><button class="o" data-clr>全部清除</button><button class="k" style="height:42px" data-close>看結果</button></div></div></div>` : '')
+  if (S.form) p.insertAdjacentHTML('beforeend', form())
   p.querySelector('.scr').scrollTop = cur ? 0 : S.back ? S.y : y; S.back = false
 }
 document.addEventListener('input', (e) => { if (e.target.id === 'q') { S.q = e.target.value.trim(); $('list').innerHTML = listHtml() } })
@@ -138,6 +154,8 @@ document.addEventListener('click', (e) => {
   else if (d.store) { S.store = d.store; S.pick = false }
   else if (S.pick && !e.target.closest('.drop')) S.pick = false
   else if (d.s) Object.assign(S, { scene: +d.s, id: null, sup: '', st: '', q: '' })
+  else if (d.form) S.form = d.form
+  else if ('cf' in d) S.form = ''
   else if (d.v) $('pair').dataset.w = d.v
   else if (d.r) { S.y = p.querySelector('.scr').scrollTop; S.id = +d.r }
   else if ('b' in d) { S.id = null; S.back = true }

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>採購與進貨電腦版</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light;--bg:#F6F5F4;--ink:#2E2B2C;--t2:#5C5754;--mute:#726D69;--line:#ECEAE9;--tag:#F2F0EE;--raise:#F8F7F6;--div:#DED9D5;--brand:#FAD6DC;--acc:#974B5F}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#E4DFDB;color:var(--ink);font:14px/1.5 Inter,"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1260px;margin:0 auto;padding-block:18px 40px;padding-inline:16px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.ctl h1{font-size:20px;margin:0 8px 0 0}
+.seg{display:inline-flex;gap:2px;padding:2px;border-radius:999px;background:#fff;border:1px solid var(--line)}
+.seg button{border:0;background:none;border-radius:999px;padding:0 14px;height:32px;font-size:13px;color:var(--t2)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff;font-weight:700}
+.box{overflow-x:auto;border-radius:16px;border:1px solid var(--div)}
+.pg{width:1206px;background:var(--bg)}
+.top{background:#fff;border-bottom:1px solid var(--line);height:62px;padding:0 24px;display:flex;align-items:center;gap:10px}
+.top small{font-size:14px;color:var(--mute)}.top b{font-size:21px}
+.sh{height:34px;margin-left:6px;display:flex;align-items:center;gap:8px;padding:0 12px;border-radius:8px;background:var(--raise);font-weight:700}.sh i,.dd i,.dt i{font-style:normal;font-size:11px;color:var(--mute);font-weight:400}
+.in{padding:20px 24px 30px;display:flex;flex-direction:column;gap:16px;min-height:830px}
+.bar{display:flex;align-items:center;gap:10px}.sp{flex:1}
+.dt{height:38px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:0 13px;display:flex;align-items:center;gap:10px}.dt span{color:var(--t2)}
+.k{border:0;background:var(--ink);color:#fff;border-radius:999px;height:38px;padding:0 20px;font-weight:700}
+.o{border:1px solid var(--line);background:#fff;border-radius:999px;height:38px;padding:0 18px;font-weight:600}.o.dot{width:38px;padding:0;font-size:18px;line-height:1}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px}
+.kp{display:grid;grid-template-columns:repeat(5,1fr);padding:16px 18px}
+.kp>*{display:flex;flex-direction:column;gap:2px;padding:14px 18px;border:0;border-left:1px solid var(--line);background:none;text-align:left}.kp>*:first-child{border-left:0;padding-left:10px}
+.kp span,.kp small{font-size:12px;color:var(--mute)}.kp small{color:var(--t2);white-space:nowrap}.kp b{font-size:18px;line-height:1.35}
+.kp.n{padding:0;overflow:hidden}.kp.n>*{padding:11px 18px 12px 20px;gap:0}.kp.n>*:first-child{padding-left:26px}
+.kp.n .v{display:flex;align-items:baseline;gap:8px}.kp.n button:hover{background:var(--raise)}.kp.n button[aria-pressed=true]{background:var(--tag)}.kp.n .z b{color:var(--mute);font-weight:500}
+.cols{display:grid;grid-template-columns:776px 1fr;background:#fff;border:1px solid var(--line);border-radius:14px;align-items:stretch}
+.lst{padding:14px 20px 16px;border-right:1px solid var(--line)}
+.lh{display:flex;align-items:center;gap:8px;padding:0 6px 4px}.lh h2{font-size:16px;margin:0;white-space:nowrap}
+.dd{position:relative}.dd>button{height:34px;border:1px solid transparent;border-radius:8px;background:var(--raise);padding:0 12px;font-weight:700;display:flex;align-items:center;gap:8px;white-space:nowrap}.dd>button:hover{border-color:var(--ink);background:#fff}
+.mn{position:absolute;top:42px;right:0;z-index:5;width:210px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.18);padding:6px;max-height:330px;overflow:auto}.mn button{display:flex;width:100%;border:0;background:none;padding:8px 10px;border-radius:8px;gap:8px;text-align:left}.mn button:hover{background:var(--raise)}.mn button.on{background:var(--tag);font-weight:700}.mn small{margin-left:auto;color:var(--mute)}
+.sr{height:34px;width:220px;border-radius:999px;border:1px solid transparent;background:var(--raise);padding:0 14px;outline-offset:0}
+.g{display:grid;gap:20px;align-items:center;padding:0 6px}.g .r{text-align:right}
+.v0 .g{grid-template-columns:132px 172px minmax(0,1fr) 130px}.v1 .g{grid-template-columns:100px 136px minmax(0,1fr) 104px}
+.v0.by .g{grid-template-columns:minmax(0,1fr) 110px 130px}.v1.by .g{grid-template-columns:minmax(0,1fr) 90px 104px}
+.gh{font-size:13px;font-weight:700;padding-block:12px 6px;white-space:nowrap}.gh small{font-weight:400;color:var(--mute);font-size:12px;margin-left:8px}.gh .r b{margin-right:8px}
+button.g{width:100%;border:0;border-top:1px solid var(--line);background:none;height:43px;text-align:left}button.g:hover{background:var(--raise)}
+button.g.on{background:var(--tag);margin-inline:-20px;padding-inline:26px;width:calc(100% + 40px)}
+.d{font-size:13px;color:var(--t2);font-variant-numeric:tabular-nums}.el{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.it{display:flex;gap:10px;align-items:center}.am{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.chip{flex:none;background:var(--brand);border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700}
+.sum{display:flex;justify-content:space-between;border-top:2px solid var(--ink);margin-top:0;padding:10px 6px 0;font-weight:700}
+.none{text-align:center;color:var(--mute);padding:40px}
+.det{padding:16px 18px}.det h3{font-size:16px;margin:0;display:flex}.det h3 button{margin-left:auto;border:0;background:none;font-size:20px;line-height:1}.det .no{font-size:12px;color:var(--mute)}
+.m3{display:grid;grid-template-columns:repeat(3,1fr);margin:10px 0;font-weight:700}.m3 span{display:block;font-size:12px;font-weight:400;color:var(--t2)}
+.tb{border:1px solid var(--line);border-radius:8px;overflow:hidden;font-size:13px}.tb div{display:grid;grid-template-columns:1fr 60px 48px 64px;padding:7px 12px;border-top:1px solid var(--line)}.tb div:first-child{border:0;background:var(--raise);color:var(--t2);font-size:12px;font-weight:600}.tb span:not(:first-child){text-align:right}.tb .t{background:var(--raise);grid-template-columns:1fr auto;align-items:baseline}.tb .t b{font-size:22px}
+.ac{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="ctl"><h1>採購與進貨　電腦版</h1><div class="seg" id="ver" role="group" aria-label="版本"></div><div class="seg" id="scene" role="group" aria-label="情況"></div></div>
+  <div class="box" id="box"><div class="pg" id="p"></div></div>
+</div>
+<script>
+{
+const R = [['12/22', '尚青', '雞蛋、青江菜', 160], ['12/19', '全聯', '豬肉片', 165], ['12/18', '小北百貨', '垃圾袋', 185], ['12/18', '友利水餃', '水餃', 1900], ['12/17', '馬芬厚片', '巧克力厚片、起士火腿厚片、奶酥厚片、玉米焗烤厚片、起士肉鬆厚片', 1755], ['12/16', '志成免洗餐具', '冷熱紙杯晶點黑16oz', 1150], ['12/16', '尚青', '雞蛋、青江菜', 160], ['12/16', '尚青', '雞蛋、青江菜', 160], ['12/16', 'DUSKIN 樂清', '樂清柔拭紙巾300', 360], ['12/11', '太古可口可樂', '二氧化碳7.5公斤桶裝、可口可樂ZERO汽水糖漿袋10L、可口可樂汽水糖漿袋20L', 7450], ['12/10', '旺來昌', '可果美番茄醬500g、統一龜甲萬甘醇醬油1600ml', 266], ['12/10', '友利水餃', '水餃', 5700], ['12/04', '紅家牛肉麵', '炸醬乾麵、椒麻乾麵', 2000]].map((r, i) => ({ i, d: r[0], s: r[1], n: r[2], a: r[3], st: '已入庫' }))
+const O = [{ i: 90, d: '12/22', s: '太古可口可樂', n: '可口可樂汽水糖漿袋20L、二氧化碳7.5公斤桶裝', a: 4285, st: '等執行長核准', po: 1 }, { i: 91, d: '12/21', s: '友利水餃', n: '水餃', a: 1900, st: '已叫貨', po: 1 }]
+const M = [['巧克力厚片', 30, 18], ['起士火腿厚片', 5, 23], ['奶酥厚片', 5, 18], ['玉米焗烤厚片', 5, 23], ['起士肉鬆厚片', 5, 23], ['茄汁披薩厚片', 5, 23], ['爆漿奶油厚片', 5, 18], ['鮪魚洋蔥厚片', 5, 28]]
+const S = { v: 1, scene: 0, by: 0, st: '', sup: '', q: '', id: 4, mn: '' }
+const $ = (x) => document.getElementById(x); const f = (n) => n.toLocaleString('en-US'); const m = (n) => '$' + f(n)
+const all = () => (S.scene ? O : []).concat(R); const tot = (xs) => xs.reduce((a, x) => a + x.a, 0)
+const cnt = (s) => all().filter((r) => r.st === s)
+const seg = (k, xs) => `<div class="seg">${xs.map((t, i) => `<button data-${k}="${i}" aria-pressed="${S[k] === i}">${t}</button>`).join('')}</div>`
+const drop = (k, label, xs) => `<div class="dd"><button data-mn="${k}" aria-expanded="${S.mn === k}">${S[k] || label} <i>▼</i></button>${S.mn === k ? `<div class="mn">${[''].concat(xs).map((x) => `<button data-pk="${k}" data-val="${x}" class="${S[k] === x ? 'on' : ''}">${x || label}<small>${x ? all().filter((r) => (k === 'st' ? r.st : r.s) === x).length : ''}</small></button>`).join('')}</div>` : ''}</div>`
+const row = (r) => `<button class="g${S.id === r.i ? ' on' : ''}" data-r="${r.i}">${S.by ? '' : `<span class="d">${r.d}</span><span class="el">${r.s}</span>`}<span class="it"><span class="el">${r.n}</span>${r.po ? `<span class="chip">${r.st}</span>` : ''}</span>${S.by ? `<span class="d">${S.v ? r.d : '2026/' + r.d}</span>` : ''}<span class="am">${r.po ? '約 ' : ''}${f(r.a)}</span></button>`
+const grp = (t, xs) => xs.length ? `<div class="g gh"><span>${t}<small>${xs.length} 張</small></span>${S.by ? '<span>日期</span>' : '<span>供應商</span><span>品項</span>'}<span class="r"><b>金額</b>${m(tot(xs))}</span></div>${xs.map(row).join('')}` : ''
+function list () {
+  const xs = all().filter((r) => (!S.q || (r.s + r.n).includes(S.q)) && (!S.st || r.st === S.st) && (!S.sup || r.s === S.sup)); const done = xs.filter((r) => !r.po)
+  if (!xs.length) return '<div class="none">沒有符合的。</div>'
+  return (S.by ? [...new Set(xs.map((r) => r.s))].map((s) => [s, xs.filter((r) => r.s === s)]).sort((a, b) => tot(b[1]) - tot(a[1])).map(([s, y]) => grp(s, y)).join('')
+    : grp('還沒到貨', xs.filter((r) => r.po)) + grp(S.v ? '2026/12' : '2026 年 12 月', done)) + (done.length ? `<div class="sum"><span>已入庫合計　${done.length} 張</span><span>${m(tot(done))}</span></div>` : '')
+}
+function det () {
+  const r = all().find((x) => x.i === S.id); if (!r) return ''
+  const L = r.s === '馬芬厚片' ? M : [[r.n, 1, r.a]]; const rest = r.s === '馬芬厚片' ? 3 : 0
+  return `<div class="det"><h3>${r.s}<button data-x aria-label="關閉">×</button></h3><div class="no">${r.po ? 'PO' : 'PR'}-S01-26${r.d.replace('/', '')}-0001</div><div class="m3"><div><span>${r.po ? '開單日' : '收貨日'}</span>2026/${r.d}</div><div><span>登記人</span>執行長</div><div><span>${r.po ? '狀態' : '憑證'}</span>${r.po ? r.st : '沒有憑證'}</div></div>
+  <div class="tb"><div><span>品名</span><span>數量</span><span>單價</span><span>合計</span></div>${L.map((x) => `<div><span>${x[0]}</span><span>${x[1]}</span><span>${m(x[2])}</span><span>${m(x[1] * x[2])}</span></div>`).join('')}${rest ? `<div><span style="color:var(--mute)">還有 ${rest} 樣…</span></div>` : ''}<div class="t"><span>合計</span><b>${r.po ? '約 ' : ''}${m(r.a)}</b></div></div>
+  <div class="ac">${r.po ? '<button class="o">取消採購單</button><button class="k">' + (r.st === '已叫貨' ? '入庫' : '核准') + '</button>' : '<button class="o" style="color:var(--acc)">作廢這張進貨單</button><button class="o">退貨</button>'}</div></div>`
+}
+const FL = () => drop('st', '全部狀態', [...new Set(all().map((r) => r.st))]) + drop('sup', '全部供應商', [...new Set(all().map((r) => r.s))]) + `<input class="sr" id="q" value="${S.q}" placeholder="搜尋單號、品項、發票" aria-label="搜尋">`
+function draw () {
+  $('ver').innerHTML = ['現在', '建議'].map((t, i) => `<button data-v="${i}" aria-pressed="${S.v === i}">${t}</button>`).join('')
+  $('scene').innerHTML = ['都入庫了', '有還沒到貨的採購單'].map((t, i) => `<button data-scene="${i}" aria-pressed="${S.scene === i}">${t}</button>`).join('')
+  const P = cnt('等執行長核准'), C = cnt('已叫貨'); const paid = tot(R)
+  const old = [['等執行長核准', P, '沒有在等的'], ['待叫貨', [], '都叫了'], ['等到貨', C, '沒有在等的']]
+  const head = '<div class="top"><small>ERP 進銷存 ›</small><b>採購與進貨</b><span class="sh">MAYU 高雄自由店 <i>▼</i></span></div>'
+  const date = '<button class="dt"><b>本月</b><span>2026/12/01 – 12/22</span><i>▼</i></button>'; const news = '<button class="k">＋ 開採購單</button><button class="k">＋ 開進貨單</button>'
+  const by = seg('by', ['依日期', '依供應商'])
+  $('p').innerHTML = head + `<div class="in ${S.v ? 'v1' : 'v0'}${S.by ? ' by' : ''}">` + (S.v
+    ? `<div class="bar">${date}<span class="sp"></span>${news}<div class="dd"><button class="o dot" data-mn="more" aria-label="更多" style="background:#fff;border:1px solid var(--line);border-radius:999px;height:38px;justify-content:center">⋯</button>${S.mn === 'more' ? '<div class="mn" style="width:150px"><button data-cl>門檻設定</button></div>' : ''}</div></div>
+      <div class="card kp n">${old.map(([t, xs]) => { const s = t === '等到貨' ? '已叫貨' : t; return `<button data-kp="${s}" aria-pressed="${S.st === s}" class="${xs.length ? '' : 'z'}"><span>${t}</span><span class="v"><b>${xs.length} 張</b>${xs.length ? `<small>${m(tot(xs))}</small>` : ''}</span></button>` }).join('')}<div><span>進貨金額</span><span class="v"><b>${m(paid)}</b><small>已入庫 13 張</small></span></div><div><span>供應商</span><span class="v"><b>10 家</b><small class="el">友利水餃最多</small></span></div></div>`
+    : `<div class="bar">${date}${by}<span class="sp"></span><button class="o">門檻設定</button>${news}</div>
+      <div class="card kp">${old.map(([t, xs, z]) => `<div><span>${t}</span><b>${xs.length} 張</b><small>${xs.length ? m(tot(xs)) : z}</small></div>`).join('')}<div><span>進貨金額</span><b>${m(paid)}</b><small>這段期間、已入庫 13 張</small></div><div><span>供應商</span><b>10 家</b><small>最多：友利水餃 $7,600</small></div></div>`) +
+    `<div class="cols"><section class="lst"><div class="lh"><h2>進貨清單</h2>${S.v ? '&nbsp;' + by : ''}<span class="sp"></span>${FL()}</div><div id="ls">${list()}</div></section><aside>${det()}</aside></div></div>`
+  fit()
+}
+const fit = () => { const w = $('box').clientWidth; $('p').style.zoom = Math.max(0.6, Math.min(1, w / 1206)) }
+addEventListener('resize', fit)
+document.addEventListener('input', (e) => { if (e.target.id === 'q') { S.q = e.target.value.trim(); $('ls').innerHTML = list() } })
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button'); const d = b ? b.dataset : {}; const was = S.mn; S.mn = ''
+  if (d.v) S.v = +d.v
+  else if (d.scene) Object.assign(S, { scene: +d.scene, st: '', sup: '', q: '', id: +d.scene ? 90 : 4 })
+  else if (d.by) S.by = +d.by
+  else if (d.r) S.id = S.id === +d.r ? null : +d.r
+  else if ('x' in d) S.id = null
+  else if (d.mn) S.mn = was === d.mn ? '' : d.mn
+  else if (d.pk) S[d.pk] = d.val
+  else if (d.kp) S.st = S.st === d.kp ? '' : d.kp
+  else if (!was) return
+  draw()
+})
+draw()
+}
+</script>
+</body>
+</html>
