@@ -1,5 +1,12 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-22 增補 347（歸檔 `掃發票帶入_品名與統編對照`）
+> **基準：`sql/applied/` 有 680 個檔案**。驗證 5/5 ＋ 行為 8/8（`sql/checks/2026-12-22_驗掃發票帶入.sql`，回滾後查過兩張表 0 列、沒有測試進貨單），提交後查過線上；`public` 表 131 張、函式 674 支。
+> · 新表 `inv_vendor_names`（哪一家供應商的發票上寫什麼 → 哪個 `inv_items`；`per` ＝ 發票上 1 個等於幾個品項單位；`(supplier_id, src_text)` 唯一）、`inv_vendor_bans`（賣方統編 → 供應商，`(org_id, ban)` 唯一；連鎖店分店統編不同，所以不只看 `inv_suppliers.tax_id`）。兩張 RLS 開、0 policy。
+> · 🔴 品項名稱用自己的，發票上的名稱只當對照，不要拿發票品名當品項名。
+> · 新函式 `admin_inv_scan_lookup_tx(p_store, p_ban, p_invoice_no, p_supplier)`：掃完先查（認供應商、這家的對照、`dup` 這張發票登記過沒有）；`admin_inv_scan_learn_tx(p_receipt, p_ban, p_names)`：入庫成功後記住，品項讀那張進貨單那一行實際存的 `item_id`，不收前端說的。權限 `_inv_can`、只給 authenticated。
+> · 入庫函式 `admin_inv_receipt_post_tx` 沒有改。
+
 > ### 🆕 2026-12-22 增補 346（歸檔 `合約與到期`）
 > **基準：`sql/applied/` 有 679 個檔案**。驗證 6/6 ＋ 行為 13/13（`sql/checks/2026-12-22_驗合約與到期.sql`，回滾後查過三張表 0 列），提交後查過線上；`public` 表 129 張、函式 671 支。
 > · 新表 `contracts`（店租約、保險、加盟、證照、電信、其他；`store_id` 空的＝總部；軟刪除）、`contract_terms`（續約前的每一期）、`contract_files`（檔案在 `asset-files`）。三張 RLS 開、0 policy、前端不能直接碰。**不記帳**，損益不讀它。
