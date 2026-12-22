@@ -1906,8 +1906,14 @@ migi github/           ← Claude Code 的 project folder 選這層
               lib/ListParts.jsx   PageBar／NewButton（頂列與新增鈕）、LoadError、Kpis（數字列）、Group／GroupHead（分組標題，主檔帶欄位名稱）、
                                   Row（一列）、Name／Text／DateCell／Num（格子）、Status（三種狀態標記，唯一的寫法）、Empty、ListTotal
               lib/useListPane.js  清單＋右邊卡片的開關：open／addNew／close／guard（改到一半先問）／ask／Esc 收起／dirty／busy／msg
+              lib/useEsc.js       按 Esc 收右邊卡片（12-22）；只看的明細卡用 <Pane onEsc={…}>，有彈窗開著時自動不理
               範例                pages/Staff.jsx
               ```
+              🔴 **12-22 盤點 ERP 進銷存與財務 17 頁後再定四條**（使用者：「改」→「推」，`migi-admin` a2fc741；預覽 https://claude.ai/artifact/3qRLc98vNjpY3pZMWmPPHA）：
+                · 右邊卡片一律能按 Esc 收起來（原本 6 頁漏掉）；填字的彈窗開著時按 Esc 不動，不會把後面的卡片關掉
+                · 負數一律「−1,900」（不是連字號 -）：金額 `fmt`／`money`、數量 `fmtQty` 自己會處理，頁面不要再寫
+                · 卡片標題一律「修改＋名稱」（修改品項、修改費用），不寫「修改這個…」；列上的單價寫「140／包」不帶 $；供應商是名字 ⇒ 深色
+                · 每月損益的損益表字比較大、表頭灰色，是 12-21 使用者選的，不要拿去跟預算表統一
               欄寬仍由每頁自己一個 class 給（表頭與列共用），新的格子種類或標記先加進 ListParts.jsx 再用
               🔴 **每張清單都要有欄名，寫在分組標題那一行**（12-21 使用者：「為什麼這邊沒項目小標」→「庫存總覽的標題比較舒服」）：
                 `<GroupHead cls cols total span>` —— 組名＋數量、欄名、最右欄名後面接小計（例：金額 $80,546）全在同一行。
