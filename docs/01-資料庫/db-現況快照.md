@@ -1,5 +1,11 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-22 增補 348（歸檔 `現金與銀行`）
+> **基準：`sql/applied/` 有 681 個檔案**。驗證 6/6 ＋ 行為 10/10（`sql/checks/2026-12-22_驗現金與銀行.sql`，回滾後三張表 0 列），提交後查過線上；`public` 表 134 張、函式 682 支。
+> · 新表 `cash_accounts`（`store_id` 空的＝總部）、`cash_balances`（主鍵 `account_id, on_date`，一天一筆，刪帳戶時一起刪）、`cash_plans`（預計的收支，負的＝要付；`every` 空的或 `month`）；`orgs.cash_floor` ＝ 安全存量，0＝沒設。三張 RLS 開、0 policy。**不進損益**。
+> · 🔴 `_cash_events(p_org, p_upto)` 是「接下來要付什麼」唯一一份，前端叫不到：廠商帳單（過期算今天）、每月固定（跟 `_fin_carry` 同一套日期）、訂閱、薪水（`c_payday` ＝ 7，付上個月的）、勞健保（下個月底）、其他費用與營收（近 3 個完整月份平均，一週一筆）、自己加的。新增一種固定來源時，要同時從「其他費用」的平均裡扣掉，不然會算兩次。
+> · 新函式 `admin_cash_tx`／`admin_cash_account_save_tx`／`admin_cash_account_delete_tx`／`admin_cash_update_tx`／`admin_cash_plan_save_tx`／`admin_cash_plan_delete_tx`／`admin_cash_floor_tx`：`can('finance.read／write')`、只給 authenticated。
+
 > ### 🆕 2026-12-22 增補 347（歸檔 `掃發票帶入_品名與統編對照`）
 > **基準：`sql/applied/` 有 680 個檔案**。驗證 5/5 ＋ 行為 8/8（`sql/checks/2026-12-22_驗掃發票帶入.sql`，回滾後查過兩張表 0 列、沒有測試進貨單），提交後查過線上；`public` 表 131 張、函式 674 支。
 > · 新表 `inv_vendor_names`（哪一家供應商的發票上寫什麼 → 哪個 `inv_items`；`per` ＝ 發票上 1 個等於幾個品項單位；`(supplier_id, src_text)` 唯一）、`inv_vendor_bans`（賣方統編 → 供應商，`(org_id, ban)` 唯一；連鎖店分店統編不同，所以不只看 `inv_suppliers.tax_id`）。兩張 RLS 開、0 policy。
