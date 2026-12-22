@@ -1,5 +1,12 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-22 增補 346（歸檔 `合約與到期`）
+> **基準：`sql/applied/` 有 679 個檔案**。驗證 6/6 ＋ 行為 13/13（`sql/checks/2026-12-22_驗合約與到期.sql`，回滾後查過三張表 0 列），提交後查過線上；`public` 表 129 張、函式 671 支。
+> · 新表 `contracts`（店租約、保險、加盟、證照、電信、其他；`store_id` 空的＝總部；軟刪除）、`contract_terms`（續約前的每一期）、`contract_files`（檔案在 `asset-files`）。三張 RLS 開、0 policy、前端不能直接碰。**不記帳**，損益不讀它。
+> · 🔴 `contracts.due_on` 是資料庫自己算的欄位（`end_on - coalesce(notice_days, 0)`）：「哪天之前要處理」只有這一個答案，合約頁與首頁都讀它。
+> · 新函式 `admin_contracts_tx`／`admin_contract_save_tx`／`admin_contract_renew_tx`／`admin_contract_delete_tx`／`admin_contract_file_add_tx`／`admin_contract_file_delete_tx`：`can('finance.read／write')`、只給 authenticated。
+> · `_asset_file_ok` 多認 `<機構>/contracts/<合約>/<檔名>`（刻意不看合約有沒有刪除：刪掉合約之後前端才來刪檔案）；`admin_home_tx` 的 `todo` 多 `contracts`：`{ n, late, first, first_on }`，過期或 60 天內要處理的。兩支簽名不變。
+
 > ### 🆕 2026-12-22 增補 345（歸檔 `串接服務加叫貨小幫手額度`）
 > **基準：`sql/applied/` 有 678 個檔案**。驗證 6/6，提交後查過線上（兩列、限制 1 或 2、串接服務 7 列）。
 > · `line_quota_status` 的 CHECK 從 `id = 1` 放寬成 `id in (1, 2)`：1 ＝ MIGI 咪吉麻將（客人用），2 ＝ 叫貨小幫手。`line_quota_due_tx`／`line_quota_report_tx` 照舊只認 1。
