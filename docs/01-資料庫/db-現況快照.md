@@ -1,5 +1,10 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-24 增補 401（歸檔 `600點以上傳LINE`）
+> **基準：`sql/applied/` 有 734 個檔案、public 函式 745 支**（＋1）、表 149。驗證 ①–④ 與行為 5/5 全過，提交後查過線上。
+> · `orgs.wallet_line_limit`（600，null ＝ 都不傳）：一次用點數（或總部扣點）到這個數字，除了 App 通知再排一則 LINE。
+> · 新函式 `_push_point_flex`（卡片，前端叫不到）；改到 `_push_enqueue`（`point_spend` 看門檻）、`_push_messages`、`admin_wallet_save_limits_tx`（鍵 `line`）、`admin_wallets_tx`（多回 `line_limit`）。寄送程式 `line-push` 沒動。
+
 > ### 🆕 2026-12-24 增補 400（歸檔 `每次用點數留一則通知`）
 > **基準：`sql/applied/` 有 733 個檔案、public 函式 744 支**（＋1 −1）、表 149。驗證 ①–④ 與行為 6/6 全過，提交後查過線上。
 > · 觸發器 `trg_wallet_txn_notify`（`wallet_txns` 新增後、金額為負）→ `_wallet_spend_notify`（前端叫不到）：結帳用點數、總部扣點各留一則 `app_notifications`，種類 `point_spend`；通知寫不進去不擋結帳，記 `app_events` 的 `wallet_error`。
