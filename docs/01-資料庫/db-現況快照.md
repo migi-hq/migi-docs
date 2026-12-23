@@ -1,5 +1,11 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-23 增補 384（歸檔 `費用名稱跟著品項走`）
+> **基準：`sql/applied/` 有 717 個檔案、public 函式 688 支**。驗證 5/5，提交後查過線上（名稱對不上 0 筆、費用總額沒變）。
+> · 新函式 `_inv_entry_name(費用)`（進貨單來的費用名稱怎麼組，只有這一份；前端叫不到）、`_inv_item_rename_sync()` ＋ 觸發器 `trg_inv_items_rename_sync`（品項改名或改單位 ⇒ 進貨明細與費用名稱一起改）；索引 `ix_inv_receipt_lines_fin_entry`。
+> · `admin_fin_save_entry_tx`：進貨單來的費用名稱有改就擋（`name_locked`），只有「一行、沒有品項」的可以改，明細跟著改；`admin_fin_range_tx` 的 receipt 多回 `name_lock`。
+> · 資料：「鑰匙圈」→「MAYU 鑰匙圈 1,000 個」；兩筆「衛生紙（包數不明）、擦手紙 1 串」的括號搬到備註。
+
 > ### 🆕 2026-12-23 增補 383（歸檔 `開店投資也有備註與兩筆更正`）
 > **基準：`sql/applied/` 有 716 個檔案、public 函式 686 支**。驗證全過，提交後查過線上。
 > · 開店投資 20 筆名稱的括號搬到 `fin_entries.memo`（兩組用「；」接）；`admin_fin_month_tx`（開店投資）、`admin_fin_assets_tx` 多回 memo。2025/06/03 紙杯 50 個改旺來昌；會員卡 2024/12/28 是 1,000 張。
