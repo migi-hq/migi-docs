@@ -13,8 +13,8 @@
    staff_insurance   勞保、就保、職災、健保、勞退各一列：有沒有保、投保薪資、加保日、退保日
    staff_changes     轉店、換角色的紀錄（觸發器自己寫）
    staff_files       契約、證件的檔案（檔案在不公開的 asset-files，路徑 <機構>/hr/<店員>/<檔名>）
-   hr_check_items    到職、離職清單有哪些項目
-   staff_checks      某位店員哪幾項做完了
+   hr_check_items    到職、新人訓練、離職要做的事有哪些項目；auto_key 有值的由系統自己判斷做完了沒
+   staff_checks      系統看不出來的那幾項（交付鑰匙、訓練…）誰按了「做完了」
    staff_hr_audit    修改紀錄（觸發器自己寫，前端不能改）
    min_wages         基本工資，每年一列
 
@@ -22,6 +22,8 @@
       表裡只有密文與遮住中間的樣子；要看全部走 admin_hr_reveal_tx，每看一次記一次
    🔴 還沒註冊會員的人也能先建檔（staff.member_id 是空的 ⇒ 登不進 POS 與後台），之後再綁
    🔴 離職＝停用不刪除：staff.deleted_at 有值、staff_hr.left_on 記離職日；人事資料卡照樣查得到
+   🔴「這個人還要做的事」只有一個答案：_staff_todos()。清單上的件數、資料卡上的那一張都讀它；
+      綁 LINE、登入過、資料填齊、薪資、保險、契約、同意書、退保 —— 系統看得出來的不用人勾，也不給勾
    · 權限碼 hr.read／hr.write：can() 沒有特別列的碼一律是總部與執行長，所以店長看不到
    · 九張表 RLS 開、0 policy；函式只給登入的人
    · _asset_file_ok 照 12-22 線上那一版整支重建，只多 hr 那一條
@@ -181,7 +183,8 @@ comment on table public.staff_files is '店員的契約與證件；檔案本身�
 create table public.hr_check_items (
   id         uuid primary key default gen_random_uuid(),
   org_id     uuid not null references public.orgs(id),
-  flow       text not null check (flow in ('onboard', 'offboard')),
+  flow       text not null check (flow in ('onboard', 'training', 'offboard')),
+  auto_key   text check (auto_key in ('link', 'card', 'wage', 'ins', 'contract', 'consent', 'login', 'ins_end')),
   label      text not null check (char_length(label) between 1 and 40),
   hint       text check (char_length(hint) <= 100),
   sort       int  not null default 0,
@@ -189,7 +192,9 @@ create table public.hr_check_items (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
-comment on table public.hr_check_items is '到職（onboard）與離職（offboard）清單有哪些項目；用過的項目停用不刪';
+create unique index uq_hr_check_items_auto on public.hr_check_items (org_id, auto_key) where auto_key is not null;
+comment on table  public.hr_check_items is '到職（onboard）、新人訓練（training）、離職（offboard）要做的事；用過的項目停用不刪';
+comment on column public.hr_check_items.auto_key is '有值＝系統自己判斷做完了沒（_staff_todos），不能手動打勾；空的＝人按「做完了」';
 
 create table public.staff_checks (
   staff_id   uuid not null references public.staff(id),
@@ -240,31 +245,32 @@ alter table public.min_wages       enable row level security;
 revoke all on public.staff_hr, public.staff_wages, public.staff_insurance, public.staff_changes, public.staff_files,
   public.hr_check_items, public.staff_checks, public.staff_hr_audit, public.min_wages from public, anon, authenticated;
 
-/* 到職、離職清單的預設項目（之後在後台可以改） */
-insert into public.hr_check_items (org_id, flow, label, hint, sort)
-select o.id, v.flow, v.label, v.hint, v.sort
+/* 預設項目。auto_key 有值的系統自己判斷 */
+insert into public.hr_check_items (org_id, flow, auto_key, label, hint, sort)
+select o.id, v.flow, v.auto_key, v.label, v.hint, v.sort
   from public.orgs o
  cross join (values
-   ('onboard', '用自己的 LINE 註冊會員，並綁到這張資料卡', '綁了才能登入 POS', 10),
-   ('onboard', '人事資料填齊', '到職日、身分證字號、住址、緊急聯絡人、銀行帳號', 20),
-   ('onboard', '簽勞動契約', '簽好拍照上傳到文件', 30),
-   ('onboard', '簽個資同意書', null, 40),
-   ('onboard', '職災保險加保', '到職當天就要保', 50),
-   ('onboard', '就業保險加保', null, 60),
-   ('onboard', '勞保、健保加保或確認在別處投保', null, 70),
-   ('onboard', '勞退開始提繳', '公司至少提繳 6%', 80),
-   ('onboard', '用自己的 LINE 登入 POS 成功', null, 90),
-   ('onboard', '交付鑰匙與物品', null, 100),
-   ('offboard', '結清薪資與獎金', null, 10),
-   ('offboard', '結清沒休完的特休', null, 20),
-   ('offboard', '收回鑰匙與物品', null, 30),
-   ('offboard', '勞保、就保、職災、健保退保', null, 40),
-   ('offboard', '勞退停止提繳', null, 50),
-   ('offboard', '移出店裡的 LINE 群組', null, 60),
-   ('offboard', '發服務證明', '本人要求時要給', 70)
- ) as v(flow, label, hint, sort)
+   ('onboard',  'link',     '用自己的 LINE 註冊並綁定', '綁了才能登入 POS', 10),
+   ('onboard',  'card',     '資料填齊', null, 20),
+   ('onboard',  'wage',     '登記薪資', null, 30),
+   ('onboard',  'ins',      '登記保險', '職災保險到職當天就要保', 40),
+   ('onboard',  'contract', '勞動契約', '簽好拍照上傳', 50),
+   ('onboard',  'consent',  '個資同意書', '簽好拍照上傳', 60),
+   ('onboard',  'login',    '用自己的 LINE 登入過 POS', null, 70),
+   ('onboard',  null,       '交付鑰匙與物品', null, 80),
+   ('training', null,       '開桌與結帳', null, 10),
+   ('training', null,       '配桌、換桌、收桌', null, 20),
+   ('training', null,       '智慧計分板與教學模式', null, 30),
+   ('training', null,       '加購與儲值', null, 40),
+   ('training', null,       '客訴處理與嚴禁賭博的說法', null, 50),
+   ('training', null,       '自己顧一班', null, 60),
+   ('offboard', null,       '結清薪資與獎金', null, 10),
+   ('offboard', null,       '結清沒休完的特休', null, 20),
+   ('offboard', 'ins_end',  '退保', '在店裡保的每一種都填退保日', 30),
+   ('offboard', null,       '收回鑰匙與物品', null, 40),
+   ('offboard', null,       '移出店裡的 LINE 群組', null, 50)
+ ) as v(flow, auto_key, label, hint, sort)
  where o.deleted_at is null;
-
 
 /* ── 某一天的薪資 ── */
 create or replace function public._staff_wage_on(p_staff uuid, p_day date)
@@ -275,6 +281,62 @@ as $function$
     from staff_wages w
    where w.staff_id = p_staff and w.deleted_at is null and w.effective_on <= p_day
    order by w.effective_on desc limit 1
+$function$;
+
+/* ── 這個人還要做的事 ──
+   在職：到職＋新人訓練＋60 天內到期的文件＋超過 30 天沒登入（離職沒人收回登入，只有這裡看得出來）；離職：離職要做的事。
+   要人按的那幾項（交付鑰匙、新人訓練）只列給到職 90 天內的人：做了一年的老店員不用補勾；總部與執行長不列訓練。
+   key 有值＝系統判斷的（前端照它決定「去辦」跳到哪裡）；lack＝資料缺哪幾格；left＝保險還有幾種 */
+create or replace function public._staff_todos(p_staff uuid)
+ returns jsonb language sql stable security definer set search_path to 'public'
+as $function$
+  with p as (
+    select s.id, s.org_id, (s.deleted_at is not null) as gone,
+           (h.hired_on >= (now() at time zone 'Asia/Taipei')::date - 90) as fresh, (s.role in ('owner', 'hq')) as hq,
+           (s.member_id is not null and m.line_user_id is not null) as linked,
+           (select u.last_sign_in_at from auth.users u where u.id = s.auth_uid) as last_in,
+           array_remove(array[
+             case when h.hired_on is null then '到職日' end, case when h.employment is null then '正職或兼職' end,
+             case when h.gender is null then '性別' end, case when h.birthday is null then '生日' end,
+             case when h.id_no_enc is null then '身分證字號' end, case when h.address is null then '住址' end,
+             case when h.emergency_name is null or h.emergency_phone is null then '緊急聯絡人' end,
+             case when h.bank_account_enc is null then '薪資帳戶' end], null) as lack,
+           exists (select 1 from staff_wages w where w.staff_id = s.id and w.deleted_at is null) as paid,
+           5 - (select count(*) from staff_insurance i where i.staff_id = s.id and i.status <> 'unknown') as ins_left,
+           (select count(*) from staff_insurance i where i.staff_id = s.id and i.status = 'insured' and i.end_on is null) as ins_on
+      from staff s
+      left join members m  on m.id = s.member_id and m.deleted_at is null
+      left join staff_hr h on h.staff_id = s.id
+     where s.id = p_staff
+  ), x as (
+    select case i.flow when 'onboard' then 1 when 'training' then 2 else 4 end as g, i.sort, i.id::text as id, i.flow, i.auto_key as key, i.label, i.hint,
+           case i.auto_key
+             when 'link' then p.linked            when 'login' then p.last_in is not null
+             when 'card' then cardinality(p.lack) = 0
+             when 'wage' then p.paid              when 'ins' then p.ins_left = 0
+             when 'contract' then exists (select 1 from staff_files f where f.staff_id = p.id and f.kind = 'contract' and f.deleted_at is null)
+             when 'consent'  then exists (select 1 from staff_files f where f.staff_id = p.id and f.kind = 'consent' and f.deleted_at is null)
+             when 'ins_end'  then p.ins_on = 0
+             else c.item_id is not null end as done,
+           c.done_at as at, b.name as by,
+           case when i.auto_key = 'card' then to_jsonb(p.lack) end as lack,
+           case i.auto_key when 'ins' then p.ins_left when 'ins_end' then p.ins_on end as "left",
+           null::date as expires_on, null::text as file_kind
+      from p
+      join hr_check_items i on i.org_id = p.org_id and (i.flow = 'offboard') = p.gone
+      left join staff_checks c on c.staff_id = p.id and c.item_id = i.id
+      left join staff b on b.id = c.done_by_staff_id
+     where c.item_id is not null
+        or (i.is_active and (i.flow = 'offboard' or i.auto_key is not null or (coalesce(p.fresh, false) and not (i.flow = 'training' and p.hq))))
+    union all
+    select 3, 0, f.id::text, 'expire', 'file', f.name, null, false, null, null, null, null, f.expires_on, f.kind
+      from p join staff_files f on f.staff_id = p.id and f.deleted_at is null
+     where not p.gone and f.expires_on <= (now() at time zone 'Asia/Taipei')::date + 60
+    union all
+    select 3, 1, 'stale', 'check', 'stale', '超過 30 天沒登入，確認是不是離職了', null, false, null, null, null, null, null, null
+      from p where not p.gone and p.last_in < now() - interval '30 days'
+  )
+  select coalesce(jsonb_agg(jsonb_strip_nulls(to_jsonb(x) - 'g' - 'sort') order by x.g, x.sort, x.expires_on, x.label), '[]'::jsonb) from x
 $function$;
 
 /* ── 修改紀錄：六張表共用一支觸發器 ── */
@@ -316,7 +378,7 @@ begin
   end if;
   return null;
 end $function$;
-revoke execute on function public._staff_hr_audit(), public._staff_wage_on(uuid, date) from public, anon, authenticated;
+revoke execute on function public._staff_hr_audit(), public._staff_wage_on(uuid, date), public._staff_todos(uuid) from public, anon, authenticated;
 
 create trigger trg_staff_audit           after insert or update           on public.staff           for each row execute function public._staff_hr_audit();
 create trigger trg_staff_hr_audit        after insert or update or delete on public.staff_hr        for each row execute function public._staff_hr_audit();
@@ -326,7 +388,7 @@ create trigger trg_staff_files_audit     after insert or update or delete on pub
 create trigger trg_staff_checks_audit    after insert or update or delete on public.staff_checks    for each row execute function public._staff_hr_audit();
 
 
-/* ── 清單：所有店員（含已離職），加上時薪、投保、資料缺幾項 ── */
+/* ── 清單：所有店員（含已離職），加上薪資與「還要做的事」幾件 ── */
 create or replace function public.admin_hr_staff_tx()
  returns jsonb language plpgsql stable security definer set search_path to 'public'
 as $function$
@@ -347,8 +409,8 @@ begin
                 then jsonb_build_object('effective_on', v_min.effective_on, 'hourly', v_min.hourly, 'monthly', v_min.monthly) end,
     'next_min', case when v_next.effective_on is not null
                 then jsonb_build_object('effective_on', v_next.effective_on, 'hourly', v_next.hourly, 'monthly', v_next.monthly, 'note', v_next.note) end,
-    'check_items', (select coalesce(jsonb_agg(jsonb_build_object('id', i.id, 'flow', i.flow, 'label', i.label, 'hint', i.hint, 'sort', i.sort, 'active', i.is_active)
-                                              order by i.flow desc, i.sort, i.label), '[]'::jsonb)
+    'check_items', (select coalesce(jsonb_agg(jsonb_build_object('id', i.id, 'flow', i.flow, 'label', i.label, 'hint', i.hint, 'sort', i.sort, 'active', i.is_active, 'auto', i.auto_key is not null)
+                                              order by i.flow, i.sort, i.label), '[]'::jsonb)
                       from hr_check_items i where i.org_id = v_org),
     'rows', coalesce((
       select jsonb_agg(to_jsonb(x) order by x.gone, x.role_sort, x.name)
@@ -361,16 +423,10 @@ begin
                  (s.member_id is null and s.auth_uid is not null) as sys,   -- 用 Email 登入的系統帳號，不是一個要建人事資料的人
                  h.employment, h.hired_on, h.left_on, h.leave_reason,
                  w.pay_type, w.amount as wage, w.effective_on as wage_on,
-                 coalesce(w.pay_type = 'hourly' and w.amount < v_min.hourly, false) as below_min,
-                 coalesce(wn.pay_type = 'hourly' and wn.amount < v_next.hourly, false) as below_next,
-                 ins.insured, 5 - ins.known as ins_unknown,
-                 (select count(*) from staff_files f where f.staff_id = s.id and f.deleted_at is null) as files,
-                 (select count(*) from staff_checks c join hr_check_items i on i.id = c.item_id
-                   where c.staff_id = s.id and i.flow = 'onboard' and i.is_active) as onboard_done,
-                 (select count(*) from staff_checks c join hr_check_items i on i.id = c.item_id
-                   where c.staff_id = s.id and i.flow = 'offboard' and i.is_active) as offboard_done,
-                 ( (h.hired_on is null)::int + (h.employment is null)::int + (h.birthday is null)::int + (h.gender is null)::int
-                 + (h.id_no_enc is null)::int + (h.address is null)::int + (h.emergency_name is null)::int + (w.amount is null)::int ) as missing,
+                 (s.deleted_at is null and coalesce(w.pay_type = 'hourly' and w.amount < v_min.hourly, false)) as below_min,
+                 (s.deleted_at is null and coalesce(wn.pay_type = 'hourly' and wn.amount < v_next.hourly, false)) as below_next,
+                 case when s.member_id is null and s.auth_uid is not null then 0
+                      else (select count(*) from jsonb_array_elements(public._staff_todos(s.id)) t where not (t->>'done')::boolean) end as todo,
                  case s.role when 'owner' then 1 when 'hq' then 2 when 'manager' then 3 else 4 end as role_sort
             from staff s
             left join members m  on m.id = s.member_id and m.deleted_at is null
@@ -378,9 +434,6 @@ begin
             left join staff_hr h on h.staff_id = s.id
             left join lateral public._staff_wage_on(s.id, v_today) w on true
             left join lateral public._staff_wage_on(s.id, v_next.effective_on) wn on true
-            left join lateral (select count(*) filter (where i.status = 'insured') as insured,
-                                      count(*) filter (where i.status <> 'unknown') as known
-                                 from staff_insurance i where i.staff_id = s.id) ins on true
            where s.org_id = v_org
         ) x), '[]'::jsonb));
 end $function$;
@@ -437,9 +490,7 @@ begin
                                         order by f.created_at desc), '[]'::jsonb)
                 from staff_files f left join staff b on b.id = f.created_by_staff_id
                where f.staff_id = p_staff and f.deleted_at is null),
-    'checks', (select coalesce(jsonb_agg(jsonb_build_object('item_id', c.item_id, 'done_at', c.done_at, 'by', b.name, 'note', c.note)), '[]'::jsonb)
-                 from staff_checks c left join staff b on b.id = c.done_by_staff_id
-                where c.staff_id = p_staff),
+    'todos', public._staff_todos(p_staff),
     'audit', (select coalesce(jsonb_agg(to_jsonb(a) order by a.at desc, a.id desc), '[]'::jsonb)
                 from (select u.id, u.at, b.name as by, u.tbl, u.action, u.field, u.old_value, u.new_value
                         from staff_hr_audit u left join staff b on b.id = u.by_staff_id
@@ -511,7 +562,7 @@ begin
 end $function$;
 
 /* ── 存人事資料卡 ──
-   p_data 有 id_no／bank_account 這個鍵才動那一格（空字串＝清掉）；沒有這個鍵＝不動。其他欄位整張表單一起存 */
+   只動有送來的欄位：有這個鍵才改（空字串＝清掉），沒有這個鍵＝不動。畫面是一區一區改，不會把別區洗掉 */
 create or replace function public.admin_hr_save_tx(p_staff uuid, p_data jsonb)
  returns jsonb language plpgsql security definer set search_path to 'public'
 as $function$
@@ -527,12 +578,18 @@ declare
   v_idno  text := upper(regexp_replace(coalesce(p_data->>'id_no', ''), '\s', '', 'g'));
   v_acct  text := regexp_replace(coalesce(p_data->>'bank_account', ''), '[\s-]', '', 'g');
   v_left  date;
+  v_old   record;
 begin
   if not coalesce(public.can('hr.write'), false) then
     return jsonb_build_object('ok', false, 'reason', 'forbidden', 'message', '只有總部與執行長可以改人事資料');
   end if;
   if not exists (select 1 from staff where id = p_staff and org_id = v_org) then
     return jsonb_build_object('ok', false, 'reason', 'not_found', 'message', '找不到這位店員，請重新整理'); end if;
+  -- 沒送的日期拿現在存的來一起檢查（只改到職日時，也要跟生日、離職日對得上）
+  select hired_on, birthday, left_on into v_old from staff_hr where staff_id = p_staff;
+  if not p_data ? 'hired_on' then v_hired := v_old.hired_on; end if;
+  if not p_data ? 'birthday' then v_birth := v_old.birthday; end if;
+  v_left := v_old.left_on;
   if v_emp is not null and v_emp not in ('part_time', 'full_time') then
     return jsonb_build_object('ok', false, 'reason', 'bad_employment', 'message', '請選正職或兼職'); end if;
   if v_gen is not null and v_gen not in ('M', 'F', 'X') then
@@ -543,7 +600,6 @@ begin
     return jsonb_build_object('ok', false, 'reason', 'bad_birthday', 'message', '生日不對，請再看一次'); end if;
   if v_birth is not null and v_hired is not null and v_hired < v_birth + interval '15 years' then
     return jsonb_build_object('ok', false, 'reason', 'too_young', 'message', '到職那天還沒滿 15 歲，生日或到職日請再看一次'); end if;
-  select left_on into v_left from staff_hr where staff_id = p_staff;
   if v_left is not null and v_hired is not null and v_hired > v_left then
     return jsonb_build_object('ok', false, 'reason', 'bad_dates', 'message', '到職日不能晚於離職日'); end if;
   if p_data ? 'id_no' and v_idno <> '' and v_idno !~ '^[A-Z][A-Z0-9][0-9]{8}$' then
@@ -555,18 +611,21 @@ begin
   values (p_staff, v_org, v_me, v_me) on conflict (staff_id) do nothing;
 
   update staff_hr set
-         employment = v_emp, hired_on = v_hired, gender = v_gen, birthday = v_birth, education = v_edu,
-         domicile = left(nullif(btrim(p_data->>'domicile'), ''), 100),
-         address  = left(nullif(btrim(p_data->>'address'), ''), 120),
-         phone    = left(nullif(btrim(p_data->>'phone'), ''), 20),
-         email    = left(nullif(btrim(p_data->>'email'), ''), 80),
-         emergency_name     = left(nullif(btrim(p_data->>'emergency_name'), ''), 30),
-         emergency_relation = left(nullif(btrim(p_data->>'emergency_relation'), ''), 20),
-         emergency_phone    = left(nullif(btrim(p_data->>'emergency_phone'), ''), 20),
-         bank_name   = left(nullif(btrim(p_data->>'bank_name'), ''), 40),
-         bank_branch = left(nullif(btrim(p_data->>'bank_branch'), ''), 40),
-         bank_holder = left(nullif(btrim(p_data->>'bank_holder'), ''), 30),
-         note        = left(nullif(btrim(p_data->>'note'), ''), 300),
+         employment = case when p_data ? 'employment' then v_emp else employment end,
+         gender     = case when p_data ? 'gender' then v_gen else gender end,
+         education  = case when p_data ? 'education' then v_edu else education end,
+         hired_on = v_hired, birthday = v_birth,
+         domicile           = case when p_data ? 'domicile' then left(nullif(btrim(p_data->>'domicile'), ''), 100) else domicile end,
+         address            = case when p_data ? 'address' then left(nullif(btrim(p_data->>'address'), ''), 120) else address end,
+         phone              = case when p_data ? 'phone' then left(nullif(btrim(p_data->>'phone'), ''), 20) else phone end,
+         email              = case when p_data ? 'email' then left(nullif(btrim(p_data->>'email'), ''), 80) else email end,
+         emergency_name     = case when p_data ? 'emergency_name' then left(nullif(btrim(p_data->>'emergency_name'), ''), 30) else emergency_name end,
+         emergency_relation = case when p_data ? 'emergency_relation' then left(nullif(btrim(p_data->>'emergency_relation'), ''), 20) else emergency_relation end,
+         emergency_phone    = case when p_data ? 'emergency_phone' then left(nullif(btrim(p_data->>'emergency_phone'), ''), 20) else emergency_phone end,
+         bank_name          = case when p_data ? 'bank_name' then left(nullif(btrim(p_data->>'bank_name'), ''), 40) else bank_name end,
+         bank_branch        = case when p_data ? 'bank_branch' then left(nullif(btrim(p_data->>'bank_branch'), ''), 40) else bank_branch end,
+         bank_holder        = case when p_data ? 'bank_holder' then left(nullif(btrim(p_data->>'bank_holder'), ''), 30) else bank_holder end,
+         note               = case when p_data ? 'note' then left(nullif(btrim(p_data->>'note'), ''), 300) else note end,
          id_no_enc  = case when p_data ? 'id_no' then public._hr_enc(v_idno) else id_no_enc end,
          id_no_mask = case when p_data ? 'id_no' then public._hr_mask(v_idno, 3, 3) else id_no_mask end,
          bank_account_enc  = case when p_data ? 'bank_account' then public._hr_enc(v_acct) else bank_account_enc end,
@@ -781,7 +840,7 @@ begin
   return jsonb_build_object('ok', true, 'path', v_path);
 end $function$;
 
-/* ── 到職、離職清單：打勾或取消 ── */
+/* ── 系統看不出來的那幾項：按「做完了」或取消 ── */
 create or replace function public.admin_hr_check_set_tx(p_staff uuid, p_item uuid, p_done boolean, p_note text default null)
  returns jsonb language plpgsql security definer set search_path to 'public'
 as $function$
@@ -793,6 +852,8 @@ begin
   if not exists (select 1 from staff where id = p_staff and org_id = v_org)
      or not exists (select 1 from hr_check_items where id = p_item and org_id = v_org) then
     return jsonb_build_object('ok', false, 'reason', 'not_found', 'message', '找不到這一項，請重新整理'); end if;
+  if exists (select 1 from hr_check_items where id = p_item and auto_key is not null) then
+    return jsonb_build_object('ok', false, 'reason', 'auto', 'message', '這一項系統自己會判斷，辦好就會變成做完'); end if;
   if coalesce(p_done, false) then
     insert into staff_checks (staff_id, item_id, org_id, done_by_staff_id, note)
     values (p_staff, p_item, v_org, v_me, left(nullif(btrim(p_note), ''), 100))
@@ -819,8 +880,8 @@ begin
   if v_label = '' or char_length(v_label) > 40 then
     return jsonb_build_object('ok', false, 'reason', 'bad_label', 'message', '項目名稱要填，最多 40 個字'); end if;
   if p_id is null then
-    if v_flow is null or v_flow not in ('onboard', 'offboard') then
-      return jsonb_build_object('ok', false, 'reason', 'bad_flow', 'message', '請選到職或離職'); end if;
+    if v_flow is null or v_flow not in ('onboard', 'training', 'offboard') then
+      return jsonb_build_object('ok', false, 'reason', 'bad_flow', 'message', '請選到職、新人訓練或離職'); end if;
     insert into hr_check_items (org_id, flow, label, hint, sort, is_active)
     values (v_org, v_flow, v_label, left(nullif(btrim(p_data->>'hint'), ''), 100), coalesce(nullif(p_data->>'sort', '')::int, 999), coalesce((p_data->>'active')::boolean, true))
     returning id into v_id;
@@ -969,9 +1030,9 @@ select
   (select case when count(*) = 16 and bool_and(p.prosecdef) and bool_and(has_function_privilege('authenticated', p.oid, 'execute')) and not bool_or(has_function_privilege('anon', p.oid, 'execute'))
                then '✅' else '🔴' end || ' ③ 十六支函式：登入的人叫得動、沒登入叫不動（' || count(*) || ' 支）'
      from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname like 'admin\_hr\_%') || E'\n' ||
-  (select case when count(*) = 6 and not bool_or(has_function_privilege('authenticated', p.oid, 'execute')) and not bool_or(has_function_privilege('anon', p.oid, 'execute'))
-               then '✅' else '🔴' end || ' ④ 加密、遮罩、修改紀錄那六支前端叫不動（' || count(*) || ' 支）'
-     from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('_hr_key', '_hr_enc', '_hr_dec', '_hr_mask', '_staff_hr_audit', '_staff_wage_on')) || E'\n' ||
+  (select case when count(*) = 7 and not bool_or(has_function_privilege('authenticated', p.oid, 'execute')) and not bool_or(has_function_privilege('anon', p.oid, 'execute'))
+               then '✅' else '🔴' end || ' ④ 加密、遮罩、修改紀錄、還要做的事那七支前端叫不動（' || count(*) || ' 支）'
+     from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('_hr_key', '_hr_enc', '_hr_dec', '_hr_mask', '_staff_hr_audit', '_staff_wage_on', '_staff_todos')) || E'\n' ||
   case when (select count(*) from vault.secrets where name = 'hr_field_key') = 1
         and public._hr_dec(public._hr_enc(' A123456789 ')) = 'A123456789'
         and public._hr_enc('A123456789') is distinct from public._hr_enc('A123456789')
@@ -987,11 +1048,13 @@ select
         and pg_get_functiondef('public._asset_file_ok'::regproc) ~ 'public\.sub_charges'
         and pg_get_functiondef('public._asset_file_ok'::regproc) ~ '_asset_scan_ok'
        then '✅' else '🔴' end || ' ⑦ 檔案空間多了人事文件，原本的財產、訂閱、合約都還在' || E'\n' ||
-  case when (select count(*) from hr_check_items where flow = 'onboard') = 10 * (select count(*) from orgs where deleted_at is null)
-        and (select count(*) from hr_check_items where flow = 'offboard') = 7 * (select count(*) from orgs where deleted_at is null)
+  case when (select count(*) from hr_check_items where flow = 'onboard') = 8 * (select count(*) from orgs where deleted_at is null)
+        and (select count(*) from hr_check_items where flow = 'training') = 6 * (select count(*) from orgs where deleted_at is null)
+        and (select count(*) from hr_check_items where auto_key is not null) = 8 * (select count(*) from orgs where deleted_at is null)
+        and (select count(*) from hr_check_items where flow = 'offboard') = 5 * (select count(*) from orgs where deleted_at is null)
         and (select hourly from min_wages where effective_on = '2026-01-01') = 196
         and (select hourly from min_wages where effective_on = '2027-01-01') = 205
-       then '✅' else '🔴' end || ' ⑧ 到職 10 項、離職 7 項、基本工資兩年都放好了' || E'\n' ||
+       then '✅' else '🔴' end || ' ⑧ 到職 8 項、訓練 6 項、離職 5 項（其中 8 項系統自己判斷）、基本工資兩年都放好了' || E'\n' ||
   case when (select count(*) from staff_hr) = 0 and (select count(*) from staff_hr_audit) = 0
        then '✅' else '🔴' end || ' ⑨ 還沒有任何人事資料（這一份只建空的表，資料在後台填）'
   as "驗證";

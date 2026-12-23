@@ -9,7 +9,7 @@ declare
   v_msg text := '';
   v_today date := (now() at time zone 'Asia/Taipei')::date;
   v_store uuid := '22222222-2222-2222-2222-222222222222';   -- MAYU 高雄自由店
-  v_org uuid; v_owner uuid; v_me uuid; v_guest uuid; v_mem uuid; v_r jsonb; v_a uuid; v_b uuid; v_item uuid; v_file uuid; v_path text; v_row jsonb; v_r2 jsonb; v_r3 jsonb;
+  v_org uuid; v_owner uuid; v_me uuid; v_guest uuid; v_mem uuid; v_r jsonb; v_a uuid; v_b uuid; v_item uuid; v_file uuid; v_path text; v_row jsonb; v_r2 jsonb; v_r3 jsonb; v_t jsonb; v_n int; v_n2 int;
   v_min int; v_next_day date; v_next int;
 begin
   select org_id into v_org from stores where id = v_store;
@@ -51,11 +51,12 @@ begin
   v_msg := v_msg || case when v_r->>'value' = 'A223456789' and v_r2->>'value' = '20681000123456' and v_r3->>'reason' = 'bad_field'
                           and (select count(*) from staff_hr_audit where staff_id = v_a and action = 'reveal') = 2 then '✅' else '🔴' end
         || ' ② 按了才看得到完整的，看一次記一次（2 次）' || E'\n';
-  -- 再存一次但不帶 id_no：原本的要留著；帶空字串：清掉
-  v_r := public.admin_hr_save_tx(v_a, jsonb_build_object('employment', 'part_time', 'hired_on', v_today - 10, 'gender', 'F', 'birthday', '2000-02-29', 'address', '改過的地址', 'emergency_name', '王媽媽'));
-  v_msg := v_msg || case when (select id_no_mask = 'A22****789' and address = '改過的地址' and bank_account_mask is not null from staff_hr where staff_id = v_a) then '✅' else '🔴' end
-        || ' ② 改別的欄位，字號與帳號不會被清掉' || E'\n';
-  v_r := public.admin_hr_save_tx(v_a, jsonb_build_object('employment', 'part_time', 'hired_on', v_today - 10, 'gender', 'F', 'birthday', '2000-02-29', 'address', '改過的地址', 'emergency_name', '王媽媽', 'bank_account', ''));
+  -- 只送地址：其他每一格都要留著；帶空字串：清掉
+  v_r := public.admin_hr_save_tx(v_a, jsonb_build_object('address', '改過的地址'));
+  v_msg := v_msg || case when (select id_no_mask = 'A22****789' and address = '改過的地址' and bank_account_mask is not null and employment = 'part_time' and gender = 'F'
+                                      and hired_on = v_today - 10 and birthday = '2000-02-29' and emergency_name = '王媽媽' and bank_name is not null from staff_hr where staff_id = v_a) then '✅' else '🔴' end
+        || ' ② 只改住址，其他每一格都不會被清掉' || E'\n';
+  v_r := public.admin_hr_save_tx(v_a, jsonb_build_object('bank_account', ''));
   v_msg := v_msg || case when (select bank_account_enc is null and bank_account_mask is null and id_no_enc is not null from staff_hr where staff_id = v_a) then '✅' else '🔴' end
         || ' ② 把帳號清空才會清掉' || E'\n';
 
@@ -65,6 +66,7 @@ begin
       and public.admin_hr_save_tx(v_a, '{"employment":"boss"}')->>'reason' = 'bad_employment'
       and public.admin_hr_save_tx(v_a, jsonb_build_object('birthday', v_today + 1))->>'reason' = 'bad_birthday'
       and public.admin_hr_save_tx(v_a, jsonb_build_object('birthday', v_today - 3650, 'hired_on', v_today))->>'reason' = 'too_young'
+      and public.admin_hr_save_tx(v_a, jsonb_build_object('hired_on', '2005-01-01'))->>'reason' = 'too_young'
       and public.admin_hr_save_tx(gen_random_uuid(), '{}')->>'reason' = 'not_found'
       then '✅' else '🔴' end || ' ③ 字號格式不對、帳號有英文、生日在未來、到職未滿 15 歲、找不到人都擋下' || E'\n';
 
@@ -80,10 +82,19 @@ begin
       and (select count(*) = 0 from public._staff_wage_on(v_a, v_today - 11))
       then '✅' else '🔴' end || ' ④ 登記時薪 ' || v_min || '；同一天第二筆擋下；到職前那天沒有薪資' || E'\n';
   select i into v_row from jsonb_array_elements(public.admin_hr_staff_tx()->'rows') i where i->>'staff_id' = v_a::text;
-  v_msg := v_msg || case when (v_row->>'wage')::int = v_min and not (v_row->>'below_min')::boolean and (v_row->>'missing')::int = 0
-                          and (v_row->>'ins_unknown')::int = 5 and not (v_row->>'gone')::boolean and not (v_row->>'sys')::boolean
+  v_msg := v_msg || case when (v_row->>'wage')::int = v_min and not (v_row->>'below_min')::boolean
+                          and not (v_row->>'gone')::boolean and not (v_row->>'sys')::boolean
                           and (v_next is null or (v_row->>'below_next')::boolean = (v_min < v_next)) then '✅' else '🔴' end
-        || ' ④ 清單：時薪 ' || (v_row->>'wage') || '、資料缺 ' || (v_row->>'missing') || ' 項、保險 5 種都還不知道、明年要不要調：' || (v_row->>'below_next') || E'\n';
+        || ' ④ 清單：時薪 ' || (v_row->>'wage') || '、還要做的事 ' || (v_row->>'todo') || ' 件、明年要不要調：' || (v_row->>'below_next') || E'\n';
+  -- 還要做的事：薪資登記了 ⇒ 那一項自己變成做完；帳號剛被清掉 ⇒ 資料只缺薪資帳戶；保險 5 種
+  v_t := public.admin_hr_card_tx(v_a)->'todos';
+  select count(*) into v_n from jsonb_array_elements(v_t) t where not (t->>'done')::boolean;
+  v_msg := v_msg || case when exists (select 1 from jsonb_array_elements(v_t) t where t->>'key' = 'wage' and (t->>'done')::boolean)
+      and exists (select 1 from jsonb_array_elements(v_t) t where t->>'key' = 'card' and not (t->>'done')::boolean and t->'lack' = '["薪資帳戶"]')
+      and exists (select 1 from jsonb_array_elements(v_t) t where t->>'key' = 'ins' and not (t->>'done')::boolean and (t->>'left')::int = 5)
+      and not exists (select 1 from jsonb_array_elements(v_t) t where t->>'flow' = 'offboard')
+      and v_n = (v_row->>'todo')::int then '✅' else '🔴' end
+        || ' ④ 還要做的事：薪資自己變成做完、資料只差薪資帳戶、保險 5 種；資料卡與清單的件數一樣（' || v_n || '）' || E'\n';
   if v_next is not null and v_min < v_next then
     v_msg := v_msg || case when public.admin_hr_wage_save_tx(v_a, jsonb_build_object('effective_on', v_next_day, 'pay_type', 'hourly', 'amount', v_next - 1))->>'reason' = 'below_min' then '✅' else '🔴' end
           || ' ④ ' || v_next_day || ' 起時薪低於 ' || v_next || ' 擋下' || E'\n';
@@ -107,12 +118,16 @@ begin
            jsonb_build_object('kind', 'accident', 'status', 'insured', 'insured_amount', 29500, 'start_on', v_today - 10),
            jsonb_build_object('kind', 'health', 'status', 'elsewhere', 'insured_amount', 11100, 'note', '跟著爸爸保'),
            jsonb_build_object('kind', 'pension', 'status', 'insured', 'insured_amount', 11100, 'start_on', v_today - 10)));
-  select i into v_row from jsonb_array_elements(public.admin_hr_staff_tx()->'rows') i where i->>'staff_id' = v_a::text;
-  v_msg := v_msg || case when (v_r->>'ok')::boolean and (v_row->>'insured')::int = 2 and (v_row->>'ins_unknown')::int = 2
+  select t into v_row from jsonb_array_elements(public._staff_todos(v_a)) t where t->>'key' = 'ins';
+  v_msg := v_msg || case when (v_r->>'ok')::boolean and (v_row->>'left')::int = 2 and not (v_row->>'done')::boolean
                           and (select employer_rate = 6 from staff_insurance where staff_id = v_a and kind = 'pension')
                           and (select insured_amount is null and note = '跟著爸爸保' from staff_insurance where staff_id = v_a and kind = 'health')
                           and jsonb_array_length(public.admin_hr_card_tx(v_a)->'insurance') = 5 then '✅' else '🔴' end
-        || ' ⑤ 存投保：在店裡保 2 種、還不知道 2 種；勞退沒填就是 6%；在別處保的不留投保薪資' || E'\n';
+        || ' ⑤ 存投保：登記了 3 種、還有 2 種；勞退沒填就是 6%；在別處保的不留投保薪資' || E'\n';
+  v_r := public.admin_hr_insurance_save_tx(v_a, '[{"kind":"labor","status":"none"},{"kind":"employment","status":"none"}]');
+  v_msg := v_msg || case when exists (select 1 from jsonb_array_elements(public._staff_todos(v_a)) t where t->>'key' = 'ins' and (t->>'done')::boolean)
+                          and (select count(*) from staff_insurance where staff_id = v_a and status <> 'unknown') = 5 then '✅' else '🔴' end
+        || ' ⑤ 剩下兩種分開存，前三種還在；五種都有答案，「登記保險」自己變成做完' || E'\n';
 
   -- ⑥ 綁會員
   v_r := public.admin_hr_link_member_tx(v_a, v_mem);
@@ -140,20 +155,39 @@ begin
                           and public.admin_hr_file_add_tx(v_a, v_path || '2', '{"kind":"selfie"}')->>'reason' = 'bad_kind'
                           and not public._asset_file_ok(v_org || '/hr/' || gen_random_uuid() || '/a.pdf', true) then '✅' else '🔴' end
         || ' ⑧ 附契約：執行長傳得上去、看得到；別人的路徑、不存在的人、種類不對都擋下' || E'\n';
+  v_r2 := public.admin_hr_file_add_tx(v_a, v_path || '3', jsonb_build_object('kind', 'health', 'name', '體檢.jpg', 'expires_on', v_today + 20));
+  v_r3 := public.admin_hr_file_add_tx(v_a, v_path || '4', jsonb_build_object('kind', 'cert', 'name', '很久才到期', 'expires_on', v_today + 200));
+  v_t := public._staff_todos(v_a);
+  v_msg := v_msg || case when exists (select 1 from jsonb_array_elements(v_t) t where t->>'key' = 'contract' and (t->>'done')::boolean)
+      and exists (select 1 from jsonb_array_elements(v_t) t where t->>'key' = 'consent' and not (t->>'done')::boolean)
+      and (select count(*) = 1 and min(t->>'label') = '體檢.jpg' from jsonb_array_elements(v_t) t where t->>'flow' = 'expire') then '✅' else '🔴' end
+        || ' ⑧ 契約傳了自己變成做完、同意書還沒；60 天內到期的體檢列進來，很久才到期的沒有' || E'\n';
   v_r  := public.admin_hr_file_delete_tx(v_file);
   v_r2 := public.admin_hr_file_delete_tx(v_file);
   v_msg := v_msg || case when v_r->>'path' = v_path and v_r2->>'reason' = 'not_found' then '✅' else '🔴' end
         || ' ⑧ 刪除文件回傳要清掉的路徑，刪第二次說找不到' || E'\n';
 
-  -- ⑨ 到職清單
-  select id into v_item from hr_check_items where org_id = v_org and flow = 'onboard' order by sort limit 1;
+  -- ⑨ 人按「做完了」的那幾項；系統判斷的不給按
+  select id into v_item from hr_check_items where org_id = v_org and flow = 'training' and auto_key is null order by sort limit 1;
+  select count(*) into v_n  from jsonb_array_elements(public._staff_todos(v_a)) t where not (t->>'done')::boolean;
   v_r := public.admin_hr_check_set_tx(v_a, v_item, true, '當面確認');
-  select i into v_row from jsonb_array_elements(public.admin_hr_staff_tx()->'rows') i where i->>'staff_id' = v_a::text;
-  v_msg := v_msg || case when (v_r->>'ok')::boolean and (v_row->>'onboard_done')::int = 1 then '✅' else '🔴' end || ' ⑨ 到職清單打勾 1 項' || E'\n';
+  select count(*) into v_n2 from jsonb_array_elements(public._staff_todos(v_a)) t where not (t->>'done')::boolean;
+  v_msg := v_msg || case when (v_r->>'ok')::boolean and v_n2 = v_n - 1
+                          and exists (select 1 from jsonb_array_elements(public._staff_todos(v_a)) t where t->>'id' = v_item::text and (t->>'done')::boolean and t->>'by' is not null) then '✅' else '🔴' end
+        || ' ⑨ 按「做完了」少一件（' || v_n || ' → ' || v_n2 || '），記下是誰按的' || E'\n';
   v_r := public.admin_hr_check_set_tx(v_a, v_item, false);
   v_msg := v_msg || case when (select count(*) from staff_checks where staff_id = v_a) = 0
                           and exists (select 1 from staff_hr_audit where staff_id = v_a and tbl = 'staff_checks' and action = 'remove') then '✅' else '🔴' end
-        || ' ⑨ 取消打勾，修改紀錄留著' || E'\n';
+        || ' ⑨ 取消，修改紀錄留著' || E'\n';
+  v_r := public.admin_hr_save_tx(v_a, jsonb_build_object('hired_on', v_today - 200));
+  v_t := public._staff_todos(v_a);
+  v_r := public.admin_hr_save_tx(v_a, jsonb_build_object('hired_on', v_today - 10));
+  v_msg := v_msg || case when not exists (select 1 from jsonb_array_elements(v_t) t where not t ? 'key')
+      and exists (select 1 from jsonb_array_elements(v_t) t where t->>'key' = 'ins')
+      and exists (select 1 from jsonb_array_elements(public._staff_todos(v_a)) t where t->>'flow' = 'training') then '✅' else '🔴' end
+        || ' ⑨ 到職超過 90 天的老店員不列訓練與交付鑰匙；10 天的新人有列' || E'\n';
+  v_r := public.admin_hr_check_set_tx(v_a, (select id from hr_check_items where org_id = v_org and auto_key = 'ins'), true);
+  v_msg := v_msg || case when v_r->>'reason' = 'auto' and (select count(*) from staff_checks where staff_id = v_a) = 0 then '✅' else '🔴' end || ' ⑨ 系統自己判斷的那幾項不能手動按' || E'\n';
   v_r := public.admin_hr_check_item_save_tx(null, '{"flow":"onboard","label":"測試項目"}');
   v_r2 := public.admin_hr_check_item_save_tx(null, '{"flow":"x","label":"a"}');
   v_r3 := public.admin_hr_check_item_save_tx((v_r->>'id')::uuid, '{"label":"改名","active":false}');
@@ -176,6 +210,15 @@ begin
                           and (v_row->>'gone')::boolean and public.admin_hr_card_tx(v_a) #>> '{staff,leave_note}' = '回學校'
                           and not exists (select 1 from jsonb_array_elements(public.list_staff_tx(v_org)->'rows') i where i->>'staff_id' = v_a::text) then '✅' else '🔴' end
         || ' ⑩ 辦離職：登不進去、當班清掉、資料卡還查得到，舊的店員清單不再列他' || E'\n';
+  v_t := public._staff_todos(v_a);
+  v_r2 := public.admin_hr_insurance_save_tx(v_a, jsonb_build_array(
+            jsonb_build_object('kind', 'accident', 'status', 'insured', 'insured_amount', 29500, 'start_on', v_today - 10, 'end_on', v_today),
+            jsonb_build_object('kind', 'pension', 'status', 'insured', 'insured_amount', 11100, 'start_on', v_today - 10, 'end_on', v_today)));
+  v_msg := v_msg || case when not exists (select 1 from jsonb_array_elements(v_t) t where t->>'flow' <> 'offboard')
+      and exists (select 1 from jsonb_array_elements(v_t) t where t->>'key' = 'ins_end' and not (t->>'done')::boolean and (t->>'left')::int = 2) then '✅' else '🔴' end
+        || ' ⑩ 離職之後只列離職要做的事，還有 2 種保險要退' || E'\n';
+  v_msg := v_msg || case when exists (select 1 from jsonb_array_elements(public._staff_todos(v_a)) t where t->>'key' = 'ins_end' and (t->>'done')::boolean) then '✅' else '🔴' end
+        || ' ⑩ 兩種都填了退保日，「退保」自己變成做完' || E'\n';
   v_msg := v_msg || case when public.admin_hr_link_member_tx(v_a, v_mem)->>'reason' = 'gone' then '✅' else '🔴' end || ' ⑩ 離職的人不能再綁會員' || E'\n';
   v_r := public.admin_hr_rejoin_tx(v_a, v_today);
   v_msg := v_msg || case when (v_r->>'ok')::boolean and (select deleted_at is null from staff where id = v_a)
