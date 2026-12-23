@@ -1,8 +1,8 @@
 -- 自由店財產補上「跟誰買的」與廠牌型號（2026-12-23 使用者逐項回答；答案在 docs/07-營運商業/財產跟誰買的_已確認的答案.md）
 --   ① 付款對象名單新增 7 家（類型先放「其他」，之後可以在「付款對象」改）
---   ② 開店投資 46 筆付款填上付款對象；財產卡的供應商會自己帶出來
+--   ② 開店投資 52 筆付款填上付款對象；財產卡的供應商會自己帶出來
 --   ③ 6 張財產卡填廠牌型號；公務手機備註「二手機」；營業用電工程改成水電師傅個人施工
---   還空著的 8 筆：電腦主機、監視器 3 筆、液晶電視、滅火器（還沒回答）、營業用電（個人）、數位看板的運費（跟坐墊一起寄的，不確定付給誰）
+--   還空著的 3 筆：滅火器（沒回答）、營業用電（個人，不填）、店面押金（等合約那件事）
 -- 金額、日期、折舊都不動。對不上就整份中止；重跑也會中止。
 do $$
 declare
@@ -45,7 +45,13 @@ begin
     ('S01-LV-019', '擴香機 2 組', 'MAYU 總部'),
     ('S01-LV-023', '錢箱、出票箱', 'MAYU 總部'),
     ('S01-TI-002', '網路光纖佈線', 'MAYU 總部'),
-    ('S01-LV-003', '數位看板、播放軟體', '好市多'),
+    ('S01-LV-003', '數位看板、播放軟體', 'MAYU 總部'),
+    ('S01-LV-003', '數位看板運費', 'MAYU 總部'),
+    ('S01-LV-004', '電腦主機、周邊配件', 'MAYU 總部'),
+    ('S01-LV-006', '網路監視攝影機 10 組', 'MAYU 總部'),
+    ('S01-LV-006', '監視器記憶卡 10 張', 'MAYU 總部'),
+    ('S01-LV-006', '運費', 'MAYU 總部'),
+    ('S01-LV-005', '液晶電視', '好市多'),
     ('S01-LV-018', '氣炸鍋', '好市多'),
     ('S01-LV-028', '氣炸鍋', '好市多'),
     ('S01-LV-029', '氣炸鍋', '好市多'),
@@ -66,7 +72,7 @@ begin
     join inv_suppliers s on s.org_id = v_org and s.name = t.sup
    where e.asset_id = a.id and e.note = t.note and e.deleted_at is null and e.kind = 'capex' and e.supplier_id is null;
   get diagnostics v_n = row_count;
-  if v_n <> 46 then raise exception '付款對到 % 筆（應該是 46），整份不做', v_n; end if;
+  if v_n <> 52 then raise exception '付款對到 % 筆（應該是 52），整份不做', v_n; end if;
 
   -- ③ 廠牌型號
   update fin_assets a set brand_model = x.brand, updated_at = now()
@@ -92,7 +98,7 @@ end $$;
 select '① 新增 7 家付款對象' as 檢查, case when count(*) = 7 then '✅ ' else '🔴 ' end || coalesce(string_agg(name, '、' order by name), '') as 結果
   from inv_suppliers where name in ('言午設計', '莉豐電器工程行', '蔘天地餐飲設備', '新世膜', '南台灣', 'DADO', '丁國益') and payee_kind = 'other'
 union all
-select '② 開店投資填好 46 筆付款對象', case when count(*) = 46 then '✅' else '🔴 ' || count(*) end
+select '② 開店投資填好 52 筆付款對象', case when count(*) = 52 then '✅' else '🔴 ' || count(*) end
   from fin_entries where deleted_at is null and kind = 'capex' and supplier_id is not null
 union all
 select '③ 財產卡帶得出供應商（製冰機是兩家）', case when public._fin_asset_supplier(id) = '蔘天地餐飲設備、丁國益' then '✅ ' else '🔴 ' end || coalesce(public._fin_asset_supplier(id), '空的')
@@ -101,7 +107,7 @@ union all
 select '④ 廠牌型號填好 11 張', case when count(*) = 11 then '✅ ' else '🔴 ' || count(*) || ' ' end || string_agg(name || ' ' || brand_model, '、' order by code)
   from fin_assets where deleted_at is null and brand_model is not null
 union all
-select '⑤ 還沒有付款對象的 9 筆（含押金）', case when count(*) = 9 then '✅ ' else '🔴 ' || count(*) || ' ' end || string_agg(note, '、' order by entry_date, note)
+select '⑤ 還沒有付款對象的 3 筆（滅火器、營業用電、押金）', case when count(*) = 3 then '✅ ' else '🔴 ' || count(*) || ' ' end || string_agg(note, '、' order by entry_date, note)
   from fin_entries where deleted_at is null and kind = 'capex' and supplier_id is null
 union all
 select '⑥ 開店投資金額沒變', case when sum(amount) = 3637744 then '✅ $3,637,744' else '🔴 ' || sum(amount) end from fin_entries where deleted_at is null and kind = 'capex';
