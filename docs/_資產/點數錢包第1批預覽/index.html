@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>點數錢包第 1 批預覽</title>
+<meta name="claude:search" content="MIGI 管理後台點數錢包第 1 批的畫面預覽，共五張截圖：錢包查詢的會員錢包清單、一位會員的全部流水、儲值紀錄、作廢儲值單的視窗，以及儲值方案。畫面上的會員與金額都是假資料。">
+<style>
+:root{--bg:#F6F5F4;--card:#FFFFFF;--ink:#2E2B2C;--ink2:#5C5754;--mute:#726D69;--line:#E4DEDA;--tint:#FFECF1;--deep:#974B5F;color-scheme:light}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#221F20;--card:#2B2829;--ink:#FFFFFF;--ink2:#C9C4C1;--mute:#A39E9B;--line:#524D4E;--tint:#343132;--deep:#FAD6DC;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#221F20;--card:#2B2829;--ink:#FFFFFF;--ink2:#C9C4C1;--mute:#A39E9B;--line:#524D4E;--tint:#343132;--deep:#FAD6DC;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 'Inter','Noto Sans TC',-apple-system,'PingFang TC','Microsoft JhengHei',sans-serif}
+.wrap{max-width:1320px;margin:0 auto;padding-block:32px 64px;padding-inline:16px}
+h1{font-size:26px;margin:0 0 6px;text-wrap:balance}
+.lead{color:var(--ink2);margin:0 0 6px;max-width:72ch}
+.note{display:inline-block;margin:8px 0 0;padding:4px 12px;border-radius:999px;background:var(--tint);color:var(--deep);font-size:13px;font-weight:600}
+figure{margin:28px 0 0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+figcaption{padding:14px 18px 12px}
+figcaption b{display:block;font-size:17px}
+figcaption span{display:block;color:var(--ink2);font-size:14px;margin-top:2px}
+figure a{display:block;border-top:1px solid var(--line);background:#fff}
+figure img{display:block;width:100%;height:auto}
+ul{margin:6px 0 0;padding-left:20px;color:var(--ink2);font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>點數錢包第 1 批預覽</h1>
+  <p class="lead">管理後台「點數錢包」底下的兩頁：錢包查詢、儲值方案。圖可以點開看大張。</p>
+  <span class="note">畫面上的會員與金額全部是假資料</span>
+
+  <figure>
+    <figcaption><b>1　錢包查詢：會員錢包</b>
+      <span>上面一排數字；清單一位會員一列；點一位，右邊出現餘額、累計與最近六筆。</span>
+      <ul><li>本金餘額是還欠客人的錢，贈點另外一格。</li><li>超過 90 天沒來、餘額對不上的，名字後面有紅字。</li><li>測試帳號預設不列。</li></ul>
+    </figcaption>
+    <a href="p1.jpg"><img src="p1.jpg" alt="錢包查詢的會員錢包清單與右邊小卡"></a>
+  </figure>
+
+  <figure>
+    <figcaption><b>2　錢包查詢：一位會員的全部流水</b>
+      <span>在清單點兩下，或小卡上按「全部流水」進來。</span>
+      <ul><li>每一筆有種類、單號、門市、誰經手、本金與贈點各變動多少、當時的結餘。</li><li>可以篩期間與種類、搜尋、匯出 CSV。</li><li>流水只能看，不能改、不能刪。</li></ul>
+    </figcaption>
+    <a href="p2.jpg"><img src="p2.jpg" alt="一位會員的全部錢包流水"></a>
+  </figure>
+
+  <figure>
+    <figcaption><b>3　錢包查詢：儲值紀錄</b>
+      <span>清單左上切到「儲值紀錄」。一張儲值單一列，照月份分組，作廢的也留著。</span>
+      <ul><li>點一張，右邊看入帳點數、付款方式、經手的店員。</li></ul>
+    </figcaption>
+    <a href="p3.jpg"><img src="p3.jpg" alt="儲值紀錄清單與右邊的儲值單小卡"></a>
+  </figure>
+
+  <figure>
+    <figcaption><b>4　作廢儲值單</b>
+      <span>在儲值單小卡按「作廢儲值單」。一定要寫原因才能按。</span>
+    </figcaption>
+    <a href="p4.jpg"><img src="p4.jpg" alt="作廢儲值單的確認視窗"></a>
+  </figure>
+
+  <figure>
+    <figcaption><b>5　儲值方案</b>
+      <span>一檔一列：贈送比例、近 30 天幾筆、送出多少贈點。點一檔在右邊修改。</span>
+      <ul><li>改方案只影響之後的儲值。</li><li>用過的方案只能停用，不能刪。</li></ul>
+    </figcaption>
+    <a href="p5.jpg"><img src="p5.jpg" alt="儲值方案清單與右邊的修改卡片"></a>
+  </figure>
+</div>
+</body>
+</html>

@@ -20,6 +20,12 @@
       "port": 5175
     },
     {
+      "name": "migi-admin-2",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "migi-admin", "run", "dev", "--", "--port", "5185", "--strictPort"],
+      "port": 5185
+    },
+    {
       "name": "migi-table",
       "runtimeExecutable": "npm",
       "runtimeArgs": ["--prefix", "migi-table", "run", "dev"],

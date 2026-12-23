@@ -1,5 +1,18 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-23 增補 389（歸檔 `點數錢包後台_儲值方案與錢包查詢`）
+> **基準：`sql/applied/` 有 722 個檔案、public 函式 697 支**（＋8）。驗證 ①–④ 全過；行為測試 ⓐ–ⓔ、ⓖ 過，ⓕ 是測試寫錯（見下），另用 `sql/checks/2026-12-23_驗儲值方案新增修改刪除.sql` 重驗 4/4；提交後查過線上。
+> · 新函式 7 支給管理後台（讀 `can('wallet.read')`、寫 `can('wallet.write')`，目前都是總部與執行長）：
+>   `admin_topup_plans_tx()`、`admin_topup_plan_save_tx(id, 金額, 贈點, 快捷, 上架)`、`admin_topup_plan_delete_tx(id)`、
+>   `admin_wallets_tx()`、`admin_wallet_tx(會員)`、`admin_topups_tx(起, 訖)`、`admin_topup_void_tx(儲值單, 原因)`。
+> · 新函式 `_wallet_txn_kind(種類, 對方科目)`（前端叫不到）：流水在畫面上算哪一種（topup／bonus／spend／reversal／refund／adjust），只有這一份。
+> · `topup_plans` 多兩欄 `updated_at`、`updated_by_staff_id`（誰、什麼時候在後台改的；之前改的沒有記）。
+> · 後台只管全公司共用的那一組方案（`store_id is null`）；刪掉一檔不影響以前的儲值單（每張單自己記了 `bonus_points`）。
+> · 作廢儲值單：後台那支只做檢查（原因必填、點數用掉了擋下），實際動作仍是原本的 `topup_void_tx`；原因寫在反向流水的 `note`。
+> · 一位會員的流水結餘：同一次結帳的幾筆 `created_at` 一樣（都是交易開始的時間）⇒ 照「儲值 → 贈點 → 其他」排再累加。
+> · 🔴 ⓕ 紅的原因：`calc_topup_bonus_tx` 是 STABLE，同一句裡看的是那一句開始時的資料，看不到同一句裡剛刪掉的那一檔。
+>   **驗證段裡「會寫入的函式」和「用 STABLE 函式查它的結果」要分成兩句寫**（同 12-13 應付那次的教訓）。
+
 > ### 🆕 2026-12-23 增補 388（歸檔 `財產補上付款對象與廠牌`）
 > **基準：`sql/applied/` 有 721 個檔案、public 函式 689 支**（只改資料）。驗證 6/6，提交後查過線上。
 > · 付款對象多 7 家（言午設計、莉豐電器工程行、蔘天地餐飲設備、新世膜、南台灣、DADO、丁國益），類型都是「其他」。
