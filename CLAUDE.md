@@ -57,6 +57,10 @@ migi github/           ← Claude Code 的 project folder 選這層
 ✅ 同日變成 hook（`.claude/hooks/add_guard.py`，每個視窗都會載入）：`git add -u／-A／--all／.`、`git commit -a／-am／--all` 一律擋下，
 並列出目前改過的檔案；沒有逃生門。⚠ `git add <資料夾>` 它判斷不了，資料夾裡有沒有別人的檔案要自己看。
 
+🔴 **文件（本資料夾 `migi-docs`：CLAUDE.md、docs、sql）提交完就直接推，不用問使用者**（2026-12-23 使用者：「為什麼不自動推文件」→「好」）：
+它是私有倉庫，推了不會動到任何網站，不推反而只存在這台電腦。推之前看一眼要推的內容沒有金鑰或密碼；遠端比較新就先停下來看，不要強推。
+⚠ **只限文件**：後台、POS、會員 App、計分板、官網、`migi-assets`（公開）照舊，使用者說「推」才推。
+
 ## 技術棧
 
 - 前端：React 18 + Vite
