@@ -1,5 +1,11 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-23 增補 392（歸檔 `店員配桌_班表目標與自己看`）
+> **基準：`sql/applied/` 有 725 個檔案、public 函式 725 支**（＋5）、表 147（＋3）。驗證 7/7，提交後查過線上。
+> · 三張新表（RLS 開、0 policy）：`staff_shifts` 班表 2,181 班（2024/08/12～2026/12/31，之後排班功能接著用同一張）、`staff_match_targets` 個人目標（從那個月起沿用）、`staff_match_names` 紀錄上的稱呼對到哪位店員。
+> · `admin_match_rank_tx(門市)`（`can(ops.read)`）、`admin_match_link_tx`／`admin_match_targets_save_tx`（`can(hr.write)`）、`staff_my_matches_tx()`（店員本人，只回自己的）；共用 `_match_pack` 前端叫不到。
+> · 🔴 班表維持原樣；跟配桌紀錄不一樣（換班、代班）時以配桌紀錄為準，只在 `migi-admin/src/lib/matchRank.js` 算的時候處理。
+
 > ### 🆕 2026-12-23 增補 391（歸檔 `匯入配桌獎金紀錄`）
 > **基準：`sql/applied/` 有 724 個檔案、public 函式 720 支**（沒有新函式）、表 144（＋1）。驗證 7/7，提交後查過線上。
 > · 新表 `staff_match_log`：店員配成一桌一列，自由店 5,308 桌（2024/09/01～2026/12/23）、獎金 265,400。RLS 開、0 policy。
