@@ -2,15 +2,16 @@
 -- 2026-12-23 合約連動財務：店租、加盟月費從合約自動記進費用明細，押金連到開店投資
 -- 使用者：「店面押金跟每月房租，是不是建立在合約，然後可以連動到財務」→「照建議」
 --   房東有些是個人、有些是公司；39,822 是幫房東代扣稅（實拿 35,000）；
---   加盟月費從 2024/11/01 開始，每月 30 號繳（二月是月底），一直到結束營業；租約起訖日看合約再填
+--   加盟月費從 2024/11/01 開始，每月月底繳（歷史紀錄的日期也改成月底），一直到結束營業；租約起訖日看合約再填
 --
 -- 做什麼
 --   ① 合約多：付款對象、每月自動記帳、每月幾號、記在哪個細項、押金是哪一筆、押金拿回來沒、要不要代扣、沒有到期日
 --   ② 每天凌晨 00:25 排程：到了那一天就記一筆（那個月已經有同一筆就只掛上，不重複記；到期之後不記）
 --   ③ 自動記的那幾筆在費用明細鎖住，要改到合約改；「這個月沒付」從合約拿掉
 --   ④ 現金與銀行：店租、代扣所得稅（次月 10 日）、補充保費（次月底）分開列；首頁提醒押金還沒拿回的
---   ⑤ 資料：建「自由店店面租約」「MAYU 加盟約」，過去 32 筆店租、26 筆加盟月費掛上合約；付款對象先叫「自由店房東」（到付款對象頁改名字就好）
--- 🔴 金額一塊錢都不動。整份在一個交易裡，數字對不上就整份不做
+--   ⑤ 資料：建「自由店店面租約」「MAYU 加盟約」，過去 32 筆店租、25 筆加盟月費掛上合約，加盟月費日期改成月底；
+--      12 月那筆加盟月費（12/13 系統帶的）拿掉，12/31 由合約自己記；付款對象先叫「自由店房東」（到付款對象頁改名字就好）
+-- 🔴 金額不動，只有 12 月那筆加盟月費 14,000 先拿掉（12/31 會記回來）。整份在一個交易裡，數字對不上就整份不做
 -- ============================================================
 
 -- ── ① 欄位 ──
@@ -375,32 +376,43 @@ begin
   insert into contracts (org_id, store_id, kind, name, party, supplier_id, amount, per, withhold, auto, auto_from, pay_day, category_code, deposit, deposit_entry_id)
   values (v_org, v_store, 'lease', '自由店店面租約', '自由店房東', v_land, 39822, 'month', true, true, v_today, 1, 'occ_rent', 105000, v_dep) returning id into v_lease;
   insert into contracts (org_id, store_id, kind, name, party, supplier_id, start_on, open_end, amount, per, auto, auto_from, pay_day, category_code)
-  values (v_org, v_store, 'franchise', 'MAYU 加盟約', 'MAYU 總部', v_mayu, date '2024-11-01', true, 14000, 'month', true, v_today, 30, 'adm_royalty') returning id into v_fee;
+  values (v_org, v_store, 'franchise', 'MAYU 加盟約', 'MAYU 總部', v_mayu, date '2024-11-01', true, 14000, 'month', true, v_today, 31, 'adm_royalty') returning id into v_fee;
 
   update fin_entries set contract_id = v_lease, contract_month = date_trunc('month', entry_date)::date, is_fixed = false, supplier_id = v_land,
          memo = case when amount = 39822 and memo is null then '房東實拿 35,000、代扣所得稅 3,982、補充保費 840' else memo end, updated_at = now()
    where org_id = v_org and store_id = v_store and kind = 'expense' and category_code = 'occ_rent' and deleted_at is null and note ~ '月店租$';
   get diagnostics v_n = row_count;
   if v_n <> 32 then raise exception '店租對到 % 筆（應該是 32），整份不做', v_n; end if;
-  update fin_entries set contract_id = v_fee, contract_month = date_trunc('month', entry_date)::date, is_fixed = false, updated_at = now()
+  -- 12 月那筆是「每月固定」在 12/13 自動帶的，月底才付 ⇒ 拿掉（不掛合約，合約 12/31 才會記）
+  update fin_entries set deleted_at = now(), is_fixed = false, updated_at = now()
+   where org_id = v_org and store_id = v_store and kind = 'expense' and category_code = 'adm_royalty' and deleted_at is null
+     and note = '2026年12月加盟月費' and entry_date = date '2026-12-13' and amount = 14000 and source = 'carried';
+  get diagnostics v_n = row_count;
+  if v_n <> 1 then raise exception '12 月的加盟月費對到 % 筆（應該是 1），整份不做', v_n; end if;
+  update fin_entries set contract_id = v_fee, contract_month = date_trunc('month', entry_date)::date, is_fixed = false, updated_at = now(),
+         entry_date = (date_trunc('month', entry_date) + interval '1 month - 1 day')::date
    where org_id = v_org and store_id = v_store and kind = 'expense' and category_code = 'adm_royalty' and deleted_at is null and note ~ '月加盟月費$';
   get diagnostics v_n = row_count;
-  if v_n <> 26 then raise exception '加盟月費對到 % 筆（應該是 26），整份不做', v_n; end if;
+  if v_n <> 25 then raise exception '加盟月費對到 % 筆（應該是 25），整份不做', v_n; end if;
   update fin_entries set supplier_id = v_land, updated_at = now() where id = v_dep and supplier_id is null;
 
   select coalesce(sum(amount), 0) into v_sum2 from fin_entries where org_id = v_org and deleted_at is null;
-  if v_sum <> v_sum2 then raise exception '金額變了（% → %），整份不做', v_sum, v_sum2; end if;
+  if v_sum - 14000 <> v_sum2 then raise exception '金額不對（% → %，應該剛好少 14,000），整份不做', v_sum, v_sum2; end if;
 end $$;
 
 select cron.schedule('contract-post', '25 16 * * *', 'select public._contract_post()');   -- 台北 00:25，在訂閱（00:20）後面
 
 -- ── 驗證 ──
 with c as (select * from contracts where deleted_at is null)
-select '① 兩份合約' as "檢查", case when count(*) = 2 and bool_and(auto) then '✅ ' else '🔴 ' end || string_agg(name || ' 每月 ' || pay_day || ' 號 ' || to_char(amount, 'FM999,999'), '、' order by name) as "結果" from c
+select '① 兩份合約' as "檢查", case when count(*) = 2 and bool_and(auto) then '✅ ' else '🔴 ' end || string_agg(name || ' 每月' || case when pay_day = 31 then '月底 ' else ' ' || pay_day || ' 號 ' end || to_char(amount, 'FM999,999'), '、' order by name) as "結果" from c
 union all
-select '② 過去的付款掛上合約（店租 32、加盟月費 26）', case when count(*) filter (where k.kind = 'lease') = 32 and count(*) filter (where k.kind = 'franchise') = 26 then '✅ ' else '🔴 ' end
+select '② 過去的付款掛上合約（店租 32、加盟月費 25）', case when count(*) filter (where k.kind = 'lease') = 32 and count(*) filter (where k.kind = 'franchise') = 25 then '✅ ' else '🔴 ' end
        || count(*) || ' 筆，' || to_char(sum(e.amount), 'FM999,999,999')
   from fin_entries e join c k on k.id = e.contract_id where e.deleted_at is null
+union all
+select '② 加盟月費的日期都是月底', case when bool_and(e.entry_date = (date_trunc('month', e.entry_date) + interval '1 month - 1 day')::date) then '✅ ' else '🔴 ' end
+       || min(e.entry_date) || ' ～ ' || max(e.entry_date)
+  from fin_entries e join c k on k.id = e.contract_id and k.kind = 'franchise' where e.deleted_at is null
 union all
 select '③ 原本的「每月固定」都關掉（免得 1 月記兩筆）', case when count(*) = 0 then '✅' else '🔴 還有 ' || count(*) || ' 筆' end
   from fin_entries where is_fixed and deleted_at is null and category_code in ('occ_rent', 'adm_royalty')
