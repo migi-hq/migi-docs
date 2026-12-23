@@ -1,5 +1,11 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-23 增補 391（歸檔 `匯入配桌獎金紀錄`）
+> **基準：`sql/applied/` 有 724 個檔案、public 函式 720 支**（沒有新函式）、表 144（＋1）。驗證 7/7，提交後查過線上。
+> · 新表 `staff_match_log`：店員配成一桌一列，自由店 5,308 桌（2024/09/01～2026/12/23）、獎金 265,400。RLS 開、0 policy。
+> · 🔴 `booked_at` 是配成的時間、`play_on`＋`play_time` 是開打時間；算在誰的哪一班看 booked_at。`staff_name` 是紀錄上的稱呼，不是 `staff.name`。
+> · 配桌與獎金以這張為準，不是 `match_queues.credited_staff_id`。讀取函式與班表在下一份（還沒跑）。
+
 > ### 🆕 2026-12-23 增補 390（歸檔 `人事資料卡`）
 > **基準：`sql/applied/` 有 723 個檔案、public 函式 720 支**（＋23）、表 143（＋9）、觸發器 95。驗證 ①–⑨ 全過，提交後查過線上；行為測試 37/37（`sql/checks/2026-12-23_驗人事資料卡.sql`，回滾後查過沒留東西）。
 > · 九張表（都開 RLS、0 policy）：`staff_hr`（人事資料）、`staff_wages`（調薪）、`staff_insurance`（五種保險）、`staff_changes`（轉店換角色）、`staff_files`（契約與證件）、`hr_check_items`／`staff_checks`（要做的事）、`staff_hr_audit`（修改紀錄，觸發器自己寫）、`min_wages`（基本工資）。
