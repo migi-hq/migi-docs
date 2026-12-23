@@ -5,7 +5,7 @@
    來源  docs/_資產/配桌截圖整理_2024-09到2026-12.xlsx（5,311 列）
    使用者拍板
      · 以這份為準，線上系統自己記的配桌不算進來（系統從 2026/10 才開始記，而且全掛在執行長名下）
-     · 沒有日期的 2 列（第 7 列、第 9 列）刪掉 ⇒ 匯入 5,309 桌
+     · 沒有日期的 2 列（第 7 列、第 9 列）刪掉；2026/01/26 20:00 30/10 孝孝同一場報了兩次，只留一筆（第 1843 列刪掉）⇒ 匯入 5,308 桌
      · 同一天、同時間、同積分、同一個人的，是同時兩桌，兩筆都算
      · 人員用「人員」那一欄（不用截圖上的）；寫兩個人的 9 筆算第二個人，原本的寫法留在 people
      · 一桌 50 元
@@ -1880,7 +1880,6 @@ select s.org_id, s.id, x[2]::date, x[3]::time, nullif(x[4], ''), x[5], x[6], x[1
 1840|2026-01-26|16:45|100/20|孝孝
 1841|2026-01-26|17:30|30/10|孝孝
 1842|2026-01-26|20:00|30/10|孝孝
-1843|2026-01-26|20:00|30/10|孝孝
 1844|2026-01-25|21:30|50/20|孝孝
 1845|2026-01-26|22:00|30/10|孝孝
 1846|2026-01-26|22:45|300/100|孝孝
@@ -5381,8 +5380,8 @@ grant  execute on function public.admin_match_rank_tx(uuid) to authenticated;
 
 /* ── 驗證（單一 SELECT）── */
 select concat_ws(E'\n',
-  (select case when count(*) = 5309 and sum(bonus) = 265450 then '✅' else '🔴' end || ' ① 匯入 ' || count(*) || ' 桌，獎金合計 ' || sum(bonus) || '（應該是 5309 桌、265450）' from staff_match_log where src = 'excel'),
-  (select case when string_agg(t.staff_name || t.n, '、' order by t.n desc) = '孝孝1523、筠甄969、KCC646、yuhsin550、艾琳511、小田494、芷庭332' then '✅' else '🔴' end || ' ② 前七名：' || string_agg(t.staff_name || ' ' || t.n, '、' order by t.n desc)
+  (select case when count(*) = 5308 and sum(bonus) = 265400 then '✅' else '🔴' end || ' ① 匯入 ' || count(*) || ' 桌，獎金合計 ' || sum(bonus) || '（應該是 5308 桌、265400）' from staff_match_log where src = 'excel'),
+  (select case when string_agg(t.staff_name || t.n, '、' order by t.n desc) = '孝孝1522、筠甄969、KCC646、yuhsin550、艾琳511、小田494、芷庭332' then '✅' else '🔴' end || ' ② 前七名：' || string_agg(t.staff_name || ' ' || t.n, '、' order by t.n desc)
      from (select staff_name, count(*) as n from staff_match_log group by 1 order by 2 desc limit 7) t),
   (select case when min(play_on + play_time) = '2024-09-01 14:30' and max(play_on + play_time) = '2026-12-23 20:30' then '✅' else '🔴' end || ' ③ 從 ' || to_char(min(play_on + play_time), 'YYYY/MM/DD HH24:MI') || ' 到 ' || to_char(max(play_on + play_time), 'YYYY/MM/DD HH24:MI') from staff_match_log),
   (select case when count(*) = 9 and bool_and(people like '%、' || staff_name) then '✅' else '🔴' end || ' ④ 兩個人的 ' || count(*) || ' 筆都算第二個人' from staff_match_log where people is not null),
