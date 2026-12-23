@@ -1,5 +1,10 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-24 增補 399（歸檔 `儲值上限與餘額上限`）
+> **基準：`sql/applied/` 有 732 個檔案、public 函式 744 支**（＋2）、表 149。驗證 ①–④ 與行為 8/8 全過，提交後查過線上。
+> · `orgs.wallet_topup_max`（單筆儲值，10,000 元）、`orgs.wallet_balance_max`（餘額含贈點，10,000 點）；null ＝ 不設。觸發器 `trg_topup_caps`（`topup_orders` 新增前）擋，不改 `topup_tx`、不擋後台補點。
+> · 新函式 `admin_wallet_save_limits_tx(jsonb)` 四個數字一起存；`admin_wallets_tx` 多回兩個上限。舊的 `admin_wallet_set_limits_tx` 前端已經不叫，下一份錢包 SQL 順手拿掉。
+
 > ### 🆕 2026-12-23 增補 398（歸檔 `班表12筆下班時間改下午3點`）
 > **基準：`sql/applied/` 有 731 個檔案、public 函式 742 支**（結構沒變，只改資料）。`staff_shifts` 2025/08–09 有 12 筆下班時間 03:00 改成 15:00（班表原檔打 1100-0300，是下午 3 點）；驗證 4/4，提交後查過線上。
 
