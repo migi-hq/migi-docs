@@ -1,5 +1,10 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-24 增補 400（歸檔 `每次用點數留一則通知`）
+> **基準：`sql/applied/` 有 733 個檔案、public 函式 744 支**（＋1 −1）、表 149。驗證 ①–④ 與行為 6/6 全過，提交後查過線上。
+> · 觸發器 `trg_wallet_txn_notify`（`wallet_txns` 新增後、金額為負）→ `_wallet_spend_notify`（前端叫不到）：結帳用點數、總部扣點各留一則 `app_notifications`，種類 `point_spend`；通知寫不進去不擋結帳，記 `app_events` 的 `wallet_error`。
+> · 拿掉 `orgs.wallet_confirm_limit`（600 點客人確認，決定不做）與 `admin_wallet_set_limits_tx`。
+
 > ### 🆕 2026-12-24 增補 399（歸檔 `儲值上限與餘額上限`）
 > **基準：`sql/applied/` 有 732 個檔案、public 函式 744 支**（＋2）、表 149。驗證 ①–④ 與行為 8/8 全過，提交後查過線上。
 > · `orgs.wallet_topup_max`（單筆儲值，10,000 元）、`orgs.wallet_balance_max`（餘額含贈點，10,000 點）；null ＝ 不設。觸發器 `trg_topup_caps`（`topup_orders` 新增前）擋，不改 `topup_tx`、不擋後台補點。
