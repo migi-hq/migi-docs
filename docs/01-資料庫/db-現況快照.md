@@ -3,6 +3,13 @@
 > ### 🆕 2026-12-23 增補 393（歸檔 `班表刪掉柏睿12個午班`）
 > **基準：`sql/applied/` 有 726 個檔案、public 函式 725 支**（只改資料）。`staff_shifts` 剩 2,169 班；刪掉的 12 班是複製上個月班表沒清掉的。提交後查過線上。
 
+> ### 🆕 2026-12-23 增補 393（歸檔 `合約連動財務`）
+> **基準：`sql/applied/` 有 726 個檔案、public 函式 729 支**（＋4）。驗證 10/10、行為 18/18（`sql/checks/2026-12-23_驗合約連動財務.sql`），提交後查過線上。
+> · `contracts` 加 `supplier_id`、`auto`、`auto_from`、`pay_day`（31 ＝ 月底）、`category_code`、`deposit_entry_id`、`deposit_back`、`withhold`、`open_end`；`fin_entries` 加 `contract_id`、`contract_month`，source 多 `contract`。
+> · 新函式：`_contract_post(日期)`（pg_cron `contract-post` 每天台北 00:25）、`_rent_split(租金總額)`、`_contract_pay_name`（三支前端叫不到）、`admin_contract_pay_delete_tx`（這個月沒付）。
+> · 改到 `admin_contracts_tx`、`admin_contract_save_tx`、`admin_fin_range_tx`、`admin_fin_save_entry_tx`、`admin_fin_delete_entry_tx`、`_fin_pending`、`_fin_recall`、`_cash_events`、`admin_home_tx`。
+> · 資料：兩份合約（自由店店面租約 每月 1 號 39,822；MAYU 加盟約 每月月底 14,000、2024/11/01 起沒有到期日）；32 筆店租、25 筆加盟月費掛上合約，加盟月費日期改成月底；12/13 那筆加盟月費拿掉，12/31 由合約記回來。
+
 > ### 🆕 2026-12-23 增補 392（歸檔 `店員配桌_班表目標與自己看`）
 > **基準：`sql/applied/` 有 725 個檔案、public 函式 725 支**（＋5）、表 147（＋3）。驗證 7/7，提交後查過線上。
 > · 三張新表（RLS 開、0 policy）：`staff_shifts` 班表 2,181 班（2024/08/12～2026/12/31，之後排班功能接著用同一張）、`staff_match_targets` 個人目標（從那個月起沿用）、`staff_match_names` 紀錄上的稱呼對到哪位店員。
