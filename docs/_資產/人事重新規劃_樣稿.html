@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>人事重新規劃</title>
+<meta name="claude:search" content="MIGI 管理後台人事頁面的重新規劃：上半部是盤點與新的規矩，下半部是可以點的樣稿，包含店員管理、人事資料卡、排班與打卡、薪資、交班日誌。全部是假資料，淺色後台樣式，左邊選頁、右邊操作。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap">
+<style>
+/* 上：盤點與規矩（一欄閱讀）；下：可以點的樣稿（左側選單＋內容），樣式照 MIGI 管理後台 */
+:root{
+  --ink:#2E2B2C; --ink2:#5C5754; --mute:#726D69; --line:#ECEAE9; --div:#DED9D5; --page:#F6F5F4; --raise:#F8F7F6; --tag:#F2F0EE; --card:#FFFFFF;
+  --brand:#FAD6DC; --tint:#FFECF1; --deep:#974B5F;
+  --sans:'Inter','Noto Sans TC',-apple-system,'PingFang TC','Microsoft JhengHei',sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--page);color:var(--ink);font:14px/1.6 var(--sans);font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--deep);outline-offset:2px}
+.doc{max-width:1320px;margin:0 auto;padding:32px 20px 0}
+.doc h1{font-size:26px;margin:0 0 6px}
+.doc h2{font-size:18px;margin:28px 0 8px}
+.doc p{margin:0 0 10px;color:var(--ink2);max-width:72ch}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.box h3{margin:0 0 8px;font-size:15px}
+.box ol,.box ul{margin:0;padding-left:20px}
+.box li{padding:3px 0;color:var(--ink2)}
+.box li b{color:var(--ink)}
+.scroll{overflow-x:auto}
+.t{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.t th,.t td{padding:9px 14px;text-align:left;vertical-align:top;border-top:1px solid var(--line)}
+.t th{border-top:0;font-size:13px;color:var(--ink2)}
+.t td:first-child{font-weight:600;white-space:nowrap}
+
+/* ── 樣稿 ── */
+.app{max-width:1320px;margin:14px auto 60px;border:1px solid var(--div);border-radius:14px;overflow:hidden;display:grid;grid-template-columns:176px minmax(0,1fr);background:var(--page);min-height:760px}
+.side{background:var(--card);border-right:1px solid var(--line);padding:18px 12px}
+.side b{display:block;padding:0 12px 10px;font-size:13px}
+.side button{display:block;width:100%;text-align:left;border:0;background:none;border-radius:8px;padding:9px 12px;color:var(--ink2)}
+.side button:hover{background:var(--raise)}
+.side button[aria-current="page"]{background:var(--brand);color:var(--ink);font-weight:600}
+.main{min-width:0}
+.top{background:var(--card);border-bottom:1px solid var(--line);padding:14px 22px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-height:58px}
+.top small{color:var(--mute);font-size:13px}
+.top h3{margin:0;font-size:18px}
+.sp{flex:1}
+.body{padding:18px 22px 28px;display:flex;flex-direction:column;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 20px}
+.hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;min-height:34px}
+.hd h4{margin:0;font-size:15px}
+.dim{color:var(--mute);font-size:13px}
+.btn{border:1px solid var(--div);background:var(--card);border-radius:999px;padding:6px 16px;font-weight:600;font-size:13px;white-space:nowrap}
+.btn:hover{border-color:var(--ink)}
+.btn.go{background:var(--ink);border-color:var(--ink);color:#fff}
+.lk{border:0;background:none;padding:2px 0;font-weight:600;font-size:13px;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.lk:hover{color:var(--deep)}
+.seg{display:inline-flex;border:1px solid var(--div);border-radius:999px;padding:2px;background:var(--card)}
+.seg button{border:0;background:none;border-radius:999px;padding:5px 14px;font-size:13px;color:var(--ink2);white-space:nowrap}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff;font-weight:600}
+.is{color:var(--deep);font-weight:600;font-size:13px;white-space:nowrap}
+.is::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--deep);margin-right:6px;vertical-align:2px}
+.tag{font-size:12px;font-weight:600;background:var(--tint);border-radius:999px;padding:2px 10px;white-space:nowrap}
+.tag.g{background:var(--tag);color:var(--ink2)}
+.r{text-align:right}
+/* 清單：表頭與每一列同一條格線 */
+.row{display:grid;gap:16px;align-items:center;width:100%;border:0;border-top:1px solid var(--line);background:none;text-align:left;padding:11px 6px;min-height:46px}
+.row.th{border-top:0;padding:4px 6px 8px;min-height:0;font-size:13px;font-weight:600;color:var(--ink2)}
+button.row:hover{background:var(--raise)}
+.row.on{background:var(--tag)}
+.row>*{min-width:0}
+.row .n{font-weight:600}
+.row.sum{border-top:2px solid var(--ink);font-weight:700}
+.split{display:grid;grid-template-columns:minmax(0,1fr) 316px;padding:0}
+.split>div{padding:16px 20px}
+.split>aside{border-left:1px solid var(--line);padding:16px 20px;min-width:0}
+.kv{display:grid;grid-template-columns:92px minmax(0,1fr);gap:7px 12px;margin:0}
+.kv dt{color:var(--mute);font-size:13px}
+.kv dd{margin:0}
+.kv.slip{grid-template-columns:minmax(0,1fr) auto}
+.kv.slip dd{text-align:right}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:-16px -20px 14px;padding:0 12px;overflow-x:auto}
+.tabs button{border:0;border-bottom:2px solid transparent;background:none;padding:13px 12px 11px;font-weight:600;color:var(--ink2);white-space:nowrap}
+.tabs button[aria-selected="true"]{color:var(--ink);border-color:var(--ink)}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 40px}
+.sec+.sec{margin-top:24px}
+.who{display:flex;align-items:baseline;gap:8px 14px;flex-wrap:wrap}
+.who h3{margin:0;font-size:22px}
+.edit{background:var(--raise);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:2px 0 10px}
+.fs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px 16px}
+.f{display:block;font-size:13px;font-weight:600;color:var(--ink2)}
+.f input,.f select{display:block;width:100%;height:38px;margin-top:4px;border:1px solid var(--div);border-radius:8px;background:#fff;padding:0 10px;font-weight:400;color:var(--ink);font-size:14px}
+.acts{display:flex;justify-content:flex-end;gap:10px;margin-top:14px}
+.ck{display:grid;place-items:center;font-size:13px;line-height:1}
+.ck i{width:6px;height:6px;border-radius:50%;background:var(--deep)}
+.done{color:var(--mute)}
+.note{font-size:13px;color:var(--mute)}
+/* 班表 */
+.gridwrap{overflow-x:auto;margin:0 -20px -16px;padding:0 20px 16px}
+.sh{table-layout:fixed;border-collapse:separate;border-spacing:0;width:100%;min-width:700px}
+.sh th,.sh td{border-top:1px solid var(--line);padding:4px;text-align:center;height:40px}
+.sh th{font-size:13px;color:var(--ink2);border-top:0}
+.sh td:first-child,.sh th:first-child{text-align:left;padding-left:6px;white-space:nowrap;width:112px}
+.sh tr.we td:first-child{color:var(--deep);font-weight:600}
+.cell{width:100%;height:34px;border:1px solid transparent;border-radius:8px;background:none}
+.cell:hover{border-color:var(--ink)}
+.cell.full{background:var(--raise)}
+.cell.empty{border:1px dashed var(--deep);color:var(--deep);font-weight:600;font-size:13px}
+.cell.off{background:var(--tag);color:var(--mute);font-size:13px}
+.cell.sel{border:2px solid var(--ink)}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:999px;padding:9px 20px;font-weight:600;font-size:13px}
+@media (max-width:860px){
+  .app{grid-template-columns:minmax(0,1fr);margin:14px 10px 40px}
+  .side{display:flex;overflow-x:auto;gap:4px;padding:8px;border-right:0;border-bottom:1px solid var(--line)}
+  .side b{display:none}
+  .side button{width:auto;white-space:nowrap}
+  .split,.g2{grid-template-columns:minmax(0,1fr)}
+  .split>aside{border-left:0;border-top:1px solid var(--line)}
+  .body{padding:14px}
+  .wide{overflow-x:auto}
+  .wide>.in{min-width:640px}
+}
+</style>
+</head>
+<body>
+<div class="doc">
+  <h1>人事重新規劃</h1>
+  <p>上面是盤點結果和新的規矩，下面是可以點的樣稿（全部假資料）。點過覺得可以，我再照這個改真正的頁面。</p>
+
+  <h2>盤點：為什麼怎麼改都怪</h2>
+  <div class="two">
+    <div class="box"><h3>現在做好的兩頁，三個根本問題</h3><ol>
+      <li><b>同一件事講四次。</b>「3 種保險還沒登記」同時出現在上排數字、分頁標籤、還要做的事、投保頁裡；「時薪要調」也是四次。到處都是紅字，反而看不出要做什麼。</li>
+      <li><b>改資料有七種做法。</b>右邊小卡直接是表單、按修改才開、點一列打開、投保整頁一直是表單、文件上面一直擺著上傳框、清單點了就打勾、表頭彈小視窗。投保頁怪，就是因為它「還沒要改就已經是一張表單」，換下拉還是換按鈕都一樣。</li>
+      <li><b>叫人勾系統早就知道的事。</b>到職清單十項，有九項系統自己看得出來（綁了 LINE、登入過 POS、契約傳了、保險登記了），只有「交付鑰匙」不知道。</li>
+    </ol></div>
+    <div class="box"><h3>重新規劃後的四條規矩，每一頁都照做</h3><ol>
+      <li><b>平常是看的，要改才打開。</b>畫面上只有內容；點那一列、或按那一區的「修改」，才在原地打開表單，存完收起來。只有這一種做法。</li>
+      <li><b>一件事只出現在一個地方。</b>要做的事全部集中在「還要做的事」，其他地方不再放紅字提醒。</li>
+      <li><b>系統知道的不用人勾。</b>保險登記了、契約傳了，那一項自己變成做完；只有系統不知道的才要按。</li>
+      <li><b>一頁一張主表。</b>上面選月份或篩選，中間一張表，點一列看細節。排班、薪資、日誌都長同一個樣子。</li>
+    </ol></div>
+  </div>
+
+  <h2>頁面：七頁變五頁</h2>
+  <div class="scroll"><table class="t">
+    <tr><th>現在</th><th>重新規劃</th><th>為什麼</th></tr>
+    <tr><td>店員管理</td><td><b>店員管理</b>，清單加一張人事資料卡。資料卡七個分頁變四個</td><td>總覽、到職清單併成「還要做的事」；薪資和投保併成一頁；修改紀錄收進右上「⋯」</td></tr>
+    <tr><td>訓練與考核</td><td>併進人事資料卡的「還要做的事」</td><td>新人要學會哪幾件事，跟到職要辦哪幾件事是同一張清單，不用另開一頁</td></tr>
+    <tr><td>排班與打卡</td><td><b>排班與打卡</b>，上面切「班表｜出勤」</td><td>班表用「哪一天、哪一班、誰」排，沒人的班一眼看到；出勤只列有問題的</td></tr>
+    <tr><td>獎金</td><td>併進薪資，切「薪資｜獎金」</td><td>獎金最後就是薪資表上的一欄，分開兩頁要來回對</td></tr>
+    <tr><td>薪資</td><td><b>薪資</b>，一個月一張表</td><td>跟你現在的 Excel 同一個樣子：一列一個人，點開是薪資單</td></tr>
+    <tr><td>店員業績</td><td><b>店員業績</b>，報表照舊</td><td>已經上線，這次不動</td></tr>
+    <tr><td>交班日誌</td><td><b>交班日誌</b>，一班一列</td><td>留言、檢查清單、事件在同一列看完</td></tr>
+  </table></div>
+  <h2>樣稿：直接點</h2>
+</div>
+
+<div class="app">
+  <nav class="side" aria-label="人事"><b>人事</b><div id="nav" style="display:contents"></div></nav>
+  <div class="main" id="main"></div>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+(function () {
+  var $ = function (i) { return document.getElementById(i); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var num = function (n) { return Number(n || 0).toLocaleString('en-US'); };
+  var INS = [['職災保險', 'a'], ['就業保險', 'b'], ['勞保', 'c'], ['健保', 'd'], ['勞退', 'e']];
+  var ST = { in: '在店裡保', out: '在別的地方保', no: '沒有保' };
+
+  function person(id, name, role, hired, wage, o) {
+    return Object.assign({ id: id, name: name, role: role, store: 'MAYU 高雄自由店', hired: hired, emp: '兼職', wage: wage, wages: wage ? [[hired, '時薪 ' + wage, '到職']] : [],
+      line: true, pos: true, phone: '0910000' + ('00' + id).slice(-3), addr: '高雄市左營區自由二路 1 號', birth: '2001/05/20', idno: 'A22****789', ec: '測試家長（母親）0912000111', bank: '812 台新　****3456',
+      ins: { a: { s: 'in', amt: 29500, d: hired }, b: { s: 'in', amt: 11100, d: hired }, c: { s: 'in', amt: 11100, d: hired }, d: { s: 'out', note: '跟著家人保' }, e: { s: 'in', amt: 11100, d: hired } },
+      files: [['勞動契約', '勞動契約.pdf', hired], ['個資同意書', '同意書.jpg', hired]], manual: { key: true, t1: true, t2: true, t3: true } }, o || {});
+  }
+  var P = [
+    person(1, '測試甲', '店長', '2025/03/01', 230, { emp: '正職' }),
+    person(2, '測試乙', '店員', '2025/11/02', 196, { ins: { a: { s: 'in', amt: 29500, d: '2025/11/02' }, d: { s: 'out', note: '跟著家人保' } }, files: [], manual: { key: true, t1: true } }),
+    person(3, '測試丙', '店員', '2026/06/15', 196),
+    person(4, '測試丁', '店員', '2026/12/20', 0, { emp: '', line: false, pos: false, addr: '', birth: '', idno: '', ec: '', bank: '', ins: {}, files: [], manual: {} }),
+    person(5, '測試戊', '店員', '2026/09/01', 196),
+  ];
+  var S = { page: 'staff', sel: null, card: null, tab: 'todo', open: null, doneOpen: false, view: 'plan', by: 'shift', cell: null, pay: 'wage', slip: null, log: 0, st: 'live' };
+
+  /* 還要做的事：系統看得出來的自己算；manual 才要人按。回 [文字, 做完了沒, 去哪裡, 誰管] */
+  function todos(p) {
+    var insLeft = INS.filter(function (k) { return !p.ins[k[1]]; }).length;
+    var lack = [['生日', p.birth], ['身分證字號', p.idno], ['住址', p.addr], ['緊急聯絡人', p.ec], ['薪資帳戶', p.bank]].filter(function (x) { return !x[1]; }).map(function (x) { return x[0]; });
+    var has = function (n) { return p.files.some(function (f) { return f[0] === n; }); };
+    return [
+      ['到職', '用自己的 LINE 註冊並綁定', p.line, null],
+      ['到職', lack.length ? '補齊資料：' + lack.join('、') : '資料填齊', !lack.length, 'data'],
+      ['到職', '登記薪資', !!p.wage, 'pay', 'wage'],
+      ['到職', insLeft ? '登記保險，還有 ' + insLeft + ' 種' : '保險都登記了', !insLeft, 'pay', 'next'],
+      ['到職', '勞動契約', has('勞動契約'), 'file', 'up'],
+      ['到職', '個資同意書', has('個資同意書'), 'file', 'up'],
+      ['到職', '用自己的 LINE 登入過 POS', p.pos, null],
+      ['到職', '交付鑰匙與物品', !!p.manual.key, 'ck:key'],
+      ['新人訓練', '開桌與結帳', !!p.manual.t1, 'ck:t1'],
+      ['新人訓練', '配桌、換桌、收桌', !!p.manual.t2, 'ck:t2'],
+      ['新人訓練', '自己顧一班', !!p.manual.t3, 'ck:t3'],
+    ];
+  }
+  /* 要調薪的人整批處理，只在清單上面講一次，不再每個人各列一件 */
+  var low = function () { return P.filter(function (p) { return p.wage && p.wage < 205 && !p.wages.some(function (w) { return w[0] === '2027/01/01'; }); }); };
+  var left = function (p) { return todos(p).filter(function (t) { return !t[2]; }).length; };
+
+  /* ── 店員管理 ── */
+  var CS = 'grid-template-columns:minmax(0,1.1fr) minmax(0,1.3fr) 92px 84px 92px';
+  function staff() {
+    var h = '<div class="top"><small>人事 ›</small><h3>店員管理</h3><span class="sp"></span><button class="btn go" data-a="toast:這裡打開新增店員：姓名、門市、到職日、時薪，建好直接進他的資料卡">＋ 新增店員</button></div><div class="body">';
+    var p = P.find(function (x) { return x.id === S.sel; });
+    if (low().length) h += '<div class="card" style="padding:10px 20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap"><span>2027/01/01 起基本時薪 205，<b>' + low().map(function (x) { return x.name; }).join('、') + '</b> 要調。</span><span class="sp"></span><button class="btn" data-a="raise">全部調到 205</button></div>';
+    h += '<div class="card split"><div class="wide"><div class="in"><div class="hd"><h4>在職</h4><span class="dim">' + P.length + ' 位</span></div>'
+      + '<div class="row th" style="' + CS + '"><span>姓名</span><span>門市</span><span>到職日</span><span class="r">時薪</span><span class="r">還要做的事</span></div>';
+    P.forEach(function (x) {
+      var n = left(x);
+      h += '<button class="row' + (S.sel === x.id ? ' on' : '') + '" style="' + CS + '" data-a="sel:' + x.id + '"><span><span class="n">' + x.name + '</span> <span class="dim">' + x.role + '</span></span><span>' + x.store + '</span><span>' + x.hired + '</span><span class="r">' + (x.wage || '—') + '</span><span class="r">' + (n ? '<span class="is">' + n + ' 件</span>' : '<span class="dim">都辦好了</span>') + '</span></button>';
+    });
+    h += '</div></div><aside>';
+    if (p) {
+      h += '<div class="hd"><h4>' + p.name + '</h4><span class="dim">' + p.role + '</span></div><dl class="kv"><dt>手機</dt><dd>' + p.phone + '</dd><dt>門市</dt><dd>' + p.store + '</dd><dt>到職日</dt><dd>' + p.hired + '</dd><dt>時薪</dt><dd>' + (p.wage || '—') + '</dd></dl>'
+        + '<div class="acts" style="justify-content:flex-start"><button class="btn go" data-a="card:' + p.id + '">打開人事資料卡</button></div>';
+    } else h += '<p class="note">點一位店員看重點。</p>';
+    return h + '</aside></div></div>';
+  }
+
+  /* ── 人事資料卡 ── */
+  function card() {
+    var p = P.find(function (x) { return x.id === S.card; }), n = left(p);
+    var T = [['todo', '還要做的事' + (n ? '　' + n : '')], ['data', '個人資料'], ['pay', '薪資與保險'], ['file', '文件']];
+    var h = '<div class="top"><small>人事 › 店員管理 ›</small><h3>' + p.name + '</h3></div><div class="body"><div><button class="btn" data-a="back">‹ 店員管理</button></div>'
+      + '<div class="card"><div class="who"><h3>' + p.name + '</h3><span class="dim">' + p.role + (p.emp ? '・' + p.emp : '') + '</span><span class="tag">在職</span><span class="sp"></span><button class="btn" data-a="toast:「⋯」裡面是：修改紀錄、辦離職（離職的人換成：列印服務證明、辦復職）" aria-label="更多">⋯</button></div>'
+      + '<div class="dim" style="margin-top:4px">' + p.store + '　・　' + p.hired + ' 到職　・　' + (p.wage ? '時薪 ' + p.wage : '還沒登記時薪') + '　・　' + p.phone + '</div></div>'
+      + '<div class="card"><div class="tabs" role="tablist">' + T.map(function (t) { return '<button role="tab" aria-selected="' + (S.tab === t[0]) + '" data-a="tab:' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' + { todo: cTodo, data: cData, pay: cPay, file: cFile }[S.tab](p) + '</div></div>';
+    return h;
+  }
+  function cTodo(p) {
+    var all = todos(p), open = all.filter(function (t) { return !t[2]; }), done = all.filter(function (t) { return t[2]; });
+    var g = 'grid-template-columns:20px minmax(0,1fr) 84px 72px';
+    var line = function (t) {
+      var man = t[3] && t[3].indexOf('ck:') === 0;
+      return '<div class="row' + (t[2] ? ' done' : '') + '" style="' + g + '"><span class="ck">' + (t[2] ? '✓' : '<i></i>') + '</span><span>' + t[1] + '</span><span class="dim">' + t[0] + '</span><span class="r">'
+        + (man ? '<button class="lk" data-a="' + t[3] + '">' + (t[2] ? '還沒' : '做完了') + '</button>' : !t[2] && t[3] ? '<button class="lk" data-a="go:' + t[3] + ':' + (t[4] || '') + '">去辦 ›</button>' : !t[2] ? '<span class="dim">等他</span>' : '') + '</span></div>';
+    };
+    var h = open.length ? open.map(line).join('') : '<p class="note" style="padding:10px 6px">都辦好了。</p>';
+    if (done.length) h += '<div style="margin-top:14px"><button class="lk" data-a="doneopen">' + (S.doneOpen ? '收起' : '看') + '做完的 ' + done.length + ' 件</button></div>';
+    if (S.doneOpen) h += done.map(line).join('');
+    return h;
+  }
+  var SECS = [['work', '工作', [['role', '角色'], ['store', '門市'], ['emp', '正職或兼職'], ['hired', '到職日']]], ['me', '個人', [['birth', '生日'], ['idno', '身分證字號'], ['phone', '手機'], ['addr', '住址']]], ['ec', '緊急聯絡人', [['ec', '姓名與電話']]], ['bank', '薪資帳戶', [['bank', '銀行與帳號']]]];
+  function cData(p) {
+    return '<div class="g2">' + SECS.map(function (s) {
+      var on = S.open === s[0];
+      return '<div><div class="hd"><h4>' + s[1] + '</h4><span class="sp"></span>' + (on ? '' : '<button class="lk" data-a="edit:' + s[0] + '">修改</button>') + '</div>'
+        + (on ? '<form class="edit" data-f="sec:' + s[0] + '"><div class="fs">' + s[2].map(function (f) { return '<label class="f">' + f[1] + '<input name="' + f[0] + '" value="' + esc(p[f[0]]) + '"></label>'; }).join('') + '</div><div class="acts"><button type="button" class="btn" data-a="edit:">取消</button><button class="btn go">保存修改</button></div></form>'
+          : '<dl class="kv">' + s[2].map(function (f) { return '<dt>' + f[1] + '</dt><dd>' + (esc(p[f[0]]) || '<span class="dim">—</span>') + '</dd>'; }).join('') + '</dl>') + '</div>';
+    }).join('') + '</div>';
+  }
+  function cPay(p) {
+    var h = '<div class="sec"><div class="hd"><h4>薪資</h4><span class="sp"></span>' + (S.open === 'wage' ? '' : '<button class="lk" data-a="edit:wage">' + (p.wage ? '調薪' : '登記薪資') + '</button>') + '</div>';
+    if (S.open === 'wage') h += '<form class="edit" data-f="wage"><div class="fs"><label class="f">哪一天開始<input name="d" value="' + (p.wage ? '2027/01/01' : p.hired) + '"></label><label class="f">時薪<input name="w" inputmode="numeric" value="' + (p.wage ? 205 : 196) + '"></label><label class="f">原因<input name="y" value="' + (p.wage ? '基本工資調整' : '到職') + '"></label></div><div class="acts"><button type="button" class="btn" data-a="edit:">取消</button><button class="btn go">登記</button></div></form>';
+    var gw = 'grid-template-columns:110px 110px minmax(0,1fr)';
+    h += p.wages.length ? p.wages.slice().sort(function (a, b) { return a[0] < b[0] ? 1 : -1; }).map(function (w) { return '<div class="row" style="' + gw + '"><span>' + w[0] + '</span><span class="n">' + esc(w[1]) + '</span><span class="dim">' + esc(w[2]) + (w[0] > '2026/12/23' ? '・還沒生效' : '') + '</span></div>'; }).join('') : '<p class="note" style="padding:4px 6px">還沒登記。</p>';
+    var gi = 'grid-template-columns:110px 130px 110px minmax(0,1fr) 60px';
+    h += '</div><div class="sec"><div class="hd"><h4>保險</h4></div><div class="wide"><div class="in"><div class="row th" style="' + gi + '"><span>種類</span><span>在哪裡保</span><span class="r">投保薪資</span><span>開始</span><span></span></div>';
+    INS.forEach(function (k) {
+      var x = p.ins[k[1]], on = S.open === 'ins:' + k[1];
+      h += '<button class="row' + (on ? ' on' : '') + '" style="' + gi + '" data-a="edit:' + (on ? '' : 'ins:' + k[1]) + '"><span class="n">' + k[0] + '</span>'
+        + (x ? '<span>' + ST[x.s] + '</span><span class="r">' + (x.amt ? num(x.amt) : '') + '</span><span class="dim">' + (x.s === 'in' ? x.d + (k[1] === 'e' ? '・公司提繳 6%' : '') : esc(x.note)) + '</span>' : '<span class="dim">還沒登記</span><span></span><span></span>')
+        + '<span class="r"><span class="lk">' + (x ? '修改' : '登記') + '</span></span></button>';
+      if (on) {
+        var v = S.pick || (x ? x.s : 'in');
+        h += '<form class="edit" data-f="ins:' + k[1] + '"><div class="fs"><label class="f">在哪裡保<select name="s" data-c="pick">' + Object.keys(ST).map(function (o) { return '<option value="' + o + '"' + (v === o ? ' selected' : '') + '>' + ST[o] + '</option>'; }).join('') + '</select></label>'
+          + (v === 'in' ? '<label class="f">投保薪資<input name="amt" inputmode="numeric" value="' + (x && x.amt || (k[1] === 'a' ? 29500 : 11100)) + '"></label><label class="f">開始那一天<input name="d" value="' + (x && x.d || p.hired) + '"></label>' : '<label class="f">備註<input name="note" value="' + esc(x && x.note) + '" placeholder="例：跟著家人保"></label>')
+          + '</div><div class="acts"><button type="button" class="btn" data-a="edit:">取消</button><button class="btn go">' + (INS.some(function (z) { return z[1] !== k[1] && !p.ins[z[1]]; }) ? '保存，接著下一種' : '保存') + '</button></div></form>';
+      }
+    });
+    return h + '</div></div></div>';
+  }
+  function cFile(p) {
+    var g = 'grid-template-columns:120px minmax(0,1fr) 110px 60px';
+    var h = '<div class="hd"><h4>文件</h4><span class="dim">' + p.files.length + ' 份</span><span class="sp"></span>' + (S.open === 'up' ? '' : '<button class="lk" data-a="edit:up">上傳文件</button>') + '</div>';
+    if (S.open === 'up') h += '<form class="edit" data-f="up"><div class="fs"><label class="f">種類<select name="k"><option>勞動契約</option><option>個資同意書</option><option>身分證影本</option><option>存摺影本</option><option>體檢</option></select></label><label class="f">簽署日<input name="d" value="2026/12/23"></label><label class="f">到期日（沒有就空著）<input name="x"></label></div><div class="acts"><button type="button" class="btn" data-a="edit:">取消</button><button class="btn go">選檔案上傳</button></div></form>';
+    return h + (p.files.length ? p.files.map(function (f) { return '<div class="row" style="' + g + '"><span class="n">' + f[0] + '</span><span>' + f[1] + '</span><span class="dim">' + f[2] + '</span><span class="r"><button class="lk" data-a="toast:開新分頁看檔案">打開</button></span></div>'; }).join('') : '<p class="note" style="padding:4px 6px">還沒有文件。</p>');
+  }
+
+  /* ── 排班與打卡 ── */
+  var SH = [['早', '07–11'], ['午', '11–15'], ['晚', '15–23'], ['大夜', '23–05']], WD = '日一二三四五六';
+  var plan = {}, offs = { '6-2': 1, '8-2': 1, '12-2': 1, '3-1': 1, '7-1': 1 };
+  for (var d = 1; d <= 14; d++) { var w = (d + 4) % 7; plan[d] = [w === 6 ? 2 : null, d % 2 ? 3 : 5, d % 2 ? 2 : 1, d % 2 ? 5 : 3]; if (d === 9 || d === 13) plan[d][2] = null; if (d === 11) plan[d][3] = null; }
+  /* 早班只有週六有 */
+  var need = function (d, i) { return i !== 0 || (d + 4) % 7 === 6; };
+  var nm = function (id) { var x = P.find(function (y) { return y.id === id; }); return x ? x.name : ''; };
+  function shift() {
+    var h = '<div class="top"><small>人事 ›</small><h3>排班與打卡</h3><span class="sp"></span><span class="seg">' + [['plan', '班表'], ['att', '出勤']].map(function (v) { return '<button aria-pressed="' + (S.view === v[0]) + '" data-a="view:' + v[0] + '">' + v[1] + '</button>'; }).join('') + '</span></div><div class="body">';
+    return h + (S.view === 'plan' ? planView() : attView()) + '</div>';
+  }
+  function planView() {
+    var empty = 0; for (var d = 1; d <= 14; d++) SH.forEach(function (s, i) { if (need(d, i) && !plan[d][i]) empty++; });
+    var h = '<div class="card"><div class="hd"><h4>2027 年 1 月班表</h4><span class="tag g">草稿</span>' + (empty ? '<span class="is">' + empty + ' 班沒人</span>' : '<span class="dim">每一班都有人</span>') + '<span class="sp"></span><span class="seg"><button aria-pressed="' + (S.by === 'shift') + '" data-a="by:shift">看班別</button><button aria-pressed="' + (S.by === 'who') + '" data-a="by:who">看人</button></span><button class="btn" data-a="toast:帶入上個月的固定班，再改幾格就好">帶入上個月</button><button class="btn go" data-a="' + (empty ? 'toast:還有 ' + empty + ' 班沒人，確定要發布嗎？（會先問一次）' : 'toast:已發布，店員在手機上看得到') + '">發布</button></div>';
+    if (S.cell) {
+      var c = S.cell.split('-');
+      h += '<form class="edit" data-f="cell"><div class="fs"><label class="f">1/' + c[0] + '（' + WD[(+c[0] + 4) % 7] + '）' + SH[c[1]][0] + ' ' + SH[c[1]][1] + '<select name="p"><option value="">沒人</option>' + P.map(function (p) { return '<option value="' + p.id + '"' + (plan[c[0]][c[1]] === p.id ? ' selected' : '') + '>' + p.name + (offs[c[0] + '-' + p.id] ? '（他那天不行）' : '') + '</option>'; }).join('') + '</select></label></div><div class="acts"><button type="button" class="btn" data-a="cell:">取消</button><button class="btn go">排上去</button></div></form>';
+    }
+    h += '<div class="gridwrap"><table class="sh"><tr><th>日期</th>' + (S.by === 'shift' ? SH.map(function (s) { return '<th>' + s[0] + ' ' + s[1] + '</th>'; }) : P.map(function (p) { return '<th>' + p.name + '</th>'; })).join('') + '</tr>';
+    for (d = 1; d <= 14; d++) {
+      var wd = (d + 4) % 7;
+      h += '<tr' + (wd === 0 || wd === 6 ? ' class="we"' : '') + '><td>1/' + d + '（' + WD[wd] + '）' + (d === 1 ? '<br><span class="dim">元旦，薪水加倍</span>' : '') + '</td>';
+      if (S.by === 'shift') SH.forEach(function (s, i) {
+        var v = plan[d][i], k = d + '-' + i;
+        h += '<td>' + (!need(d, i) ? '' : '<button class="cell ' + (v ? 'full' : 'empty') + (S.cell === k ? ' sel' : '') + '" data-a="cell:' + k + '">' + (v ? nm(v) : '沒人') + '</button>') + '</td>';
+      });
+      else P.forEach(function (p) {
+        var hit = SH.map(function (s, i) { return plan[d][i] === p.id ? s[0] + ' ' + s[1] : ''; }).filter(Boolean).join('、');
+        h += '<td><span class="cell ' + (hit ? 'full' : offs[d + '-' + p.id] ? 'off' : '') + '" style="display:grid;place-items:center">' + (hit || (offs[d + '-' + p.id] ? '不行' : '')) + '</span></td>';
+      });
+      h += '</tr>';
+    }
+    return h + '</table></div></div><p class="note">樣稿只放前 14 天。「看人」就是你現在 Excel 的排法；灰色「不行」是店員自己在手機上標的。</p>';
+  }
+  var att = [['12/22', '測試乙', '晚 15–23', '沒打下班卡', '補成 23:00'], ['12/21', '測試丙', '大夜 23–05', '晚下班 42 分', '算加班'], ['12/19', '測試戊', '午 11–15', '遲到 12 分', '知道了']];
+  function attView() {
+    var g = 'grid-template-columns:70px 90px 110px minmax(0,1fr) 200px', g2 = 'grid-template-columns:minmax(0,1fr) 90px 90px 90px 110px';
+    var h = '<div class="card"><div class="hd"><h4>要你看的</h4><span class="dim">' + att.length + ' 件</span></div>' + (att.length ? '<div class="wide"><div class="in">' + att.map(function (a, i) { return '<div class="row" style="' + g + '"><span>' + a[0] + '</span><span class="n">' + a[1] + '</span><span>' + a[2] + '</span><span>' + a[3] + '</span><span class="r"><button class="lk" data-a="att:' + i + '">' + a[4] + '</button>　<button class="lk" data-a="toast:打開那一天的打卡，自己改時間">改時間</button></span></div>'; }).join('') + '</div></div>' : '<p class="note">沒有要處理的。</p>') + '</div>';
+    h += '<div class="card wide"><div class="in"><div class="hd"><h4>12 月工時</h4><span class="dim">到 12/23</span></div><div class="row th" style="' + g2 + '"><span>姓名</span><span class="r">天數</span><span class="r">時數</span><span class="r">加班</span><span class="r">本人確認</span></div>';
+    [[1, 18, 144, 2], [2, 9, 72, 0], [3, 12, 78, .7], [5, 11, 58, 0]].forEach(function (r) { h += '<div class="row" style="' + g2 + '"><span class="n">' + nm(r[0]) + '</span><span class="r">' + r[1] + '</span><span class="r">' + r[2] + '</span><span class="r">' + (r[3] || '—') + '</span><span class="r dim">月底才確認</span></div>'; });
+    return h + '</div></div>';
+  }
+
+  /* ── 薪資 ── */
+  var PAY = [[1, 160, 230, 1200, 0, 1100], [2, 74, 196, 600, 2000, 0], [3, 120, 196, 3750, 0, 443], [5, 95, 196, 900, 5000, 0]];
+  function pay() {
+    var g = 'grid-template-columns:minmax(0,1.2fr) 60px repeat(5,minmax(70px,1fr))';
+    var h = '<div class="top"><small>人事 ›</small><h3>薪資</h3><span class="sp"></span><span class="seg">' + [['wage', '薪資'], ['bonus', '獎金']].map(function (v) { return '<button aria-pressed="' + (S.pay === v[0]) + '" data-a="pay:' + v[0] + '">' + v[1] + '</button>'; }).join('') + '</span></div><div class="body">';
+    if (S.pay === 'bonus') {
+      var gb = 'grid-template-columns:minmax(0,1fr) 100px 100px 100px 110px';
+      h += '<div class="card wide"><div class="in"><div class="hd"><h4>11 月獎金</h4><span class="sp"></span><button class="btn" data-a="toast:獎金怎麼算：每場配桌多少、帶一位新客多少，改了從下個月生效">怎麼算</button></div><div class="row th" style="' + gb + '"><span>姓名</span><span class="r">配桌</span><span class="r">帶新客</span><span class="r">其他</span><span class="r">合計</span></div>'
+        + PAY.map(function (r) { var a = Math.round(r[3] * .6), b = Math.round(r[3] * .25); return '<div class="row" style="' + gb + '"><span class="n">' + nm(r[0]) + '</span><span class="r">' + num(a) + '</span><span class="r">' + num(b) + '</span><span class="r">' + num(r[3] - a - b) + '</span><span class="r n">' + num(r[3]) + '</span></div>'; }).join('') + '</div></div><p class="note">合計直接帶進薪資那張表的「獎金」欄。金額是假的，真正怎麼算要你告訴我。</p>';
+      return h + '</div>';
+    }
+    var tot = [0, 0, 0, 0, 0];
+    h += '<div class="card split"><div class="wide"><div class="in"><div class="hd"><h4>2026 年 11 月</h4><span class="tag">還沒發</span><span class="sp"></span><button class="btn go" data-a="toast:記下發薪日 12/7，鎖住這個月，並自動記進費用明細">記成已發</button></div><div class="row th" style="' + g + '"><span>姓名</span><span class="r">時數</span><span class="r">底薪</span><span class="r">獎金</span><span class="r">預支</span><span class="r">自付保費</span><span class="r">實發</span></div>';
+    PAY.forEach(function (r) {
+      var b = r[1] * r[2], net = b + r[3] - r[4] - r[5]; [b, r[3], r[4], r[5], net].forEach(function (v, i) { tot[i] += v; });
+      h += '<button class="row' + (S.slip === r[0] ? ' on' : '') + '" style="' + g + '" data-a="slip:' + r[0] + '"><span class="n">' + nm(r[0]) + '</span><span class="r">' + r[1] + '</span><span class="r">' + num(b) + '</span><span class="r">' + num(r[3]) + '</span><span class="r">' + (r[4] ? '−' + num(r[4]) : '—') + '</span><span class="r">' + (r[5] ? '−' + num(r[5]) : '—') + '</span><span class="r n">' + num(net) + '</span></button>';
+    });
+    h += '<div class="row sum" style="' + g + '"><span>合計 ' + PAY.length + ' 位</span><span></span>' + tot.map(function (v, i) { return '<span class="r">' + (i === 2 || i === 3 ? '−' : '') + num(v) + '</span>'; }).join('') + '</div></div></div><aside>';
+    var r = PAY.find(function (x) { return x[0] === S.slip; });
+    if (r) {
+      var b = r[1] * r[2];
+      h += '<div class="hd"><h4>' + nm(r[0]) + ' 的薪資單</h4></div><dl class="kv slip"><dt>' + r[1] + ' 小時 × ' + r[2] + '</dt><dd>' + num(b) + '</dd><dt>獎金</dt><dd>' + num(r[3]) + '</dd><dt><b>應發</b></dt><dd><b>' + num(b + r[3]) + '</b></dd><dt>預支</dt><dd>' + (r[4] ? '−' + num(r[4]) : '—') + '</dd><dt>自付保費</dt><dd>' + (r[5] ? '−' + num(r[5]) : '—') + '</dd><dt><b>實發</b></dt><dd><b>' + num(b + r[3] - r[4] - r[5]) + '</b></dd></dl><p class="note" style="margin-top:12px">他在自己手機上看到的就是這一張。</p>';
+    } else h += '<p class="note">點一個人看他的薪資單。</p>';
+    return h + '</aside></div></div>';
+  }
+
+  /* ── 店員業績、交班日誌 ── */
+  function perf() { return '<div class="top"><small>人事 ›</small><h3>店員業績</h3></div><div class="body"><div class="card"><div class="hd"><h4>照現在上線的報表，這次不動</h4></div><p class="note" style="margin:0">每位店員配了幾桌、帶進幾位新會員。打卡和薪資有資料之後，再加工時、人事成本占營收這幾欄。</p></div></div>'; }
+  var LOG = [['12/22', '晚 15–23', '測試乙', '12/12', '2 號桌洗牌機有異音，還能用，請大夜留意。', '設備'], ['12/22', '午 11–15', '測試戊', '12/12', '', ''], ['12/21', '大夜 23–05', '測試丙', '10/12', '冷凍櫃溫度偏高，已把門重新關好，早上再看一次。', '設備'], ['12/21', '晚 15–23', '測試甲', '12/12', '客人反映冷氣太冷，已調到 25 度。', '']];
+  function log() {
+    var g = 'grid-template-columns:64px 104px 80px 60px minmax(0,1fr)', x = LOG[S.log];
+    var h = '<div class="top"><small>人事 ›</small><h3>交班日誌</h3></div><div class="body"><div class="card split"><div class="wide"><div class="in"><div class="hd"><h4>每一班</h4></div><div class="row th" style="' + g + '"><span>日期</span><span>班別</span><span>誰</span><span class="r">檢查</span><span>交代的事</span></div>';
+    LOG.forEach(function (l, i) { h += '<button class="row' + (S.log === i ? ' on' : '') + '" style="' + g + '" data-a="log:' + i + '"><span>' + l[0] + '</span><span>' + l[1] + '</span><span class="n">' + l[2] + '</span><span class="r">' + (l[3] === '12/12' ? '<span class="dim">' + l[3] + '</span>' : '<span class="is">' + l[3] + '</span>') + '</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + (l[4] || '<span class="dim">—</span>') + '</span></button>'; });
+    return h + '</div></div><aside><div class="hd"><h4>' + x[0] + '　' + x[1] + '</h4></div><dl class="kv"><dt>誰</dt><dd>' + x[2] + '</dd><dt>檢查清單</dt><dd>' + x[3] + (x[3] === '10/12' ? '，沒做：拖地、補衛生紙' : '，都做了') + '</dd><dt>交代的事</dt><dd>' + (x[4] || '—') + '</dd></dl>' + (x[5] ? '<div class="acts" style="justify-content:flex-start"><button class="btn" data-a="toast:開一筆維修，接到那台設備的財產卡">登記維修</button></div>' : '') + '</aside></div><p class="note">店員在 POS 交班登出時寫，下一班登入先看到。</p></div>';
+  }
+
+  var PAGES = [['staff', '店員管理'], ['shift', '排班與打卡'], ['wage', '薪資'], ['perf', '店員業績'], ['log', '交班日誌']];
+  function draw() {
+    $('nav').innerHTML = PAGES.map(function (p) { return '<button data-a="page:' + p[0] + '"' + (S.page === p[0] ? ' aria-current="page"' : '') + '>' + p[1] + '</button>'; }).join('');
+    $('main').innerHTML = S.page === 'staff' ? (S.card ? card() : staff()) : { shift: shift, wage: pay, perf: perf, log: log }[S.page]();
+  }
+  var tm; function toast(t) { $('toast').textContent = t; $('toast').hidden = false; clearTimeout(tm); tm = setTimeout(function () { $('toast').hidden = true; }, 3200); }
+  var cur = function () { return P.find(function (x) { return x.id === S.card; }); };
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-a]'); if (!b) return;
+    var s = b.dataset.a, i = s.indexOf(':'), k = i < 0 ? s : s.slice(0, i), v = i < 0 ? '' : s.slice(i + 1);
+    if (k === 'toast') return toast(v);
+    if (k === 'raise') { low().forEach(function (p) { p.wages.push(['2027/01/01', '時薪 205', '基本工資調整']); }); toast('都登記好了，2027/01/01 起生效'); }
+    if (k === 'page') { S.page = v; S.card = null; S.open = null; S.cell = null; }
+    if (k === 'sel') S.sel = S.sel === +v ? null : +v;
+    if (k === 'card') { S.card = +v; S.tab = 'todo'; S.open = null; S.doneOpen = false; }
+    if (k === 'back') { S.card = null; S.open = null; }
+    if (k === 'tab') { S.tab = v; S.open = null; S.pick = null; }
+    if (k === 'edit') { S.open = v || null; S.pick = null; }
+    if (k === 'doneopen') S.doneOpen = !S.doneOpen;
+    if (k === 'ck') cur().manual[v] = !cur().manual[v];
+    if (k === 'go') { var a = v.split(':'), p = cur(); S.tab = a[0]; S.pick = null; S.open = a[1] === 'next' ? 'ins:' + INS.find(function (z) { return !p.ins[z[1]]; })[1] : a[1] || (a[0] === 'data' ? 'me' : null); }
+    if (k === 'view') { S.view = v; S.cell = null; }
+    if (k === 'by') { S.by = v; S.cell = null; }
+    if (k === 'cell') S.cell = v || null;
+    if (k === 'att') { att.splice(+v, 1); toast('處理好了'); }
+    if (k === 'pay') S.pay = v;
+    if (k === 'slip') S.slip = S.slip === +v ? null : +v;
+    if (k === 'log') S.log = +v;
+    draw();
+  });
+  document.addEventListener('change', function (e) { if (e.target.dataset.c === 'pick') { S.pick = e.target.value; draw(); } });
+  document.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var f = e.target, k = f.dataset.f || '', v = Object.fromEntries(new FormData(f)), p = cur();
+    if (k.indexOf('sec:') === 0) { Object.assign(p, v); S.open = null; toast('改好了'); }
+    if (k === 'wage') { p.wages = p.wages.filter(function (w) { return w[0] !== v.d; }).concat([[v.d, '時薪 ' + v.w, v.y]]); if (v.d <= '2026/12/23') p.wage = +v.w || 0; S.open = null; toast('已登記'); }
+    if (k.indexOf('ins:') === 0) { p.ins[k.slice(4)] = { s: v.s, amt: +String(v.amt || '').replace(/,/g, '') || 0, d: v.d, note: v.note }; var n = INS.find(function (z) { return !p.ins[z[1]]; }); S.open = n ? 'ins:' + n[1] : null; S.pick = null; toast(n ? '已登記，接著' + n[0] : '五種都登記好了'); }
+    if (k === 'up') { p.files.push([v.k, v.k + '.pdf', v.d]); S.open = null; toast('已上傳'); }
+    if (k === 'cell') { var c = S.cell.split('-'); plan[c[0]][c[1]] = +v.p || null; S.cell = null; toast('排好了'); }
+    draw();
+  });
+  window.__proto = { S: S, draw: draw, todos: todos, P: P };
+  draw();
+})();
+</script>
+</body>
+</html>
