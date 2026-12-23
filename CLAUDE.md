@@ -7572,6 +7572,11 @@ settled_at 09-03 15:18   ← 8 場全部同一個時間點
       儲值方案（key `topup_plans`）、錢包查詢（key `wallet`：會員錢包｜儲值紀錄、整頁流水、作廢儲值單要寫原因）；細節在規劃文件第六節。
       讀 `can('wallet.read')`、寫 `can('wallet.write')`。🔴 這一批錢包只能看，補扣點與凍結是第 2 批。
       預覽 https://claude.ai/artifact/5dTnErFaCxsUy9esb2KuPe ；本機另開 `migi-admin-2`（5185，`.claude/launch.json`）給同時有別的對話佔住 5175 時用
+    · 🚧 **第 2 批 12-23 做好，還沒上線**（使用者：核准「要先做」、「600 雙重確認門檻後台也要能改」「這兩種門檻也要能設定取消門檻」）：
+      SQL 在 `sql/pending/2026-12-23_點數錢包後台第2批_補扣點核准凍結對帳.sql`（⏳ 等使用者在 Dashboard 跑），前端改好沒提交沒推（`Wallet.jsx`、`WalletParts.jsx`、`WalletRecon.jsx`、`lib/wallet.js`、`App.jsx`、`styles.css`）；
+      預覽 https://claude.ai/artifact/13XLBxa7n4RFZrCeqosjoW ，規則在規劃文件第七節。重點：補扣點是調整單、超過門檻要另一位核准（提出的人不能核准自己的）；
+      兩個門檻在錢包查詢右上「⋯ › 門檻設定」，null ＝ 不設門檻（`orgs.wallet_adjust_limit` 預設 1,000、`orgs.wallet_confirm_limit` 預設 600 —— 🔴 客人確認的流程是第 3 批，做的時候讀這一欄）；
+      凍結擋在 `wallet_txns` 的觸發器、不改結帳函式；每日對帳是新的一頁（key `recon`）
     · 順序：① ✅ 儲值方案＋錢包查詢（含儲值單列表與作廢）→ ② 人工調整單、凍結、每日對帳頁
       → ③ 限額、跨法人擋牆、大額確認、每次扣點一則 App 通知 → ④ 退款（跟電子折讓單一起）
     · 🔴 **大額用點數要客人自己確認，門檻 600 點**（使用者 12-23 拍板，原建議 500）：POS 顯示條碼、被扣點的人用手機掃了按確認；
