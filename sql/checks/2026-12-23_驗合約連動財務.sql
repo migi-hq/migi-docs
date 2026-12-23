@@ -52,13 +52,14 @@ begin
         || ' ③ 到那一天才記、只記一次：' || v_n || ' → ' || v_m || '｜' || coalesce(v_x.note, '') || '｜' || coalesce(v_x.memo, '沒有備註') || E'\n';
   v_e := v_x.id;
 
-  -- ④ 自由店真的兩份：下個月 1 號店租、13 號加盟月費，各一筆
-  perform public._contract_post(m1 + 12);
+  -- ④ 自由店真的兩份：下個月 1 號店租、30 號加盟月費（二月是月底）；這個月的加盟月費 12/13 已經記過，30 號不會再記一次，各一筆
+  perform public._contract_post(public._month_day(m1, 30));
   select count(*) filter (where e.category_code = 'occ_rent' and e.amount = 39822 and e.entry_date = m1),
-         count(*) filter (where e.category_code = 'adm_royalty' and e.amount = 14000 and e.entry_date = m1 + 12) into v_n, v_m
+         count(*) filter (where e.category_code = 'adm_royalty' and e.amount = 14000 and e.entry_date = public._month_day(m1, 30)) into v_n, v_m
     from fin_entries e where e.store_id = v_free and e.deleted_at is null and e.entry_date >= m1 and e.entry_date < m2;
   perform public._fin_carry(v_free, m1);
   v_msg := v_msg || case when v_n = 1 and v_m = 1 and (select count(*) from fin_entries where store_id = v_free and deleted_at is null and entry_date >= m1 and category_code in ('occ_rent', 'adm_royalty')) = 2
+                              and (select count(*) from fin_entries where store_id = v_free and deleted_at is null and category_code = 'adm_royalty' and contract_month = date '2026-12-01') = 1
                          then '✅' else '🔴' end || ' ④ 自由店下個月：店租 ' || v_n || ' 筆、加盟月費 ' || v_m || ' 筆，每月固定沒有再帶一次' || E'\n';
 
   -- ⑤ 費用明細：標出合約、算每月固定、改不了也刪不掉

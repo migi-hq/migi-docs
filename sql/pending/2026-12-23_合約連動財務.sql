@@ -2,7 +2,7 @@
 -- 2026-12-23 合約連動財務：店租、加盟月費從合約自動記進費用明細，押金連到開店投資
 -- 使用者：「店面押金跟每月房租，是不是建立在合約，然後可以連動到財務」→「照建議」
 --   房東有些是個人、有些是公司；39,822 是幫房東代扣稅（實拿 35,000）；
---   加盟月費從歷史紀錄開始收的那一天起，一直到結束營業；租約起訖日看合約再填
+--   加盟月費從 2024/11/01 開始，每月 30 號繳（二月是月底），一直到結束營業；租約起訖日看合約再填
 --
 -- 做什麼
 --   ① 合約多：付款對象、每月自動記帳、每月幾號、記在哪個細項、押金是哪一筆、押金拿回來沒、要不要代扣、沒有到期日
@@ -375,7 +375,7 @@ begin
   insert into contracts (org_id, store_id, kind, name, party, supplier_id, amount, per, withhold, auto, auto_from, pay_day, category_code, deposit, deposit_entry_id)
   values (v_org, v_store, 'lease', '自由店店面租約', '自由店房東', v_land, 39822, 'month', true, true, v_today, 1, 'occ_rent', 105000, v_dep) returning id into v_lease;
   insert into contracts (org_id, store_id, kind, name, party, supplier_id, start_on, open_end, amount, per, auto, auto_from, pay_day, category_code)
-  values (v_org, v_store, 'franchise', 'MAYU 加盟約', 'MAYU 總部', v_mayu, date '2024-11-03', true, 14000, 'month', true, v_today, 13, 'adm_royalty') returning id into v_fee;
+  values (v_org, v_store, 'franchise', 'MAYU 加盟約', 'MAYU 總部', v_mayu, date '2024-11-01', true, 14000, 'month', true, v_today, 30, 'adm_royalty') returning id into v_fee;
 
   update fin_entries set contract_id = v_lease, contract_month = date_trunc('month', entry_date)::date, is_fixed = false, supplier_id = v_land,
          memo = case when amount = 39822 and memo is null then '房東實拿 35,000、代扣所得稅 3,982、補充保費 840' else memo end, updated_at = now()
