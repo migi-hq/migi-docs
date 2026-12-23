@@ -1,7 +1,7 @@
 # MIGI 資料庫現況快照
 
 > ### 🆕 2026-12-23 增補 390（歸檔 `人事資料卡`）
-> **基準：`sql/applied/` 有 723 個檔案、public 函式 720 支**（＋23）、表 143（＋9）、觸發器 95。驗證 ①–⑨ 全過，提交後查過線上；行為測試 `sql/checks/2026-12-23_驗人事資料卡.sql` 還沒跑。
+> **基準：`sql/applied/` 有 723 個檔案、public 函式 720 支**（＋23）、表 143（＋9）、觸發器 95。驗證 ①–⑨ 全過，提交後查過線上；行為測試 37/37（`sql/checks/2026-12-23_驗人事資料卡.sql`，回滾後查過沒留東西）。
 > · 九張表（都開 RLS、0 policy）：`staff_hr`（人事資料）、`staff_wages`（調薪）、`staff_insurance`（五種保險）、`staff_changes`（轉店換角色）、`staff_files`（契約與證件）、`hr_check_items`／`staff_checks`（要做的事）、`staff_hr_audit`（修改紀錄，觸發器自己寫）、`min_wages`（基本工資）。
 > · 16 支 `admin_hr_*`：讀 `can('hr.read')`、寫 `can('hr.write')` ＝ 總部與執行長，店長看不到。
 > · 🔴 身分證字號與銀行帳號加密存（鑰匙在 vault 的 `hr_field_key`），表裡只有密文與遮住的樣子；完整的只有 `admin_hr_reveal_tx` 給，看一次記一次。
