@@ -1,5 +1,16 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-23 增補 397（歸檔 `員工編號`）
+> **基準：`sql/applied/` 有 730 個檔案、public 函式 742 支**（＋1）。驗證 7/7，提交後查過線上（黃偉晉 M001）。
+> · `staff.staff_no` 員工編號、`orgs.staff_no_last` 給到幾號；觸發器 `trg_staff_set_no`（`_staff_set_no`，前端叫不到）自動給、給了不能改、同一位會員沿用、Email 系統帳號不給。`admin_hr_staff_tx` 多回 `staff_no`。
+
+> ### 🆕 2026-12-23 增補 396（歸檔 `點數錢包後台第2批_補扣點核准凍結對帳`）
+> **基準：`sql/applied/` 有 729 個檔案、public 函式 741 支**（＋11）、表 149（＋2）。驗證 ①–⑥ 與行為 11/11 全過，提交後查過線上。
+> · 兩張新表（RLS 開、0 policy）：`wallet_adjustments` 補扣點調整單（單號 WA-年月日-流水號，超過門檻要另一位核准）、`wallet_freezes` 凍結紀錄（`unfrozen_at` 是 null ＝ 現在凍結中）。
+> · `orgs.wallet_adjust_limit`（1,000）、`orgs.wallet_confirm_limit`（600，客人確認流程還沒做）；null ＝ 不設門檻。
+> · 觸發器 `trg_wallet_txn_block_frozen`：凍結期間消費那幾種流水寫不進去。
+> · 新函式九支 `admin_wallet_*`（讀 `can(wallet.read)`、寫 `can(wallet.write)`）＋ 內部兩支 `_wallet_adjust_post`、`_wallet_txn_block_frozen`；`_wallet_txn_kind` 多第三個參數；`admin_wallets_tx`、`admin_wallet_tx` 多回凍結、等核准與門檻。
+
 > ### 🆕 2026-12-23 增補 395（歸檔 `班表上的名字清單`）
 > **基準：`sql/applied/` 有 728 個檔案、public 函式 730 支**（＋1）。`admin_match_names_tx()`（`can(hr.read)`）：班表與配桌紀錄上有哪些名字、最近一次出現、給了哪位店員；人事資料卡「班表上的名字」的選單讀它。驗證 3/3，提交後查過線上。
 
