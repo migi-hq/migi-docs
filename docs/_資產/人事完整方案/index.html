@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>人事完整方案</title>
+<meta name="claude:search" content="MIGI 管理後台人事模組的完整方案。照側邊欄的七頁加上店員手機入口，列出每一項功能、世界級系統怎麼做、MIGI 怎麼做、分八批的先後順序，以及要先回答的問題。一欄閱讀的清單，每一項可以點開，上方可以依狀態與批次篩選。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+/* 版面：一欄閱讀。照側邊欄七頁＋店員入口各一張表，每一項一列，點開看「世界級怎麼做」與「MIGI 怎麼做」。
+   樣子沿用《後台模組延伸提案》（MIGI 標準色）；內容在 data.js，這一頁只負責畫 */
+:root{
+  --bg:#F6F5F4; --card:#FFFFFF; --ink:#2E2B2C; --ink2:#5C5754; --mute:#726D69; --line:#E4DEDA;
+  --brand:#FAD6DC; --tint:#FFECF1; --deep:#974B5F; --raise:#FAF8F7;
+  --sans:'Inter','Noto Sans TC',-apple-system,'PingFang TC','Microsoft JhengHei',sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#221F20; --card:#2B2829; --ink:#FFFFFF; --ink2:#C9C4C1; --mute:#A39E9B; --line:#524D4E;
+  --brand:#FAD6DC; --tint:#343132; --deep:#FAD6DC; --raise:#322F30; color-scheme:dark } }
+:root[data-theme="dark"]{ --bg:#221F20; --card:#2B2829; --ink:#FFFFFF; --ink2:#C9C4C1; --mute:#A39E9B; --line:#524D4E;
+  --brand:#FAD6DC; --tint:#343132; --deep:#FAD6DC; --raise:#322F30; color-scheme:dark }
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 var(--sans)}
+.wrap{max-width:1040px;margin:0 auto;padding-block:36px 72px;padding-inline:16px}
+h1{font-size:28px;margin:0 0 8px;text-wrap:balance}
+h2{text-wrap:balance}
+.lead{color:var(--ink2);max-width:70ch;margin:0 0 8px}
+.now{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0;background:var(--card);border:1px solid var(--line);border-radius:12px;margin:18px 0 0;overflow:hidden}
+.now div{padding:14px 18px;border-left:1px solid var(--line);margin-left:-1px}
+.now small{display:block;font-size:12.5px;color:var(--mute)}
+.now b{display:block;font-size:22px;font-variant-numeric:tabular-nums;line-height:1.3}
+.now span{font-size:13px;color:var(--ink2)}
+.k{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap;border:0;font-family:inherit;line-height:1.5}
+.k.have{background:var(--ink);color:var(--card)}
+.k.can{background:var(--brand);color:#2E2B2C}
+.k.ask{background:var(--deep);color:var(--card)}
+.k.ext{background:var(--tint);color:var(--deep);box-shadow:inset 0 0 0 1px var(--brand)}
+.k.pro{background:transparent;color:var(--deep);box-shadow:inset 0 0 0 2px var(--deep)}
+.k.out{background:transparent;color:var(--mute);box-shadow:inset 0 0 0 1px var(--line)}
+.k.no{background:transparent;color:var(--mute);text-decoration:line-through}
+:root[data-theme="dark"] .k.ask{color:#2E2B2C}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .k.ask{color:#2E2B2C} }
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;margin-top:22px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar button{cursor:pointer}
+.bar .k{opacity:.38}
+.bar .k[aria-pressed="true"]{opacity:1}
+.bar .k i{font-style:normal;font-weight:400;opacity:.8}
+.bar .sp{flex:1}
+.btn{font:inherit;font-size:13px;font-weight:600;padding:5px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.btn:hover{background:var(--raise)}
+.btn:focus-visible,.bar .k:focus-visible{outline:2px solid var(--deep);outline-offset:2px}
+select.btn{padding-right:8px}
+section{margin-top:34px}
+.gh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.gh h2{margin:0;font-size:20px}
+.gh .num{font-size:13px;font-weight:700;color:var(--deep)}
+.gh .ref{font-size:12.5px;color:var(--mute);flex-basis:100%}
+.gh .cnt{font-size:12.5px;color:var(--mute);margin-left:auto}
+.why{margin:6px 0 12px;color:var(--ink2);font-size:14px;max-width:72ch}
+.tbl{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.sub{padding:8px 16px;border-top:1px solid var(--line);font-size:12.5px;font-weight:700;color:var(--deep);background:var(--tint)}
+.sub:first-child{border-top:0}
+details.it{border-top:1px solid var(--line)}
+.tbl > details.it:first-child{border-top:0}
+details.it > summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:168px minmax(0,1fr) minmax(0,1.5fr) 56px 18px;gap:14px;padding:11px 16px;align-items:start}
+details.it > summary::-webkit-details-marker{display:none}
+details.it > summary:hover{background:var(--raise)}
+details.it > summary:focus-visible{outline:2px solid var(--deep);outline-offset:-2px}
+details.it b{font-weight:600}
+details.it .note{font-size:13px;color:var(--ink2)}
+details.it .bt{font-size:12.5px;color:var(--mute);white-space:nowrap;text-align:right;line-height:1.9}
+details.it .chev{color:var(--mute);font-size:13px;line-height:1.9;transition:transform .15s}
+details.it[open] .chev{transform:rotate(90deg)}
+details.it[open] > summary{background:var(--raise)}
+.more{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:22px;padding:4px 16px 16px 198px;background:var(--raise)}
+.more h4{margin:0 0 4px;font-size:12px;color:var(--mute);font-weight:600;letter-spacing:.3px}
+.more ul{margin:0;padding-left:18px;font-size:13.5px;color:var(--ink)}
+.more li{padding:1px 0}
+.more p{margin:0;font-size:13.5px;color:var(--ink)}
+.more .lw{margin-top:8px;font-size:12.5px;color:var(--deep)}
+.box{margin-top:34px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.box h2{margin:0 0 6px;font-size:18px}
+.box p{margin:0 0 10px;color:var(--ink2);font-size:14px;max-width:72ch}
+.diff{width:100%;border-collapse:collapse;font-size:14px}
+.diff th,.diff td{text-align:left;padding:8px 10px;border-top:1px solid var(--line);vertical-align:top}
+.diff th{font-size:12.5px;color:var(--mute);font-weight:600;border-top:0;white-space:nowrap}
+.diff td:first-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+.src{font-size:13px;color:var(--mute)}
+.src a{color:var(--deep)}
+@media (max-width:720px){
+  details.it > summary{grid-template-columns:minmax(0,1fr) auto 18px;gap:4px 10px}
+  details.it > summary .k{grid-column:1/-1;justify-self:start}
+  details.it > summary b{grid-column:1}
+  details.it > summary .bt{grid-column:2;grid-row:2}
+  details.it > summary .chev{grid-column:3;grid-row:2}
+  details.it > summary .note{grid-column:1/-1}
+  .more{grid-template-columns:1fr;padding:4px 16px 14px;gap:12px}
+  .gh .cnt{margin-left:0}
+  .diff td:first-child{white-space:normal}
+}
+@media (prefers-reduced-motion:reduce){ details.it .chev{transition:none} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>人事完整方案</h1>
+  <p class="lead">把線上側邊欄「人事」的七頁、《後台模組延伸提案》第 9 組的 35 項，加上對照世界級系統後補上的項目，整合成 <b id="total"></b> 項。能做的都排進去了，分八批做；每一項點開有兩欄：<b>世界級系統怎麼做</b>、<b>MIGI 怎麼做</b>。</p>
+  <p class="lead" style="font-size:13.5px">2026-12-23 第一版。跟提案比，多了：先建檔後綁 LINE、基本工資檢查、敏感資料權限、空班提醒、國定假日、休息時間、提早打卡與忘記下班、預支、加扣項、離職結算、跟 Excel 並排對、自動記進費用明細、事件紀錄、試用期提醒。</p>
+
+  <div class="now" aria-label="現況">
+    <div><small>系統裡的店員</small><b>2 位</b><span>總部管理員、執行長；店裡的店員一位都不在</span></div>
+    <div><small>每月實際發薪</small><b>7 人</b><span>11 月薪資 119,030，公司負擔保險 8,988</span></div>
+    <div><small>時薪</small><b>196 → 205</b><span>七個人都是最低時薪；2027/1/1 調整</span></div>
+    <div><small>配桌獎金歸屬</small><b>103 場</b><span>全部記在執行長名下，現在算不到人</span></div>
+  </div>
+
+  <div class="box">
+    <h2>分八批做</h2>
+    <p>每一批做完都能單獨用。前一批是後一批的地基，所以順序不能換；第 7 批跟第 2～6 批沒有先後，可以插進來。</p>
+    <div class="scroll"><table class="diff" id="batches">
+      <tr><th>批</th><th>做什麼</th><th>要先有</th><th>要你做的</th></tr>
+    </table></div>
+  </div>
+
+  <div class="bar" id="bar" role="group" aria-label="篩選"></div>
+
+  <div id="groups"></div>
+
+  <div class="box">
+    <h2>要你先回答的</h2>
+    <div class="scroll"><table class="diff" id="asks">
+      <tr><th>問題</th><th>說明</th><th>影響哪裡</th></tr>
+    </table></div>
+  </div>
+
+  <div class="box">
+    <h2>只有你能做的</h2>
+    <div class="scroll"><table class="diff" id="yours">
+      <tr><th>事情</th><th>說明</th></tr>
+    </table></div>
+  </div>
+
+  <div class="box">
+    <h2>我先替你決定的做法</h2>
+    <p>下面四件事我先照這樣做，不對再改。</p>
+    <div class="scroll"><table class="diff">
+      <tr><th>事情</th><th>做法</th><th>為什麼</th></tr>
+      <tr><td>店員入口放哪</td><td>先放在後台網址底下的一頁，手機用自己的 LINE 登入</td><td>不用等官方帳號；之後圖文選單連到同一頁就好</td></tr>
+      <tr><td>沒用店裡網路打卡</td><td>照樣記錄，標出來，不擋</td><td>網路偶爾會斷，擋了就沒有紀錄；標出來由你判斷</td></tr>
+      <tr><td>排班違反工時規定</td><td>提醒，寫了原因可以照排</td><td>一班一個人，臨時缺人時不能排不出班表</td></tr>
+      <tr><td>薪資多久算一次</td><td>一個月一次，隔月 7 號發</td><td>照現在的做法</td></tr>
+    </table></div>
+  </div>
+
+  <div class="box">
+    <h2>資料來源</h2>
+    <p class="src">法規條文今天對過全國法規資料庫與勞動部法令查詢系統：勞動基準法第 7、19、22～24、26、30、32、34～39、79 條，施行細則第 14-1、21 條，《僱用部分時間工作勞工應行注意事項》，災保法第 6、12、13 條，勞保條例第 6、8 條，勞退條例第 14 條。我不是律師也不是記帳士，標「數字要記帳士對過」的項目請以他們的說法為準。</p>
+    <p class="src">世界級系統的做法：7shifts、Homebase、NUEiP 今天查過官方的功能介紹（都是廠商自己的說明）；Workday、BambooHR、Rippling、Gusto、Deputy、Square、Toast、104 企業大師、打卡之星是依我對這些系統的了解整理，沒有逐項查官方文件。</p>
+    <p class="src">
+      <a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0030001">勞動基準法</a>・
+      <a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0030002">勞動基準法施行細則</a>・
+      <a href="https://laws.mol.gov.tw/FLAW/FLAWDAT10.aspx?id=FL072875">僱用部分時間工作勞工應行注意事項</a>・
+      <a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0050031">勞工職業災害保險及保護法</a>・
+      <a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0050001">勞工保險條例</a>・
+      <a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0030020">勞工退休金條例</a>・
+      <a href="https://www.7shifts.com/">7shifts</a>・
+      <a href="https://joinhomebase.com/features/time-clock/">Homebase</a>・
+      <a href="https://workspace.google.com/marketplace/app/nueip_%E4%BA%BA%E8%B3%87%E7%B3%BB%E7%B5%B1/230979634586">NUEiP</a>
+    </p>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script>
+(function () {
+  var D = window.HR, LABEL = D.states;
+  var ORDER = ['have', 'can', 'ask', 'ext', 'pro', 'out', 'no'];
+  var on = {}; ORDER.forEach(function (k) { on[k] = true; });
+  var batch = 0;                                   /* 0 ＝ 每一批都看 */
+  var root = document.getElementById('groups');
+  var bar = document.getElementById('bar');
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function row(tbl, cells) { var tr = el('tr'); cells.forEach(function (c, i) { var td = el('td'); if (i === 0) td.appendChild(el('b', null, c)); else td.textContent = c; tr.appendChild(td); }); tbl.appendChild(tr); }
+
+  D.batches.forEach(function (b) { row(document.getElementById('batches'), ['第 ' + b.n + ' 批　' + b.t, b.what, b.need, b.you]); });
+  D.asks.forEach(function (a) { row(document.getElementById('asks'), a); });
+  D.yours.forEach(function (a) { row(document.getElementById('yours'), a); });
+
+  var counts = {}, total = 0;
+  D.groups.forEach(function (g, gi) {
+    var sec = el('section');
+    var gh = el('div', 'gh');
+    gh.appendChild(el('span', 'num', String(gi + 1)));
+    gh.appendChild(el('h2', null, g.t));
+    var n = 0; g.subs.forEach(function (s) { n += s.i.length; });
+    gh.appendChild(el('span', 'cnt', n + ' 項'));
+    gh.appendChild(el('span', 'ref', g.side));
+    sec.appendChild(gh);
+    sec.appendChild(el('p', 'why', g.why));
+    var tbl = el('div', 'tbl');
+    g.subs.forEach(function (s) {
+      if (s.t) tbl.appendChild(el('div', 'sub', s.t));
+      s.i.forEach(function (it) {
+        counts[it.s] = (counts[it.s] || 0) + 1; total++;
+        var d = el('details', 'it'); d.dataset.k = it.s; d.dataset.b = String(it.b);
+        var sm = el('summary');
+        sm.appendChild(el('span', 'k ' + it.s, LABEL[it.s]));
+        sm.appendChild(el('b', null, it.n));
+        sm.appendChild(el('span', 'note', it.d));
+        sm.appendChild(el('span', 'bt', it.b ? '第 ' + it.b + ' 批' : ''));
+        sm.appendChild(el('span', 'chev', '›'));
+        d.appendChild(sm);
+        var more = el('div', 'more');
+        var c1 = el('div'); c1.appendChild(el('h4', null, it.s === 'no' || it.s === 'out' ? '業界的情況' : '世界級系統怎麼做'));
+        var ul = el('ul'); (it.w || []).forEach(function (w) { ul.appendChild(el('li', null, w)); }); c1.appendChild(ul);
+        var c2 = el('div'); c2.appendChild(el('h4', null, it.s === 'no' ? '為什麼不做' : 'MIGI 怎麼做'));
+        c2.appendChild(el('p', null, it.m));
+        if (it.law) c2.appendChild(el('p', 'lw', '依據：' + it.law));
+        more.appendChild(c1); more.appendChild(c2);
+        d.appendChild(more);
+        tbl.appendChild(d);
+      });
+    });
+    sec.appendChild(tbl);
+    root.appendChild(sec);
+  });
+  document.getElementById('total').textContent = total;
+
+  ORDER.forEach(function (k) {
+    var b = el('button', 'k ' + k); b.type = 'button'; b.setAttribute('aria-pressed', 'true');
+    b.appendChild(document.createTextNode(LABEL[k] + ' '));
+    b.appendChild(el('i', null, String(counts[k] || 0)));
+    b.addEventListener('click', function () {
+      var allOn = ORDER.every(function (x) { return on[x]; });
+      if (allOn) { ORDER.forEach(function (x) { on[x] = (x === k); }); }      /* 第一次點：只看這一種 */
+      else { on[k] = !on[k]; if (!ORDER.some(function (x) { return on[x]; })) ORDER.forEach(function (x) { on[x] = true; }); }
+      apply();
+    });
+    b.dataset.k = k; bar.appendChild(b);
+  });
+  bar.appendChild(el('span', 'sp'));
+  var sel = el('select', 'btn'); sel.id = 'batch-pick'; sel.setAttribute('aria-label', '只看哪一批');
+  var o0 = el('option', null, '每一批'); o0.value = '0'; sel.appendChild(o0);
+  D.batches.forEach(function (b) { var o = el('option', null, '第 ' + b.n + ' 批　' + b.t); o.value = String(b.n); sel.appendChild(o); });
+  sel.addEventListener('change', function () { batch = Number(sel.value); apply(); });
+  bar.appendChild(sel);
+  var bAll = el('button', 'btn', '全部顯示'); bAll.type = 'button';
+  bAll.addEventListener('click', function () { ORDER.forEach(function (x) { on[x] = true; }); batch = 0; sel.value = '0'; apply(); });
+  var bOpen = el('button', 'btn', '全部展開'); bOpen.type = 'button';
+  bOpen.addEventListener('click', function () {
+    var list = root.querySelectorAll('details.it:not([hidden])');
+    var anyClosed = Array.prototype.some.call(list, function (d) { return !d.open; });
+    Array.prototype.forEach.call(list, function (d) { d.open = anyClosed; });
+    bOpen.textContent = anyClosed ? '全部收合' : '全部展開';
+  });
+  bar.appendChild(bAll); bar.appendChild(bOpen);
+
+  function apply() {
+    Array.prototype.forEach.call(bar.querySelectorAll('button.k'), function (b) { b.setAttribute('aria-pressed', on[b.dataset.k] ? 'true' : 'false'); });
+    Array.prototype.forEach.call(root.querySelectorAll('details.it'), function (d) { d.hidden = !on[d.dataset.k] || (batch && Number(d.dataset.b) !== batch); });
+    /* 小段與整組：底下一項都不剩就一起藏 */
+    Array.prototype.forEach.call(root.querySelectorAll('.tbl'), function (tbl) {
+      var kids = tbl.children, lastSub = null, subHas = false, any = false;
+      for (var i = 0; i < kids.length; i++) {
+        var c = kids[i];
+        if (c.classList.contains('sub')) { if (lastSub) lastSub.hidden = !subHas; lastSub = c; subHas = false; }
+        else if (!c.hidden) { subHas = true; any = true; }
+      }
+      if (lastSub) lastSub.hidden = !subHas;
+      tbl.parentNode.hidden = !any;
+    });
+  }
+})();
+</script>
+</body>
+</html>
