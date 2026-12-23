@@ -1,5 +1,11 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-23 增補 370（歸檔 `供應商改成付款對象`）
+> **基準：`sql/applied/` 有 703 個檔案**。驗證 5/5，提交後查過線上；函式數不變（684 支）、名單 25 家。
+> · `inv_suppliers.payee_kind`（goods／landlord／utility／telecom／software／franchise／other，預設 goods；回傳與送出的鍵叫 `kind`）。進過貨、有品項或採購單的類型只能是 goods（回 `has_goods`）。
+> · `subscriptions.supplier_id`：訂閱的付款對象；扣款記的費用不另外存，`admin_fin_range_tx`（doc.supplier）與 `_fin_export_core` 直接讀訂閱上的。`admin_subs_tx` 多回 `payees`。
+> · 新增台灣電力公司、台灣自來水公司、Anthropic、OpenAI、Google、Gandi；電費 29、水費 2、Claude API 2 筆與 5 項訂閱已補。
+
 > ### 🆕 2026-12-23 增補 369（歸檔 `燈泡與照明燈改成振宇五金`）
 > **基準：`sql/applied/` 有 702 個檔案**。結構不變，只動資料。驗證 4/4，提交後查過線上；供應商 19 家（新增振宇五金）。
 > · 燈泡 2 筆、照明燈 2 筆共 1,246 換成振宇五金的進貨單 4 張；425 那筆原名「員工烤肉照明燈」，從職工福利改成修繕費。自由店費用合計 7,058,588 不變。
