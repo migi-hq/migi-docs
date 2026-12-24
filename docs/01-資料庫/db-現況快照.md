@@ -1,5 +1,10 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-24 增補 404（歸檔 `優惠券限定門市`）
+> **基準：`sql/applied/` 有 737 個檔案、public 函式 749 支**（＋1）、表 151。驗證 ①–④ 與行為 8/8 全過，提交後查過線上。
+> · `coupons.store_ids`（uuid[]，null ＝ 全部門市）。擋在計價核心 `_cart_pricing`（多 `p_store_id`）⇒ 報價、`_auto_coupons`、`checkout_tx` 一起生效；`pos_quote_tx` 多 `p_store_id`（有桌次時用那一場的門市）。
+> · `admin_upsert_coupon_tx` 多 `p_store_ids`：成本算門市一定要選店（`need_store`）、發出後不能改（`issued_locked`）。新函式 `_coupon_store_label`，`_coupon_benefit` 自動加「，限 ○○店」。
+
 > ### 🆕 2026-12-24 增補 403（歸檔 `贈點期限與贈點來源`）
 > **基準：`sql/applied/` 有 736 個檔案、public 函式 748 支**（＋3）、表 151（＋2）。驗證 ①–⑥ 與行為 12/12 全過，提交後查過線上。
 > · 新表 `wallet_bonus_lots`（贈點一批一列：剩幾點、`expires_on`、誰出 `bearer_store_id`，null ＝ 總部）、`wallet_bonus_uses`（哪一筆流水用掉哪一批的幾點，拆帳從這裡加總）；都是 0 policy。
