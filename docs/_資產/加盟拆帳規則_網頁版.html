@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MIGI 加盟拆帳規則</title>
+<meta name="claude:search" content="MIGI 咪吉麻將總部與加盟店的拆帳規則：點數、優惠券、會員折扣、招待與儲值由誰出錢，每月怎麼對帳與轉帳，附一張對帳單範例、作廢與退出的處理，以及還沒定案的項目。繁體中文、粉色與深灰配色的長頁文件。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#221f20);--ink:light-dark(#2e2b2c,#fff);--sub:light-dark(#5c5754,#c9c4c1);--line:light-dark(#ded9d5,#524d4e);--pink:light-dark(#fad6dc,#4a3338);--soft:light-dark(#f8f7f6,#2b2829);--deep:light-dark(#974b5f,#fad6dc);--dark:light-dark(#2e2b2c,#191718);--bar1:light-dark(#2e2b2c,#fff);--bar2:light-dark(#c2607a,#fad6dc);--on1:light-dark(#fff,#2e2b2c);--on2:light-dark(#fff,#2e2b2c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+.w{max-width:1120px;margin-inline:auto;padding-inline:20px}
+header{background:var(--pink);padding-block:44px 40px}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.12;font-weight:900;margin:0 0 14px;text-wrap:balance}
+header p{margin:0;max-width:34em;font-size:17px}
+.ex{margin-top:32px;background:var(--bg);border-radius:18px;padding:24px}
+.ex h2{font-size:17px;margin:0 0 18px;font-weight:700}
+.flow{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:14px}
+.st{background:var(--soft);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:4px}
+.st small{color:var(--sub);font-size:14px}.st b{font-size:26px;line-height:1.2;font-weight:900}
+.split{display:flex;border-radius:8px;overflow:hidden;margin:6px 0 2px;font-size:14px;font-weight:700}
+.split span{padding:9px 10px;white-space:nowrap}.split .a{flex:7;background:var(--bar1);color:var(--on1)}.split .b{flex:3;background:var(--bar2);color:var(--on2)}
+section{padding-block:48px 0}main{padding-bottom:64px}
+h2.t{font-size:clamp(24px,3.2vw,32px);line-height:1.25;font-weight:900;margin:0 0 8px;text-wrap:balance}
+.lead{color:var(--sub);margin:0 0 20px;max-width:42em}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:18px}
+.three b{display:block;font-size:20px;line-height:1.35;margin-bottom:6px}.three p{margin:0;color:var(--sub)}
+table{width:100%;border-collapse:collapse}th{text-align:start;font-size:14px;color:var(--sub);font-weight:500;padding:8px 14px 8px 0;border-bottom:2px solid var(--ink)}
+td{padding:13px 14px 13px 0;border-bottom:1px solid var(--line);vertical-align:top}td:first-child{font-weight:700}
+.n{text-align:end;padding-inline-end:0;white-space:nowrap}
+.who{font-weight:700}.hq{color:var(--deep)}
+i.tbd{font-style:normal;font-size:13px;font-weight:700;background:var(--pink);border-radius:99px;padding:2px 9px;margin-inline-start:6px;white-space:nowrap}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+ul{margin:0;padding-inline-start:1.2em}li{margin-block:7px}
+.days{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-block:6px 26px;border-top:3px solid var(--ink)}
+.days div{padding:14px 16px 0 0}.days b{display:block;font-size:22px;font-weight:900}.days span{color:var(--sub);font-size:15px}
+.bill{background:var(--soft);border-radius:18px;padding:26px 24px 10px}
+.bill h3{font-size:18px;margin:0 0 14px}.bill .r{display:grid;grid-template-columns:1fr auto;gap:4px 16px;padding-block:9px}
+.bill .r em{grid-column:1/-1;height:8px;border-radius:4px;background:var(--bar2)}.bill .pay em{background:var(--bar1)}
+.bill .sum{font-weight:700;border-top:1px solid var(--line);margin-top:6px}
+.net{background:var(--dark);color:#fff;border-radius:18px;padding:22px 24px;margin-top:16px;display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px}
+.net b{font-size:34px;font-weight:900;line-height:1.1}
+h3.h{font-size:19px;margin:0 0 8px}
+.tb{background:var(--pink);margin-top:56px;padding-block:40px}
+.tb td,.tb th{border-color:color-mix(in srgb,var(--ink) 25%,transparent)}
+footer{color:var(--sub);font-size:14px;padding-block:32px}
+@media(max-width:760px){.flow,.three,.two{grid-template-columns:1fr}.two{gap:28px}.days{grid-template-columns:1fr 1fr;row-gap:12px}.bill{padding-inline:16px}}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:12px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0}.stack td:first-child{font-size:17px}.stack td:not(:first-child)::before{content:attr(data-l) "：";color:var(--sub);font-weight:400}}
+</style>
+</head>
+<body>
+<header><div class="w">
+  <h1>誰決定送的，誰出錢</h1>
+  <p>總部與加盟店的拆帳規則：點數、優惠券、折扣、招待、儲值。客人在哪間店消費，那間店就拿到完整的錢，每月抵掉後只轉差額。</p>
+  <div class="ex">
+    <h2>舉例：在自由店儲值，到苓雅加盟店用掉</h2>
+    <div class="flow">
+      <div class="st"><small>客人在自由店儲值</small><b>3,000 元</b><small>總部方案送 300 點。3,000 元交給總部保管</small></div>
+      <div class="st"><small>到苓雅用掉 1,000 點，贈點先扣</small><div class="split"><span class="a">本金 700</span><span class="b">贈點 300</span></div><small>700 從總部保管的錢付，300 由總部自己出</small></div>
+      <div class="st"><small>苓雅加盟店拿到</small><b>1,000 元</b><small>跟收現金一樣，不會因為是贈點而少拿</small></div>
+    </div>
+  </div>
+</div></header>
+<main>
+<section class="w">
+  <h2 class="t">只記三句話</h2>
+  <div class="three">
+    <div><b>總部的活動總部出，店的活動店出</b><p>看是誰決定要送，不看在哪間店用掉。</p></div>
+    <div><b>收點數不吃虧</b><p>用掉幾點，那間店就拿幾元，也不收兌換手續費。</p></div>
+    <div><b>每月算一次</b><p>該拿的、該交的互相抵掉，只轉一筆差額。</p></div>
+  </div>
+  <p style="margin:22px 0 0"><b>唯一的例外：</b>一般會員等級的檯費折扣，由各店自己吸收，不逐筆算。</p>
+</section>
+
+<section class="w">
+  <h2 class="t">每一種優惠誰出</h2>
+  <p class="lead">標「建議中」的還沒定案。</p>
+  <table class="stack"><thead><tr><th style="width:34%">項目</th><th style="width:20%">誰出</th><th>加盟店拿到多少</th></tr></thead><tbody id="who"></tbody></table>
+</section>
+
+<section class="w"><div class="two">
+  <div><h2 class="t">不用拆的</h2><ul>
+    <li><b>當日暢打</b>：在哪間店買，就只能在那間店用</li>
+    <li><b>現金、刷卡、LINE Pay 消費</b>：店自己收，手續費店自己付</li>
+    <li><b>代付</b>：同一間店裡誰付錢，跟拆帳無關</li>
+    <li><b>店員獎金</b>：那間店自己的薪資</li>
+    <li><b>LINE 通知與系統費用</b>：不逐筆算</li></ul></div>
+  <div><h2 class="t">儲值的錢</h2><ul>
+    <li>哪間店都能收，但那是客人的錢，不是店的營業額</li>
+    <li>全部交給總部，另開一個帳戶放，不能拿去付房租薪水</li>
+    <li>本金不會過期，沒用掉的一直是欠客人的</li>
+    <li>店自己要加碼儲值，先讓總部同意；加碼的部分在別間店被用掉，也由那間店出</li></ul></div>
+</div></section>
+
+<section class="w">
+  <h2 class="t">每月怎麼算</h2>
+  <p class="lead">期間是每月 1 號早上 6 點，到下個月 1 號早上 6 點。</p>
+  <div class="days"><div><b>5 號前</b><span>總部給每間店一張對帳單</span></div><div><b>10 號前</b><span>店核對，有問題提出來</span></div><div><b>15 號</b><span>轉差額</span></div><div><b>有爭議</b><span>那幾筆放下個月，其他照轉</span></div></div>
+  <div class="two">
+    <div class="bill"><h3>苓雅該拿的</h3><div id="get"></div></div>
+    <div class="bill pay"><h3>苓雅該交的</h3><div id="pay"></div></div>
+  </div>
+  <div class="net"><span>這個月苓雅付給總部</span><b>15,800 元</b></div>
+  <p class="lead" style="margin-top:14px">數字是舉例。客人用的 42,000 點裡，有 500 點是苓雅自己加碼送的，自己出，所以拿 41,500。權利金與進貨的貨款列在同一張單上，但分開寫。</p>
+</section>
+
+<section class="w"><div class="two">
+  <div><h2 class="t">作廢與出錯</h2><ul>
+    <li><b>訂單作廢</b>：算在作廢那個月，已經結的帳不重算</li>
+    <li><b>儲值單作廢</b>：從該交的扣掉，店把錢退給客人</li>
+    <li><b>店員用錯券、折錯</b>：那間店自己吸收</li>
+    <li><b>系統算錯</b>：總部吸收</li>
+    <li><b>假消費</b>：為了拿補貼做的，全部追回，視為違約</li></ul></div>
+  <div><h2 class="t">總部辦活動，先寫清楚六件事</h2><ul>
+    <li>誰出錢、各出多少</li><li>補給店多少</li><li>期間</li><li>最多幾份，或最多花多少錢</li><li>哪些店參加，能不能不參加</li><li>能不能跟會員折扣、其他券一起用</li></ul>
+    <p>提前 14 天通知。總部全額出的，每間店都參加；<b>要店出錢的，店可以選擇不參加。</b></p></div>
+</div></section>
+
+<section class="w">
+  <h2 class="t">加盟店退出時</h2>
+  <ul><li>最後一次結清，才退保證金</li><li>客人的點數不受影響，其他店照樣能用</li><li>自己加碼送出去、還沒用完的贈點，照剩下的點數先扣一筆，三個月後多退少補</li></ul>
+</section>
+
+<div class="tb"><div class="w">
+  <h2 class="t">還沒定案的四件事</h2>
+  <table class="stack"><thead><tr><th style="width:34%">問題</th><th style="width:20%">建議</th><th>為什麼</th></tr></thead><tbody id="open"></tbody></table>
+</div></div>
+<footer class="w">2026/12/24 版。補貼要不要開發票、點數條款與售價規定，定案前會先請會計師與律師看過。</footer>
+</main>
+<script>
+{
+  const T='<i class="tbd">建議中</i>'
+  const who=[
+    ['儲值本金','客人自己的錢','用幾點，拿幾元'],
+    ['贈點：全公司儲值方案送的','總部','用幾點，拿幾元'],
+    ['贈點：某間店自己加碼送的','加碼的店','用幾點，拿幾元，由加碼的店付'],
+    ['贈點：客訴補償','出錯的一方','用幾點，拿幾元'],
+    ['贈點：過期沒用掉','不用付','沒有'],
+    ['一般會員等級折扣（檯費 95 折、9 折）','消費的店','不補'],
+    ['主廚特調折扣（檯費 8 折，總部邀請才有）','總部'+T,'補折掉的金額'],
+    ['優惠券：總部發的','總部','補折掉的全額'+T],
+    ['優惠券：店自己發的','發券的店','只能在那間店用'],
+    ['生日券（免費當日暢打）','總部','補 300 元'+T],
+    ['商人熊（整桌同團，檯費每人少 50）','總部','現在只有直營店有；開放加盟店的話補 50 元'],
+    ['抽獎與推薦獎勵（還沒上線）','總部','照總部發的券補'],
+    ['聯名或贊助商活動','贊助商','照活動辦法，總部先付給店'],
+    ['店自己辦的打折、招待','那間店','不補'],
+    ['小熊餅乾、成就、頭像','沒有成本','不用算'],
+  ]
+  const row=(h)=>r=>`<tr><td>${r[0]}</td><td data-l="${h[0]}"><span class="who${r[1].startsWith('總部')?' hq':''}">${r[1]}</span></td><td data-l="${h[1]}">${r[2]}</td></tr>`
+  document.getElementById('who').innerHTML=who.map(row(['誰出','加盟店拿到'])).join('')
+  document.getElementById('open').innerHTML=[
+    ['主廚特調的 8 折誰出','總部','是總部邀請的人，不是客人在店裡消費升上來的'],
+    ['總部發的免費招待補多少','定價全額','店不會因為幫總部送東西而少賺，份數由總部控制'],
+    ['刷卡儲值的手續費誰出','總部','店只是代收'],
+    ['權利金收月費還是抽成','先收固定月費','好算，剛開店也不會有爭議。之後改抽成，就在消費時算，儲值時不算'],
+  ].map(row(['建議','原因'])).join('')
+  const bars=(id,xs)=>{const t=xs.reduce((a,x)=>a+x[1],0),f=n=>n.toLocaleString('en-US')
+    document.getElementById(id).innerHTML=xs.map(x=>`<div class="r"><span>${x[0]}</span><b>${f(x[1])}</b><em style="width:${Math.max(1.5,x[1]/60300*100)}%"></em></div>`).join('')+`<div class="r sum"><span>小計</span><b>${f(t)}</b></div>`}
+  bars('get',[['客人用點數',41500],['總部發的券，折掉的金額',2400],['刷卡儲值的手續費',600]])
+  bars('pay',[['代收的儲值',60000],['自己送的贈點，在別間店被用掉',300]])
+}
+</script>
+</body>
+</html>
