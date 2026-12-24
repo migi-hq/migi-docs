@@ -1,5 +1,11 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-24 增補 405（歸檔 `排班`）
+> **基準：`sql/applied/` 有 738 個檔案、public 函式 759 支**（＋10）、表 156（＋5）。驗證 ①–⑥ 全過，提交後查過線上（行為測試 `checks/2026-12-24_驗排班.sql` 還沒看到結果）。
+> · 新表（都是 0 policy）：`staff_shifts_pub`（店員看得到的那一份班表）、`staff_day_off`（不能上的日子）、`staff_roster_need`（每天幾點到幾點要有人）、`staff_shift_log`（改班紀錄）、`tw_holidays`（國定假日，2026、2027 各 16 天，只有當天、不含補假）。`staff_shifts` 多 `updated_by_staff_id`、`updated_at`。
+> · 🔴 「還沒發布」不存欄位：`_roster_drafts` 比 `staff_shifts` 與 `staff_shifts_pub` 的差別。舊的 2,169 班都當作已發布。
+> · 後台：`admin_roster_tx`（讀一個月）、`admin_roster_save_tx`、`admin_roster_off_tx`、`admin_roster_publish_tx`、`admin_roster_need_tx`，都是 `can('hr.write')`；店員自己看：`staff_my_shifts_tx()`（身分從登入取，只回已發布的）。
+
 > ### 🆕 2026-12-24 增補 404（歸檔 `優惠券限定門市`）
 > **基準：`sql/applied/` 有 737 個檔案、public 函式 749 支**（＋1）、表 151。驗證 ①–④ 與行為 8/8 全過，提交後查過線上。
 > · `coupons.store_ids`（uuid[]，null ＝ 全部門市）。擋在計價核心 `_cart_pricing`（多 `p_store_id`）⇒ 報價、`_auto_coupons`、`checkout_tx` 一起生效；`pos_quote_tx` 多 `p_store_id`（有桌次時用那一場的門市）。
