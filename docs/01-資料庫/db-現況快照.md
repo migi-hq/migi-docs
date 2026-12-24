@@ -1,5 +1,12 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-24 增補 403（歸檔 `贈點期限與贈點來源`）
+> **基準：`sql/applied/` 有 736 個檔案、public 函式 748 支**（＋3）、表 151（＋2）。驗證 ①–⑥ 與行為 12/12 全過，提交後查過線上。
+> · 新表 `wallet_bonus_lots`（贈點一批一列：剩幾點、`expires_on`、誰出 `bearer_store_id`，null ＝ 總部）、`wallet_bonus_uses`（哪一筆流水用掉哪一批的幾點，拆帳從這裡加總）；都是 0 policy。
+> · 記批次的是 `wallet_txns` 的觸發器 `trg_wallet_txn_bonus_track`（`_wallet_bonus_track`），贈點裡先扣快到期的；記不進去不擋結帳，記 `wallet_error`。排程 `bonus-expire`（台北 00:05，`_wallet_bonus_daily`）收回到期的、到期前 30 天通知（種類 `point_expire`）。
+> · 新欄位 `topup_plans.bonus_months`、`wallet_adjustments.bonus_months`／`bearer_store_id`。`admin_topup_plan_save_tx` 多 `p_months`、`admin_wallet_adjust_tx` 多 `p_months`、`p_bearer`。流水種類多 `expire`。
+> · 儲值落在哪個方案只剩 `_topup_plan_pick` 一份（`calc_topup_bonus_tx` 也改叫它）。
+
 > ### 🆕 2026-12-24 增補 402（歸檔 `店員業績改讀人事資料的姓名`）
 > **基準：`sql/applied/` 有 735 個檔案、public 函式 745 支**（沒增減）、表 149。驗證 3/3，提交後查過線上。
 > · `admin_match_rank_tx` 多回 `people`：[第幾個名字, 店員 id, 人事資料上的姓名, 離職了沒]，由 `staff_match_names` 對到 `staff`；離職的也回。`links`、`staff` 照舊。

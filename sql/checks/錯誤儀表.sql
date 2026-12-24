@@ -651,8 +651,9 @@ select 序, 項目, 內容 from (
   /* ㉑ 錢包兩格對不對得上（2026-10-22 加）。
         `wallet_txns.bonus_amount` 由觸發器填（贈點先扣），贈點餘額不存欄位、從流水加總。
         🔴 對不上的症狀是零：結帳照常、餘額照常，只有日後開發票（只開本金部分）與退款（扣回已用贈點）會算錯。
-        ⇒ 盯三件事：贈點不為負、贈點不超過總餘額、流水加總等於 wallets.balance 快取。 */
-  select 21, '㉑ 錢包本金與贈點兩格（贈點 0～總餘額、流水加總＝餘額快取）',
+        ⇒ 盯三件事：贈點不為負、贈點不超過總餘額、流水加總等於 wallets.balance 快取。
+        🆕 2026-12-24 第四件：每一批贈點剩下的加總 ＝ 贈點餘額（wallet_bonus_lots；差了到期與加盟拆帳會算錯） */
+  select 21, '㉑ 錢包本金與贈點兩格（贈點 0～總餘額、流水加總＝餘額快取、贈點批次加總＝贈點）',
          (with s as (
             select w.member_id, w.balance,
                    coalesce(sum(t.amount), 0) as tot, coalesce(sum(t.bonus_amount), 0) as bon
@@ -663,6 +664,11 @@ select 序, 項目, 內容 from (
                       else '🔴 ' || count(*) filter (where bon < 0 or bon > tot or tot <> balance)
                            || ' 個錢包對不上 —— 查 trg_wallet_txn_fill_bonus 有沒有被停用，或有人繞過帳本直接改了 wallets.balance' end
             from s)
+         || (select case when count(*) = 0 then '；贈點批次也對得上'
+                         else E'\n  🔴 ' || count(*) || ' 個錢包的贈點批次對不上 —— 查 app_events 的 wallet_error（贈點批次）' end
+               from (select member_id, sum(b) b, sum(r) r from (
+                       select member_id, bonus_amount b, 0::bigint r from wallet_txns where status = 'completed'
+                       union all select member_id, 0, remaining from wallet_bonus_lots) u group by member_id) z where z.b <> z.r)
 
   union all
   /* ㉒ 好友練習賽有沒有被算進段位（2026-10-31 加）。
