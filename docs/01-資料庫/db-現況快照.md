@@ -1,7 +1,7 @@
 # MIGI 資料庫現況快照
 
 > ### 🆕 2026-12-24 增補 405（歸檔 `排班`）
-> **基準：`sql/applied/` 有 738 個檔案、public 函式 759 支**（＋10）、表 156（＋5）。驗證 ①–⑥ 全過，提交後查過線上（行為測試 `checks/2026-12-24_驗排班.sql` 還沒看到結果）。
+> **基準：`sql/applied/` 有 738 個檔案、public 函式 759 支**（＋10）、表 156（＋5）。驗證 ①–⑥ 全過，提交後查過線上，行為 13/13（`checks/2026-12-24_驗排班.sql`，沒留下樣本）。
 > · 新表（都是 0 policy）：`staff_shifts_pub`（店員看得到的那一份班表）、`staff_day_off`（不能上的日子）、`staff_roster_need`（每天幾點到幾點要有人）、`staff_shift_log`（改班紀錄）、`tw_holidays`（國定假日，2026、2027 各 16 天，只有當天、不含補假）。`staff_shifts` 多 `updated_by_staff_id`、`updated_at`。
 > · 🔴 「還沒發布」不存欄位：`_roster_drafts` 比 `staff_shifts` 與 `staff_shifts_pub` 的差別。舊的 2,169 班都當作已發布。
 > · 後台：`admin_roster_tx`（讀一個月）、`admin_roster_save_tx`、`admin_roster_off_tx`、`admin_roster_publish_tx`、`admin_roster_need_tx`，都是 `can('hr.write')`；店員自己看：`staff_my_shifts_tx()`（身分從登入取，只回已發布的）。
