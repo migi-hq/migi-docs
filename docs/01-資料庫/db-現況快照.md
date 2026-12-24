@@ -1,5 +1,9 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-25 增補 406（歸檔 `排班_店長可以改`）
+> **基準：`sql/applied/` 有 739 個檔案、public 函式 760 支**（＋1）、表 156。驗證 3/3 與行為 7/7 全過，提交後查過線上。
+> · 新函式 `_roster_mgr(門市)`：登入的人是不是這間店的店長（前端叫不到）。五支 `admin_roster_*` 改問「`can('hr.…')` 或 `_roster_mgr(p_store)`」；店長過不了 `can('hr.…')`，人事資料照樣看不到。
+
 > ### 🆕 2026-12-24 增補 405（歸檔 `排班`）
 > **基準：`sql/applied/` 有 738 個檔案、public 函式 759 支**（＋10）、表 156（＋5）。驗證 ①–⑥ 全過，提交後查過線上，行為 13/13（`checks/2026-12-24_驗排班.sql`，沒留下樣本）。
 > · 新表（都是 0 policy）：`staff_shifts_pub`（店員看得到的那一份班表）、`staff_day_off`（不能上的日子）、`staff_roster_need`（每天幾點到幾點要有人）、`staff_shift_log`（改班紀錄）、`tw_holidays`（國定假日，2026、2027 各 16 天，只有當天、不含補假）。`staff_shifts` 多 `updated_by_staff_id`、`updated_at`。
