@@ -79,6 +79,7 @@ footer{color:var(--sub);font-size:14px;padding-block:32px}
   <p class="lead">加盟店付的，只有自己決定的事、一般會員折扣，和自己店的日常開銷。</p>
   <table class="stack sum"><thead><tr><th style="width:22%"></th><th style="width:39%">總部付</th><th>加盟店付</th></tr></thead><tbody id="sum"></tbody></table>
   <p style="margin:18px 0 0"><b>兩邊都不用付：</b>過期沒用掉的贈點、小熊餅乾、成就、頭像。</p>
+  <p style="margin:8px 0 0"><b>以後可能會改：</b>加盟店多了，全國性廣告與贈點改由基金付，每間店按營業額繳固定比例，上限先寫在合約裡。</p>
 </div></div>
 
 <section class="w">
@@ -153,7 +154,7 @@ footer{color:var(--sub);font-size:14px;padding-block:32px}
   ]
   const row=(h)=>r=>`<tr><td>${r[0]}</td><td data-l="${h[0]}"><span class="who${r[1].startsWith('總部')?' hq':''}">${r[1]}</span></td><td data-l="${h[1]}">${r[2]}</td></tr>`
   document.getElementById('who').innerHTML=who.map(row(['誰出','加盟店拿到'])).join('')
-  document.getElementById('sum').innerHTML=[["贈點",["全公司儲值方案送的","總部或系統出錯，補給客人的"],["自己店加碼送的（在別間店被用掉也算）","自己店出錯，補給客人的"]],["會員折扣",["主廚特調 8 折"],["一般會員等級 95 折、9 折"]],["優惠券與招待",["總部發的券，折多少補多少","總部的免費招待，補定價全額","生日券，補 300 元"],["自己店發的券","自己店辦的打折、招待"]],["牌咖團商人熊",["檯費每人少 50（現在只有直營店有）"],[]],["抽獎與推薦獎勵",["全部（還沒上線）"],[]],["贊助商活動",["贊助商沒付到的部分"],[]],["刷卡、LINE Pay 手續費",["客人儲值的"],["客人消費的"]],["出錯",["系統算錯"],["店員用錯券、折錯","假消費（全部追回，視為違約）"]],["每月固定",[],["交給總部的固定月費（含系統與 LINE 通知）","自己店的店租、水電、薪水、獎金、進貨"]]].map(r=>`<tr><td>${r[0]}</td>${[1,2].map(i=>`<td data-l="${i===1?'總部付':'加盟店付'}"${r[i].length?'':' class="no"'}>${r[i].length?r[i].map(x=>`<div>${x}</div>`).join(''):'—'}</td>`).join('')}</tr>`).join('')
+  document.getElementById('sum').innerHTML=[["贈點",["全公司儲值方案送的","總部或系統出錯，補給客人的"],["自己店加碼送的（在別間店被用掉也算）","自己店出錯，補給客人的"]],["會員折扣",["主廚特調 8 折"],["一般會員等級 95 折、9 折"]],["優惠券與招待",["總部發的券，折多少補多少","總部的免費招待，補定價全額","生日券，補 300 元"],["自己店發的券","自己店辦的打折、招待"]],["牌咖團商人熊",["檯費每人少 50（現在只有直營店有）"],[]],["抽獎與推薦獎勵",["全部（還沒上線）"],[]],["贊助商活動",["贊助商沒付到的部分"],[]],["廣告",["全國性的廣告、找網紅"],["自己店的廣告"]],["刷卡、LINE Pay 手續費",["客人儲值的"],["客人消費的"]],["出錯",["系統算錯"],["店員用錯券、折錯","假消費（全部追回，視為違約）"]],["每月固定",[],["交給總部的固定月費（含系統與 LINE 通知）","自己店的店租、水電、薪水、獎金、進貨"]]].map(r=>`<tr><td>${r[0]}</td>${[1,2].map(i=>`<td data-l="${i===1?'總部付':'加盟店付'}"${r[i].length?'':' class="no"'}>${r[i].length?r[i].map(x=>`<div>${x}</div>`).join(''):'—'}</td>`).join('')}</tr>`).join('')
   const bars=(id,xs)=>{const t=xs.reduce((a,x)=>a+x[1],0),f=n=>n.toLocaleString('en-US')
     document.getElementById(id).innerHTML=xs.map(x=>`<div class="r"><span>${x[0]}</span><b>${f(x[1])}</b><em style="width:${Math.max(1.5,x[1]/60300*100)}%"></em></div>`).join('')+`<div class="r sum"><span>小計</span><b>${f(t)}</b></div>`}
   bars('get',[['客人用點數',41500],['總部發的券，折掉的金額',2400],['刷卡儲值的手續費',600]])
