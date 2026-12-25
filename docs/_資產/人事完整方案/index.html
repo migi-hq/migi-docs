@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>人事完整方案</title>
-<meta name="claude:search" content="MIGI 管理後台人事模組的完整方案。照側邊欄的七頁加上店員手機入口，列出每一項功能、世界級系統怎麼做、MIGI 怎麼做、分八批的先後順序，以及要先回答的問題。一欄閱讀的清單，每一項可以點開，上方可以依狀態與批次篩選。">
+<meta name="claude:search" content="MIGI 管理後台人事模組的完整方案。對照十家人事系統與台灣法規，列出每一項功能、世界級系統怎麼做、MIGI 怎麼做、分十批的先後順序，以及要先回答的問題。一欄閱讀的清單，每一項可以點開，上方可以依狀態與批次篩選。">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
 <style>
-/* 版面：一欄閱讀。照側邊欄七頁＋店員入口各一張表，每一項一列，點開看「世界級怎麼做」與「MIGI 怎麼做」。
+/* 版面：一欄閱讀。先是模組對照表與十批，再來每一組一張表，每一項一列，點開看「世界級怎麼做」與「MIGI 怎麼做」。
    樣子沿用《後台模組延伸提案》（MIGI 標準色）；內容在 data.js，這一頁只負責畫 */
 :root{
   --bg:#F6F5F4; --card:#FFFFFF; --ink:#2E2B2C; --ink2:#5C5754; --mute:#726D69; --line:#E4DEDA;
@@ -69,6 +69,10 @@ details.it > summary::-webkit-details-marker{display:none}
 details.it > summary:hover{background:var(--raise)}
 details.it > summary:focus-visible{outline:2px solid var(--deep);outline-offset:-2px}
 details.it b{font-weight:600}
+details.it > summary .k{justify-self:start}
+#compare{min-width:620px}
+details.it .nw{font-style:normal;font-weight:600;font-size:11.5px;color:var(--deep);margin-left:6px;white-space:nowrap}
+.btn[aria-pressed="true"]{background:var(--brand);color:#2E2B2C}
 details.it .note{font-size:13px;color:var(--ink2)}
 details.it .bt{font-size:12.5px;color:var(--mute);white-space:nowrap;text-align:right;line-height:1.9}
 details.it .chev{color:var(--mute);font-size:13px;line-height:1.9;transition:transform .15s}
@@ -107,19 +111,26 @@ details.it[open] > summary{background:var(--raise)}
 <body>
 <div class="wrap">
   <h1>人事完整方案</h1>
-  <p class="lead">把線上側邊欄「人事」的七頁、《後台模組延伸提案》第 9 組的 35 項，加上對照世界級系統後補上的項目，整合成 <b id="total"></b> 項。能做的都排進去了，分八批做；每一項點開有兩欄：<b>世界級系統怎麼做</b>、<b>MIGI 怎麼做</b>。</p>
-  <p class="lead" style="font-size:13.5px">2026-12-23 第一版。跟提案比，多了：先建檔後綁 LINE、基本工資檢查、敏感資料權限、空班提醒、國定假日、休息時間、提早打卡與忘記下班、預支、加扣項、離職結算、跟 Excel 並排對、自動記進費用明細、事件紀錄、試用期提醒。</p>
+  <p class="lead">第一版只對照了三家，這次實際讀了十家的官方頁，加上台灣法規，補到 <b id="total"></b> 項。每一項點開有兩欄：<b>世界級系統怎麼做</b>、<b>MIGI 怎麼做</b>。</p>
+  <p class="lead" style="font-size:13.5px">2026-12-25 第二版。寫著「新補」的 <b id="newn"></b> 項是第一版漏掉，或當時列成不做、這次改成要做的。</p>
 
   <div class="now" aria-label="現況">
-    <div><small>系統裡的店員</small><b>2 位</b><span>總部管理員、執行長；店裡的店員一位都不在</span></div>
-    <div><small>每月實際發薪</small><b>7 人</b><span>11 月薪資 119,030，公司負擔保險 8,988</span></div>
-    <div><small>時薪</small><b>196 → 205</b><span>七個人都是最低時薪；2027/1/1 調整</span></div>
-    <div><small>配桌獎金歸屬</small><b>103 場</b><span>全部記在執行長名下，現在算不到人</span></div>
+    <div><small>已上線</small><b id="n-have"></b><span>人事資料、主管排班、店員業績</span></div>
+    <div><small>還沒做</small><b id="n-todo"></b><span>分十批，打卡做到一半</span></div>
+    <div><small>第一版漏掉最多</small><b>人事法規</b><span>幾項現在就要做，不等人數</span></div>
+    <div><small>排班的缺口</small><b>店員那一邊</b><span>自己填、換班、接空班、通知</span></div>
   </div>
 
   <div class="box">
-    <h2>分八批做</h2>
-    <p>每一批做完都能單獨用。前一批是後一批的地基，所以順序不能換；第 7 批跟第 2～6 批沒有先後，可以插進來。</p>
+    <h2>整套人事系統有哪些，我們缺什麼</h2>
+    <div class="scroll"><table class="diff" id="compare">
+      <tr><th>模組</th><th>讀到有這項的系統</th><th>MIGI 現在</th><th>還缺</th></tr>
+    </table></div>
+  </div>
+
+  <div class="box">
+    <h2>分十批做</h2>
+    <p>每一批做完都能單獨用。第 1、2、3 批照順序，薪資要等它們的時數。第 4 批法規、第 7 批訓練、第 8 批交班日誌不用等別人，可以往前挪。</p>
     <div class="scroll"><table class="diff" id="batches">
       <tr><th>批</th><th>做什麼</th><th>要先有</th><th>要你做的</th></tr>
     </table></div>
@@ -145,30 +156,42 @@ details.it[open] > summary{background:var(--raise)}
 
   <div class="box">
     <h2>我先替你決定的做法</h2>
-    <p>下面四件事我先照這樣做，不對再改。</p>
+    <p>不對再改。</p>
     <div class="scroll"><table class="diff">
       <tr><th>事情</th><th>做法</th><th>為什麼</th></tr>
-      <tr><td>店員入口放哪</td><td>先放在後台網址底下的一頁，手機用自己的 LINE 登入</td><td>不用等官方帳號；之後圖文選單連到同一頁就好</td></tr>
-      <tr><td>沒用店裡網路打卡</td><td>照樣記錄，標出來，不擋</td><td>網路偶爾會斷，擋了就沒有紀錄；標出來由你判斷</td></tr>
-      <tr><td>排班違反工時規定</td><td>提醒，寫了原因可以照排</td><td>一班一個人，臨時缺人時不能排不出班表</td></tr>
+      <tr><td>店員手機頁放哪</td><td>hq.migi.tw/?me，用自己的 LINE 登入</td><td>已經在用；官方帳號開好後選單連到同一頁</td></tr>
+      <tr><td>打卡早到、遲到</td><td>開始前 15 分鐘才能打；晚 5 分鐘算遲到</td><td>兩個都可以設</td></tr>
+      <tr><td>忘記打下班</td><td>不自動幫他下班，請他補、店長核准</td><td>自動補的時間不是真的，薪水會算錯</td></tr>
+      <tr><td>排班超過工時</td><td>提醒，照樣能排</td><td>一班一個人，臨時缺人時不能排不出來</td></tr>
       <tr><td>薪資多久算一次</td><td>一個月一次，隔月 7 號發</td><td>照現在的做法</td></tr>
     </table></div>
   </div>
 
   <div class="box">
     <h2>資料來源</h2>
-    <p class="src">法規條文今天對過全國法規資料庫與勞動部法令查詢系統：勞動基準法第 7、19、22～24、26、30、32、34～39、79 條，施行細則第 14-1、21 條，《僱用部分時間工作勞工應行注意事項》，災保法第 6、12、13 條，勞保條例第 6、8 條，勞退條例第 14 條。我不是律師也不是記帳士，標「數字要記帳士對過」的項目請以他們的說法為準。</p>
-    <p class="src">世界級系統的做法：7shifts、Homebase、NUEiP 今天查過官方的功能介紹（都是廠商自己的說明）；Workday、BambooHR、Rippling、Gusto、Deputy、Square、Toast、104 企業大師、打卡之星是依我對這些系統的了解整理，沒有逐項查官方文件。</p>
-    <p class="src">
+    <p class="src">有打開官方頁、讀到內容的十家：
+      <a href="https://www.workday.com/en-us/products/human-capital-management/overview.html">Workday</a>・
+      <a href="https://www.adp.com/what-we-offer/products/adp-workforce-now.aspx">ADP</a>・
+      <a href="https://www.rippling.com/products/hr">Rippling</a>・
+      <a href="https://www.bamboohr.com/platform/">BambooHR</a>・
+      <a href="https://www.deputy.com/features">Deputy</a>・
+      <a href="https://www.joinhomebase.com/">Homebase</a>・
+      <a href="https://www.connecteam.com/">Connecteam</a>・
+      <a href="https://www.paycom.com/software/">Paycom</a>・
+      <a href="https://www.nueip.com/nuhrm/shiftscheduling">NUEIP</a>・
+      <a href="https://www.mayohr.com/tw/product/scheduling/">MAYO</a>。都是廠商自己的說明。</p>
+    <p class="src">打不開的：SAP、UKG、104 企業大師、Swingvy、鋒形、7shifts 的功能頁。清單裡提到 7shifts、104、Toast、Gusto、打卡之星的地方，有些是依我的了解寫的，沒有逐項對過。</p>
+    <p class="src">法規對過全國法規資料庫與勞動部的頁面，少數只看到搜尋摘要（職安訓練的 3 小時、2027 年最低工資的發布日）。體檢年限 2028 年起會改。我不是律師也不是記帳士，實際適不適用請以他們說的為準：
       <a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0030001">勞動基準法</a>・
-      <a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0030002">勞動基準法施行細則</a>・
-      <a href="https://laws.mol.gov.tw/FLAW/FLAWDAT10.aspx?id=FL072875">僱用部分時間工作勞工應行注意事項</a>・
-      <a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0050031">勞工職業災害保險及保護法</a>・
-      <a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0050001">勞工保險條例</a>・
+      <a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0060001">職業安全衛生法</a>・
+      <a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0060010">職安教育訓練規則</a>・
+      <a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0060022">勞工健康保護規則</a>・
+      <a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0060009">職安設施規則</a>・
+      <a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0030014">性別平等工作法</a>・
+      <a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0020008">勞資會議實施辦法</a>・
+      <a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0090001">就業服務法</a>・
       <a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=N0030020">勞工退休金條例</a>・
-      <a href="https://www.7shifts.com/">7shifts</a>・
-      <a href="https://joinhomebase.com/features/time-clock/">Homebase</a>・
-      <a href="https://workspace.google.com/marketplace/app/nueip_%E4%BA%BA%E8%B3%87%E7%B3%BB%E7%B5%B1/230979634586">NUEiP</a>
+      <a href="https://laws.mol.gov.tw/FLAW/FLAWDAT0202.aspx?id=FL072875">部分工時應行注意事項</a>
     </p>
   </div>
 </div>
@@ -186,10 +209,11 @@ details.it[open] > summary{background:var(--raise)}
   function row(tbl, cells) { var tr = el('tr'); cells.forEach(function (c, i) { var td = el('td'); if (i === 0) td.appendChild(el('b', null, c)); else td.textContent = c; tr.appendChild(td); }); tbl.appendChild(tr); }
 
   D.batches.forEach(function (b) { row(document.getElementById('batches'), ['第 ' + b.n + ' 批　' + b.t, b.what, b.need, b.you]); });
+  D.compare.forEach(function (a) { row(document.getElementById('compare'), a); });
   D.asks.forEach(function (a) { row(document.getElementById('asks'), a); });
   D.yours.forEach(function (a) { row(document.getElementById('yours'), a); });
 
-  var counts = {}, total = 0;
+  var counts = {}, total = 0, fresh = 0, onlyNew = false;
   D.groups.forEach(function (g, gi) {
     var sec = el('section');
     var gh = el('div', 'gh');
@@ -205,10 +229,10 @@ details.it[open] > summary{background:var(--raise)}
       if (s.t) tbl.appendChild(el('div', 'sub', s.t));
       s.i.forEach(function (it) {
         counts[it.s] = (counts[it.s] || 0) + 1; total++;
-        var d = el('details', 'it'); d.dataset.k = it.s; d.dataset.b = String(it.b);
+        var d = el('details', 'it'); d.dataset.k = it.s; d.dataset.b = String(it.b); d.dataset.x = it.x ? '1' : ''; if (it.x) fresh++;
         var sm = el('summary');
         sm.appendChild(el('span', 'k ' + it.s, LABEL[it.s]));
-        sm.appendChild(el('b', null, it.n));
+        var nm = el('b', null, it.n); if (it.x) nm.appendChild(el('i', 'nw', '新補')); sm.appendChild(nm);
         sm.appendChild(el('span', 'note', it.d));
         sm.appendChild(el('span', 'bt', it.b ? '第 ' + it.b + ' 批' : ''));
         sm.appendChild(el('span', 'chev', '›'));
@@ -228,6 +252,9 @@ details.it[open] > summary{background:var(--raise)}
     root.appendChild(sec);
   });
   document.getElementById('total').textContent = total;
+  document.getElementById('newn').textContent = fresh;
+  document.getElementById('n-have').textContent = counts.have + ' 項';
+  document.getElementById('n-todo').textContent = (total - counts.have - (counts.no || 0) - (counts.out || 0)) + ' 項';
 
   ORDER.forEach(function (k) {
     var b = el('button', 'k ' + k); b.type = 'button'; b.setAttribute('aria-pressed', 'true');
@@ -247,8 +274,11 @@ details.it[open] > summary{background:var(--raise)}
   D.batches.forEach(function (b) { var o = el('option', null, '第 ' + b.n + ' 批　' + b.t); o.value = String(b.n); sel.appendChild(o); });
   sel.addEventListener('change', function () { batch = Number(sel.value); apply(); });
   bar.appendChild(sel);
+  var bNew = el('button', 'btn', '只看新補的'); bNew.type = 'button'; bNew.setAttribute('aria-pressed', 'false');
+  bNew.addEventListener('click', function () { onlyNew = !onlyNew; apply(); });
+  bar.appendChild(bNew);
   var bAll = el('button', 'btn', '全部顯示'); bAll.type = 'button';
-  bAll.addEventListener('click', function () { ORDER.forEach(function (x) { on[x] = true; }); batch = 0; sel.value = '0'; apply(); });
+  bAll.addEventListener('click', function () { ORDER.forEach(function (x) { on[x] = true; }); batch = 0; sel.value = '0'; onlyNew = false; apply(); });
   var bOpen = el('button', 'btn', '全部展開'); bOpen.type = 'button';
   bOpen.addEventListener('click', function () {
     var list = root.querySelectorAll('details.it:not([hidden])');
@@ -260,7 +290,8 @@ details.it[open] > summary{background:var(--raise)}
 
   function apply() {
     Array.prototype.forEach.call(bar.querySelectorAll('button.k'), function (b) { b.setAttribute('aria-pressed', on[b.dataset.k] ? 'true' : 'false'); });
-    Array.prototype.forEach.call(root.querySelectorAll('details.it'), function (d) { d.hidden = !on[d.dataset.k] || (batch && Number(d.dataset.b) !== batch); });
+    Array.prototype.forEach.call(root.querySelectorAll('details.it'), function (d) { d.hidden = !on[d.dataset.k] || (batch && Number(d.dataset.b) !== batch) || (onlyNew && !d.dataset.x); });
+    bNew.setAttribute('aria-pressed', onlyNew ? 'true' : 'false');
     /* 小段與整組：底下一項都不剩就一起藏 */
     Array.prototype.forEach.call(root.querySelectorAll('.tbl'), function (tbl) {
       var kids = tbl.children, lastSub = null, subHas = false, any = false;

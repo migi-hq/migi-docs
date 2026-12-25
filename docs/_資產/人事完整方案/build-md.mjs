@@ -14,13 +14,15 @@ const cnt = {}
 for (const g of D.groups) for (const s of g.subs) for (const it of s.i) { total++; cnt[it.s] = (cnt[it.s] || 0) + 1 }
 
 out.push(`共 ${total} 項：` + Object.keys(D.states).filter((k) => cnt[k]).map((k) => `${D.states[k]} ${cnt[k]}`).join('、') + '。')
-out.push('', '### 分八批', '', '| 批 | 做什麼 | 要先有 | 要使用者做的 |', '|---|---|---|---|')
+out.push('', '### 模組對照（十家官方頁）', '', '| 模組 | 讀到有這項的系統 | MIGI 現在 | 還缺 |', '|---|---|---|---|')
+for (const c of D.compare) out.push(`| ${c.map(esc).join(' | ')} |`)
+out.push('', '### 分十批', '', '| 批 | 做什麼 | 要先有 | 要使用者做的 |', '|---|---|---|---|')
 for (const b of D.batches) out.push(`| 第 ${b.n} 批　${b.t} | ${esc(b.what)} | ${esc(b.need)} | ${esc(b.you)} |`)
 
 D.groups.forEach((g, i) => {
   out.push('', `### ${i + 1}. ${g.t}`, '', `> ${g.side}`, '', g.why, '', '| 項目 | 做什麼 | 狀態 | 批 | 依據 |', '|---|---|---|---|---|')
   for (const s of g.subs) for (const it of s.i) {
-    out.push(`| ${s.t ? s.t + '：' : ''}**${esc(it.n)}** | ${esc(it.d)} | ${D.states[it.s]} | ${it.b || '—'} | ${esc(it.law || '')} |`)
+    out.push(`| ${s.t ? s.t + '：' : ''}**${esc(it.n)}**${it.x ? '（新補）' : ''} | ${esc(it.d)} | ${D.states[it.s]} | ${it.b || '—'} | ${esc(it.law || '')} |`)
   }
 })
 
