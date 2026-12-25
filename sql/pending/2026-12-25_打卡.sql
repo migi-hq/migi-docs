@@ -416,7 +416,7 @@ begin
     select * into st from staff_clock_sets where store_id = v_here;
     select min(x.s) into v_s from public._clock_shifts(v_org, me.staff_id, v_t - 1, v_t + 1) x where x.e > now() and x.s <= now() + interval '16 hours';
     if st.early_min > 0 and v_s > now() + make_interval(mins => st.early_min) then
-      return jsonb_build_object('ok', false, 'reason', 'too_early', 'message', to_char((v_s - make_interval(mins => st.early_min)) at time zone 'Asia/Taipei', 'FMHH24:MI') || ' 開始才能打上班');
+      return jsonb_build_object('ok', false, 'reason', 'too_early', 'message', to_char((v_s - make_interval(mins => st.early_min)) at time zone 'Asia/Taipei', 'HH24:MI') || ' 開始才能打上班');
     end if;
   end if;
   insert into staff_clock (org_id, store_id, staff_id, in_at, in_src, in_ip) values (v_org, v_here, me.staff_id, now(), 'wifi', v_ip) returning * into r;
