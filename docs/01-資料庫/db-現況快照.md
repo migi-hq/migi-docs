@@ -1,5 +1,12 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-26 增補 414（歸檔 `換班接空班與不能上的日子`）
+> **基準：`sql/applied/` 有 747 個檔案、public 函式 832 支**（＋34）、表 171（＋5）。驗證 ①–④ 全過，提交後查過線上；行為測試 `checks/2026-12-26_驗換班接空班.sql`（17 項，本機臨時資料庫全過，線上那次結果見《人事系統規劃》）。
+> · 新表（0 policy）：`staff_shift_asks`（換班與接空班的申請）、`staff_shift_open`（開放給大家接的空班）、`staff_off_fills`（誰填了哪個月）、`staff_roster_seen`（誰看過班表）、`staff_fixed_hours`（總部固定時間，改了留舊的那一列）。
+> · 新欄：`staff_day_off.from_min／to_min`（只有幾個小時不能上）、`staff_roster_need.off_due_day／pub_day`（20、25）。
+> · 🔴 能不能上只有 `_shift_check` 一份，句子跟前端 `lib/roster.js` 的 `checkShift`／`issuesOf` 要一樣；換班核准時 `staff_shifts` 與 `staff_shifts_pub` 一起改（`_shift_give`、`_open_give`）。
+> · 改到：`admin_roster_tx`（多回核准、空班、填寫進度、看過人數、薪水大約）、`admin_roster_off_tx`、`staff_my_shifts_tx`（會寫入看過的時間）、`_clock_shifts` 與 `admin_clock_tx`（含總部固定時間）、`admin_hr_create_tx`（可選 MIGI 總部）；提示文字「店員管理」換成「員工管理」。
+
 > ### 🆕 2026-12-26 增補 413（歸檔 `儲值退款`）
 > **基準：`sql/applied/` 有 746 個檔案、public 函式 798 支**（＋9）、表 166（＋1）。驗證 ①–⑤ 全過、行為 10/10，提交後查過線上，沒留下樣本。
 > · 新表 `wallet_refunds`（0 policy）；新欄 `orgs.wallet_refund_limit`（null ＝ 退款都不用另一位核准）。
