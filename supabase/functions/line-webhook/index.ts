@@ -3,9 +3,12 @@
    2026-10-07 建立 · MIGI 咪吉麻將
    📄 預覽：https://claude.ai/artifact/3HytBmMi9f9d7i4SoPyMRz
 
-   只處理一種事件，其餘一律不理（回 200）：
+   只處理兩種事件，其餘一律不理（回 200）：
    · follow（加好友）     → 回一張歡迎卡片（內容由資料庫 line_welcome_flex_tx 組，開頭叫他的 LINE 名字）
-   ⚠ 是「回覆訊息」（reply），不扣每月免費則數。
+   · 🆕 2026-12-26 聊天室配桌（message 文字、postback 按鈕）→ 交給資料庫 line_chat_tx，它回什麼就傳什麼
+     客人打「我要配桌」「自己開一桌」，或按卡片上的按鈕；其他文字它回空的，這裡就不回
+     📄 sql/applied/2026-12-26_官方帳號聊天室配桌.sql（卡片長相、報名與開桌規則都在那裡，這支不用改）
+   ⚠ 都是「回覆訊息」（reply），不扣每月免費則數。
    📌 2026-10-13 使用者：「確定會到」按鈕與整個機制拿掉 —— 原本處理按鈕的 postback 那一段已刪除，
      舊卡片上的按鈕按了不會有任何反應（這支照樣回 200，LINE 不會重送）。
 
@@ -68,19 +71,22 @@ async function signatureOk(raw: string, sig: string | null): Promise<boolean> {
   return diff === 0
 }
 
-async function reply(replyToken: string, messages: unknown[]) {
+async function reply(replyToken: string, messages: unknown[]): Promise<boolean> {
   const r = await line('/v2/bot/message/reply', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ replyToken, messages }),
   })
   if (!r.ok) console.error('[line-webhook] 回覆失敗', r.status, await r.text())
+  return r.ok
 }
 
 type LineEvent = {
   type: string
   replyToken?: string
-  source?: { userId?: string }
+  source?: { type?: string; userId?: string }
+  message?: { type?: string; text?: string }
+  postback?: { data?: string; params?: { datetime?: string } }
 }
 
 async function handle(ev: LineEvent) {
@@ -96,7 +102,33 @@ async function handle(ev: LineEvent) {
     } catch { /* 拿不到名字不影響歡迎卡片 */ }
     const flex = await rpc('line_welcome_flex_tx', { p_name: name })
     await reply(ev.replyToken, [flex])
+    return
   }
+
+  // 聊天室配桌：只在一對一聊天回（群組裡不回，不然大家都看得到他的牌局）
+  if (ev.source?.type !== 'user') return
+  const text = ev.type === 'message' && ev.message?.type === 'text' ? ev.message.text ?? '' : null
+  const data = ev.type === 'postback' ? ev.postback?.data ?? '' : null
+  if (text === null && data === null) return
+
+  let out: { messages: unknown[]; held: string[] }
+  try {
+    out = await rpc('line_chat_tx', { p_line: userId, p_text: text, p_data: data, p_dt: ev.postback?.params?.datetime ?? null })
+  } catch (e) {
+    console.error('[line-webhook] 聊天室配桌失敗', e)
+    // 按了按鈕卻沒反應最讓人困惑，所以說一聲；打字的不回（可能只是在聊天）
+    if (data !== null || text?.trim() === '我要配桌') {
+      await reply(ev.replyToken, [{ type: 'text', text: '系統忙碌中，請稍後再按一次。' }])
+    }
+    return
+  }
+  if (!out.messages.length) return
+  const sent = await reply(ev.replyToken, out.messages)
+  // 沒傳成功 ⇒ 剛才壓下的成桌通知放回去，改由推播送
+  if (sent) return
+  if (out.held.length) await rpc('line_chat_release_tx', { p_ids: out.held })
+  // 卡片被 LINE 退回時也要有反應（原因在上面那一行記錄裡）
+  await reply(ev.replyToken, [{ type: 'text', text: '卡片暫時顯示不出來，請到 App 的配桌頁查看：\nhttps://liff.line.me/2011312117-Zuul0Ndo?tab=match' }])
 }
 
 Deno.serve(async (req) => {
