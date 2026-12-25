@@ -163,21 +163,22 @@ https://liff.line.me/2011312117-Zuul0Ndo
 
 ### 6️⃣ 圖文選單（Rich Menu）
 
-🆕 2026-12-25 定稿（使用者：我要配桌、登入會員、開啟計分板、查看點數；一大四小、極簡線條圖示）。
+🆕 2026-12-25 定稿（使用者：我要配桌、登入會員、開啟計分板、查看點數；六格、極簡線條圖示，第六格線上麻將）。
 圖檔：`docs/_資產/MIGI客人_LINE/圖文選單.png`（2500×1686，由同資料夾的 `圖文選單.html` 產生）。
 
 ⚠ **會員 App 要先更新**（`?go=points`、`?go=me` 是 12-25 才加的），沒更新之前這兩格會停在成績頁。
 
 LINE Official Account Manager（選 @254blful）→ 聊天室相關 → 圖文選單 → 建立：
-版型選「**大型・六格**」，六格的動作都選「連結」。後台沒看到一大四小的版型，所以左邊大格是 A、D 兩格，連結填一樣的。
+版型選「**大型・六格**」，六格的動作都選「連結」（A、B、C 是上排由左到右，D、E、F 是下排）。
 
 | 格 | 畫面 | 連結 |
 |---|---|---|
-| A、D | 我要配桌 | `https://liff.line.me/2011312117-Zuul0Ndo?tab=match` |
+| A | 我要配桌 | `https://liff.line.me/2011312117-Zuul0Ndo?tab=match` |
 | B | 開啟計分板 | `https://liff.line.me/2011312117-Zuul0Ndo?go=scoreboard` |
 | C | 我的成績 | `https://liff.line.me/2011312117-Zuul0Ndo?tab=stats` |
-| E | 查看點數 | `https://liff.line.me/2011312117-Zuul0Ndo?go=points` |
-| F | 登入會員 | `https://liff.line.me/2011312117-Zuul0Ndo?go=me` |
+| D | 查看點數 | `https://liff.line.me/2011312117-Zuul0Ndo?go=points` |
+| E | 登入會員 | `https://liff.line.me/2011312117-Zuul0Ndo?go=me` |
+| F | 線上麻將 | `https://liff.line.me/2011312117-Zuul0Ndo?go=friendly`（好友練習賽頁，開一場時選「線上開打」） |
 
 選單列文字「MIGI 選單」、預設顯示方式「顯示」、使用期間結束日填遠一點（到期選單會消失）。
 
