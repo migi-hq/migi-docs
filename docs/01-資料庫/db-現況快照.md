@@ -1,5 +1,11 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-26 增補 413（歸檔 `儲值退款`）
+> **基準：`sql/applied/` 有 746 個檔案、public 函式 798 支**（＋9）、表 166（＋1）。驗證 ①–⑤ 全過、行為 10/10，提交後查過線上，沒留下樣本。
+> · 新表 `wallet_refunds`（0 policy）；新欄 `orgs.wallet_refund_limit`（null ＝ 退款都不用另一位核准）。
+> · 🔴 能退多少只有 `_wallet_refund_calc(會員)` 一份；後台六支 `admin_wallet_refund*`：讀 `can('wallet.read')`、寫 `can('wallet.write')`。退款寫一筆 type＝refund 的流水、錢包歸零。
+> · 改到 `_wallet_txn_block_frozen`（退款等核准時點數鎖住）、`_wallet_spend_notify`（退款留 App 通知，不傳 LINE）、`admin_wallet_tx`／`admin_wallets_tx`／`admin_wallet_save_limits_tx`（多帶退款欄位）。
+
 > ### 🆕 2026-12-26 增補 412（歸檔 `App使用分析`）
 > **基準：`sql/applied/` 有 745 個檔案、public 函式 789 支**（＋2）、表 165。驗證 ①–⑥ 全過，提交後查過線上。
 > · `admin_app_usage_tx(from, to)`（`can('ops.read')`）→ `_app_usage_core`（前端叫不到）：只讀 `app_events`，不含測試帳號、早上 6 點換日。後台「CRM › App 使用分析」用。
