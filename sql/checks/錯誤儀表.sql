@@ -352,7 +352,7 @@ select 序, 項目, 內容 from (
                ```
                兩個都回 200 就是還活著。⚠ **下一個人請照著跑，不要相信這兩行字** ——
                它們跟 2026-09-05 之前那兩行一樣，只是有人打上去的。 */
-            select 6, '✅ ⑥ LINE 官方帳號 @254blful（2026-09-05；⏳ 只剩圖文選單，見待辦 38）'
+            select 6, '✅ ⑥ LINE 官方帳號 @254blful（2026-09-05；圖文選單 2026-12-26 上線）'
             union all
             select 7, '✅ ⑦ 隱私權政策與服務條款 migi.tw/privacy · /terms（App 已接，profile.jsx:498）'
             union all
