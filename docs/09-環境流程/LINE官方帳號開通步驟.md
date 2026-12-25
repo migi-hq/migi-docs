@@ -163,10 +163,29 @@ https://liff.line.me/2011312117-Zuul0Ndo
 
 ### 6️⃣ 圖文選單（Rich Menu）
 
-「會員」按鈕連到 **LIFF URL**（不是 `app.migi.tw`）：
-```
-https://liff.line.me/2011312117-Zuul0Ndo
-```
+🆕 2026-12-25 定稿（使用者：我要配桌、登入會員、開啟計分板、查看點數；一大四小、極簡線條圖示）。
+圖檔：`docs/_資產/MIGI客人_LINE/圖文選單.png`（2500×1686，由同資料夾的 `圖文選單.html` 產生）。
+
+⚠ **會員 App 要先更新**（`?go=points`、`?go=me` 是 12-25 才加的），沒更新之前這兩格會停在成績頁。
+
+LINE Official Account Manager（選 @254blful）→ 聊天室相關 → 圖文選單 → 建立：
+版型選「**大型・六格**」，六格的動作都選「連結」。後台沒看到一大四小的版型，所以左邊大格是 A、D 兩格，連結填一樣的。
+
+| 格 | 畫面 | 連結 |
+|---|---|---|
+| A、D | 我要配桌 | `https://liff.line.me/2011312117-Zuul0Ndo?tab=match` |
+| B | 開啟計分板 | `https://liff.line.me/2011312117-Zuul0Ndo?go=scoreboard` |
+| C | 我的成績 | `https://liff.line.me/2011312117-Zuul0Ndo?tab=stats` |
+| E | 查看點數 | `https://liff.line.me/2011312117-Zuul0Ndo?go=points` |
+| F | 登入會員 | `https://liff.line.me/2011312117-Zuul0Ndo?go=me` |
+
+選單列文字「MIGI 選單」、預設顯示方式「顯示」、使用期間結束日填遠一點（到期選單會消失）。
+
+· 連結**不要**再加 `src=line_oa`：手機上只記最後一次來源，會把店員推薦 QR 帶來的客人蓋成「官方帳號」。
+· 電腦版 LINE 看不到圖文選單（LINE 本身的限制），要用手機看。
+· 點圖文選單不吃推播則數。
+
+所有連結都走 **LIFF URL**（不是 `app.migi.tw`）。
 
 🎯 走 LIFF URL 客人才會**自動登入**（在 LINE 內免授權畫面）。
 連 `app.migi.tw` 的話會變成外部瀏覽器，每次都要重新授權。
