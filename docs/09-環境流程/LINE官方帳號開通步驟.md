@@ -173,18 +173,21 @@ LINE Official Account Manager（選 @254blful）→ 聊天室相關 → 圖文�
 
 | 格 | 畫面 | 連結 |
 |---|---|---|
-| A | 我要配桌 | `https://liff.line.me/2011312117-Zuul0Ndo?tab=match` |
-| B | 開啟計分板 | `https://liff.line.me/2011312117-Zuul0Ndo?go=scoreboard` |
-| C | 我的成績 | `https://liff.line.me/2011312117-Zuul0Ndo?tab=stats` |
-| D | 查看點數 | `https://liff.line.me/2011312117-Zuul0Ndo?go=points` |
-| E | 登入會員 | `https://liff.line.me/2011312117-Zuul0Ndo?go=me` |
-| F | 線上麻將 | `https://liff.line.me/2011312117-Zuul0Ndo?go=friendly`（好友練習賽頁，開一場時選「線上開打」） |
+| A | 我要配桌 | `https://liff.line.me/2011312117-Zuul0Ndo?tab=match&from=menu` |
+| B | 開啟計分板 | `https://liff.line.me/2011312117-Zuul0Ndo?go=scoreboard&from=menu` |
+| C | 我的成績 | `https://liff.line.me/2011312117-Zuul0Ndo?tab=stats&from=menu` |
+| D | 查看點數 | `https://liff.line.me/2011312117-Zuul0Ndo?go=points&from=menu` |
+| E | 登入會員 | `https://liff.line.me/2011312117-Zuul0Ndo?go=me&from=menu` |
+| F | 線上麻將 | `https://liff.line.me/2011312117-Zuul0Ndo?go=friendly&from=menu`（好友練習賽頁，開一場時選「線上開打」） |
 
 選單列文字「MIGI 選單」、預設顯示方式「顯示」、使用期間結束日填遠一點（到期選單會消失）。
 
 · 連結**不要**再加 `src=line_oa`：手機上只記最後一次來源，會把店員推薦 QR 帶來的客人蓋成「官方帳號」。
 · 電腦版 LINE 看不到圖文選單（LINE 本身的限制），要用手機看。
 · 點圖文選單不吃推播則數。
+· **點擊統計**（2026-12-25 使用者）：LINE 後台自己有顯示次數與點擊率；網址的 `&from=menu` 讓 App 記一筆 `app_events` 的 `menu_open`
+  （`props.item` ＝ 哪一格：match／scoreboard／stats／points／me／friendly，`props.registered` ＝ 點的人是不是會員）。只算有打開 App 的，一分鐘內同一格重開不重複算。
+  統計時排除 `is_test`。
 
 所有連結都走 **LIFF URL**（不是 `app.migi.tw`）。
 
