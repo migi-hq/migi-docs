@@ -1,5 +1,10 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-26 增補 412（歸檔 `App使用分析`）
+> **基準：`sql/applied/` 有 745 個檔案、public 函式 789 支**（＋2）、表 165。驗證 ①–⑥ 全過，提交後查過線上。
+> · `admin_app_usage_tx(from, to)`（`can('ops.read')`）→ `_app_usage_core`（前端叫不到）：只讀 `app_events`，不含測試帳號、早上 6 點換日。後台「CRM › App 使用分析」用。
+> · 圖文選單點擊讀 `menu_open`（`props.item` 六格）；走勢固定看到結束日為止的 30 天／12 週／12 個月。
+
 > ### 🆕 2026-12-25 增補 411（歸檔 `合約管理改名提示文字`）
 > **基準：`sql/applied/` 有 744 個檔案、public 函式 787 支**（沒增減）。驗證 2/2，提交後查過線上。
 > · `admin_fin_save_entry_tx`、`admin_fin_delete_entry_tx` 的提示文字「合約與到期」換成「合約管理」，其他沒動。

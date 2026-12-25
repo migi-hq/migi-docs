@@ -187,7 +187,7 @@ LINE Official Account Manager（選 @254blful）→ 聊天室相關 → 圖文�
 · 點圖文選單不吃推播則數。
 · **點擊統計**（2026-12-25 使用者）：LINE 後台自己有顯示次數與點擊率；網址的 `&from=menu` 讓 App 記一筆 `app_events` 的 `menu_open`
   （`props.item` ＝ 哪一格：match／scoreboard／stats／points／me／friendly，`props.registered` ＝ 點的人是不是會員）。只算有打開 App 的，一分鐘內同一格重開不重複算。
-  統計時排除 `is_test`。
+  統計時排除 `is_test`。在後台「CRM › App 使用分析」看。
 
 所有連結都走 **LIFF URL**（不是 `app.migi.tw`）。
 
