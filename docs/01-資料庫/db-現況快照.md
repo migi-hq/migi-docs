@@ -1,5 +1,12 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-26 增補 415（歸檔 `LINE卡片小灰字加深`、`官方帳號聊天室配桌`）
+> **基準：`sql/applied/` 有 749 個檔案、public 函式 852 支**（＋20）、表 171。驗證 ①–④、①–⑤ 全過，提交後查過線上。
+> · 五張 LINE 卡片（`_push_flex`、`_push_settle_flex`、`_push_point_flex`、`_push_daily_flex`、`line_welcome_flex_tx`）的小灰字改成 `#726D69`（＝ --gray-2，對比 5.11）。**新的 LINE 卡片不要再用 #8B8582**（3.64，不合格）。
+> · 聊天室配桌：`line_chat_tx(LINE id, 文字, 按鈕資料, 時間)` 回要傳的訊息，`line_chat_release_tx` 在沒傳成功時把壓下的成桌推播放回；其他 18 支 `_lc_*` 組卡片。
+> · 🔴 這 20 支收 LINE id 當身分，**只給 service_role**，不可以開放給前端。報名、開桌、退出叫的是 App 同一組函式，規則不另外寫。
+> · 沒有新表、新欄位；選擇狀態帶在按鈕資料裡。啟用還要部署 `line-webhook` 與改圖文選單（《LINE官方帳號開通步驟》第 7 節）。
+
 > ### 🆕 2026-12-26 增補 414（歸檔 `換班接空班與不能上的日子`）
 > **基準：`sql/applied/` 有 747 個檔案、public 函式 832 支**（＋34）、表 171（＋5）。驗證 ①–④ 全過，提交後查過線上；行為測試 `checks/2026-12-26_驗換班接空班.sql`（線上 17/17，沒留下樣本）。
 > · 新表（0 policy）：`staff_shift_asks`（換班與接空班的申請）、`staff_shift_open`（開放給大家接的空班）、`staff_off_fills`（誰填了哪個月）、`staff_roster_seen`（誰看過班表）、`staff_fixed_hours`（總部固定時間，改了留舊的那一列）。

@@ -242,7 +242,7 @@ App 內通知（`app_notifications`）要他打開 App 才看得到 ——
 可以按的預覽：`docs/_資產/MIGI客人_LINE/聊天室開桌_互動預覽.html`。
 
 ```
-啟用順序  ① ✅ 卡片用的圖 public/line-card/ 已上線（migi-web e3e0e9f）② 跑 SQL 官方帳號聊天室配桌
+啟用順序  ① ✅ 卡片用的圖 public/line-card/ 已上線（migi-web e3e0e9f）② ✅ 跑 SQL 官方帳號聊天室配桌（12-26）
           ③ 重新部署 line-webhook（Verify JWT 照舊關）④ 自己在聊天室「打字」我要配桌，試過沒問題
           ⑤ LINE 後台圖文選單 A 格：類型從「連結」改「文字」，內容「我要配桌」
 退回去    A 格改回「連結」就回到以前直接打開 App，其他都不用動
