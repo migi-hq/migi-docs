@@ -185,7 +185,7 @@ $$;
 -- 我的這一桌：還在等人／已成桌／進行中
 create or replace function public._lc_mine(p_member uuid, p_queue uuid, p_head text default null)
 returns jsonb language plpgsql stable security definer set search_path to 'public' as $$
-declare q record; v_n int; v_name text; v_others text; v_url text; v_token text; v_info jsonb; v_when text;
+declare q record; v_n int; v_name text; v_others text; v_url text; v_token text; v_info jsonb; v_when text; v_quit text;
 begin
   select mq.*, s.name as store, s.address as addr, sl.label as stake, t.label as tbl, ts.activated_at
     into q from match_queues mq join stores s on s.id = mq.store_id join stake_levels sl on sl.id = mq.stake_level_id
@@ -207,18 +207,24 @@ begin
                jsonb_build_array(_lc_btn('查看牌局詳情', _lc_uri('查看牌局詳情', 'https://liff.line.me/2011312117-Zuul0Ndo?tab=match')))));
   end if;
 
+  v_quit := case when v_n = 1 and q.opened_by = p_member then '取消這桌' else '退出這桌' end;
   -- 邀朋友：打開 LINE 選好友，傳一段有這一桌連結的文字（連結跟 App 的邀請是同一條）
   select token into v_token from queue_invite_links where queue_id = p_queue and created_by = p_member;
   v_url := 'https://line.me/R/share?text=' || _url_encode('一起打麻將！' || v_when || ' 前開打' || E'\n' || q.store || ' · ' || q.stake
            || E'\n點這裡加入：\nhttps://liff.line.me/2011312117-Zuul0Ndo?q=' || v_token);
   return _lc_flex(v_name || '，還差 ' || (q.seats - v_n) || ' 位',
     _lc_card(coalesce(p_head, v_name || '，你的桌還在等人'), '還差 ' || (q.seats - v_n) || ' 位', null,
-             jsonb_build_array(_lc_seats(p_queue), _lc_t(v_when || ' 前開打', '{"margin":"md","weight":"bold"}')) || v_info
+             jsonb_build_array(_lc_seats(p_queue),
+                 _lc_t(to_char(now() at time zone 'Asia/Taipei', 'HH24:MI') || ' 的狀態', '{"size":"xxs","color":"#8B8582","align":"center"}'),   -- 送出去的卡片不會自己變
+                 _lc_t(v_when || ' 前開打', '{"margin":"md","weight":"bold"}')) || v_info
                || jsonb_build_array(_lc_t('湊滿會用 LINE 通知你', '{"size":"xs","color":"#8B8582"}')),
-             case when v_token is null then '[]'::jsonb else jsonb_build_array(_lc_btn('邀朋友', _lc_uri('邀朋友', v_url))) end
-               || jsonb_build_array(_lc_btn(case when v_n = 1 and q.opened_by = p_member then '取消這桌' else '退出' end,
-                    _lc_pb(case when v_n = 1 and q.opened_by = p_member then '取消這桌' else '退出這桌' end, 'lv', jsonb_build_object('q', p_queue)), false)),
-             true));
+             jsonb_build_array(
+               jsonb_build_object('type', 'box', 'layout', 'horizontal', 'spacing', 'sm', 'contents',
+                 case when v_token is null then '[]'::jsonb else jsonb_build_array(_lc_btn('邀朋友', _lc_uri('邀朋友', v_url))) end
+                 || jsonb_build_array(_lc_btn('看目前人數', _lc_pb('看目前人數', 'up', jsonb_build_object('q', p_queue)), false))),
+               jsonb_build_object('type', 'box', 'layout', 'vertical', 'paddingAll', '6px',
+                 'action', _lc_pb(v_quit, 'lv', jsonb_build_object('q', p_queue)),
+                 'contents', jsonb_build_array(_lc_t(v_quit, '{"size":"xs","color":"#8B8582","align":"center"}'))))));
 end $$;
 
 -- 這家店正在等人的桌（清單跟 App 同一支：黑名單、還沒開放的都不會出現）
@@ -362,6 +368,11 @@ begin
       select jsonb_agg(_lc_mine(v_me, x) order by o) into v_out from unnest(v_ids[1:2]) with ordinality u(x, o);
       v_out := v_out || jsonb_build_array(_lc_say('想看其他牌局嗎？', jsonb_build_array(_lc_pb('看其他牌局', 'ls'))));
     end if;
+
+  -- 看目前人數：回一張最新的（湊滿了就是成桌卡片）；舊卡片的那一桌已經沒了就說明
+  elsif a = 'up' then
+    v_out := case when v_q = any (v_ids) then jsonb_build_array(_lc_mine(v_me, v_q))
+                  else jsonb_build_array(_lc_say('這一桌已經取消、過期，或你已經退出了。想打再按「我要配桌」。')) end;
 
   elsif a = 'ls' then
     v_out := jsonb_build_array(_lc_list(v_me));
