@@ -1,5 +1,13 @@
 # MIGI 資料庫現況快照
 
+> ### 🆕 2026-12-26 增補 416（歸檔 `附憑證_費用與進貨單`）
+> **基準：`sql/applied/` 有 750 個檔案、public 函式 858 支**（＋6）、表 172（＋1）。驗證 7/7，提交後查過線上；行為測試 `checks/2026-12-25_驗附憑證.sql` 11/11，沒留下樣本。
+> · 新表 `fin_vouchers`（0 policy）：一個檔案一列，手動登記的費用掛 `entry_id`、進貨單來的掛 `receipt_id`；檔案在 bucket `asset-files`，路徑 `<機構>/voucher/<門市>/<檔名>`。
+> · 新欄：`orgs.fin_voucher_from`（這天起才標缺憑證，＝2026-12-26）、`fin_categories.no_voucher`（薪資三個細項不用附）。
+> · 🔴 要不要附、缺不缺只有 `_vc_entry(費用)`／`_vc_receipt(進貨單, 店長能不能打開)` 一份（表頭 `_vc_head`），前端叫不到、前端只畫。
+> · 前端叫的三支：`admin_fin_voucher_add_tx`、`admin_fin_voucher_delete_tx`、`admin_fin_voucher_kind_tx`。
+> · 改到：`admin_fin_month_tx`、`admin_fin_range_tx`、`admin_inv_overview_tx`、`admin_inv_receipts_tx`、`admin_inv_receipt_tx`、`admin_inv_po_tx`（多回憑證狀態）、`_fin_close_detail`（月結多一項「費用缺憑證」）、`_fin_export_core`（匯出帶憑證檔）、`_asset_file_ok`（多 `voucher` 路徑）。
+
 > ### 🆕 2026-12-26 增補 415（歸檔 `LINE卡片小灰字加深`、`官方帳號聊天室配桌`）
 > **基準：`sql/applied/` 有 749 個檔案、public 函式 852 支**（＋20）、表 171。驗證 ①–④、①–⑤ 全過，提交後查過線上。
 > · 五張 LINE 卡片（`_push_flex`、`_push_settle_flex`、`_push_point_flex`、`_push_daily_flex`、`line_welcome_flex_tx`）的小灰字改成 `#726D69`（＝ --gray-2，對比 5.11）。**新的 LINE 卡片不要再用 #8B8582**（3.64，不合格）。
