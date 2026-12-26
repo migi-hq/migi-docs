@@ -64,17 +64,20 @@ returns jsonb language sql immutable set search_path to 'public' as $$
 $$;
 
 -- 一張卡片：粉色標題區（小字、大字、說明）＋ 白底內容 ＋ 按鈕
-create or replace function public._lc_card(p_small text, p_big text, p_sub text, p_body jsonb, p_foot jsonb, p_row boolean default false)
+create or replace function public._lc_card(p_small text, p_big text, p_sub text, p_body jsonb, p_foot jsonb, p_aside text default null)
 returns jsonb language sql immutable set search_path to 'public' as $$
   select jsonb_build_object('type', 'bubble', 'size', 'kilo',
     'header', jsonb_build_object('type', 'box', 'layout', 'vertical', 'backgroundColor', '#FAD6DC',
       'paddingTop', '14px', 'paddingBottom', '14px', 'paddingStart', '16px', 'paddingEnd', '16px',
       'contents', jsonb_build_array(_lc_t(p_small, '{"size":"xs","color":"#5C5754"}'),
-                                    _lc_t(p_big, '{"size":"xl","weight":"bold"}'))
+                                    case when p_aside is null then _lc_t(p_big, '{"size":"xl","weight":"bold"}')
+                                         else jsonb_build_object('type', 'box', 'layout', 'baseline', 'spacing', 'md', 'contents', jsonb_build_array(   -- 大字旁邊的小字
+                                                _lc_t(p_big, '{"size":"xl","weight":"bold","flex":0}'),
+                                                _lc_t(p_aside, '{"size":"xs","color":"#5C5754","wrap":false}'))) end)
                   || case when p_sub is null then '[]'::jsonb else jsonb_build_array(_lc_t(p_sub, '{"size":"xs"}')) end),
     'body', jsonb_build_object('type', 'box', 'layout', 'vertical', 'spacing', 'sm',
       'paddingTop', '14px', 'paddingBottom', '6px', 'paddingStart', '16px', 'paddingEnd', '16px', 'contents', p_body),
-    'footer', jsonb_build_object('type', 'box', 'layout', case when p_row then 'horizontal' else 'vertical' end, 'spacing', 'sm',
+    'footer', jsonb_build_object('type', 'box', 'layout', 'vertical', 'spacing', 'sm',
       'paddingAll', '12px', 'contents', p_foot))
 $$;
 
@@ -214,9 +217,7 @@ begin
            || E'\n點這裡加入：\nhttps://liff.line.me/2011312117-Zuul0Ndo?q=' || v_token);
   return _lc_flex(v_name || '，還差 ' || (q.seats - v_n) || ' 位',
     _lc_card(coalesce(p_head, v_name || '，你的桌還在等人'), '還差 ' || (q.seats - v_n) || ' 位', null,
-             jsonb_build_array(_lc_seats(p_queue),
-                 _lc_t(to_char(now() at time zone 'Asia/Taipei', 'HH24:MI') || ' 的狀態', '{"size":"xxs","color":"#8B8582","align":"center"}'),   -- 送出去的卡片不會自己變
-                 _lc_t(v_when || ' 前開打', '{"margin":"md","weight":"bold"}')) || v_info
+             jsonb_build_array(_lc_seats(p_queue), _lc_t(v_when || ' 前開打', '{"margin":"md","weight":"bold"}')) || v_info
                || jsonb_build_array(_lc_t('湊滿會用 LINE 通知你', '{"size":"xs","color":"#8B8582"}')),
              jsonb_build_array(
                jsonb_build_object('type', 'box', 'layout', 'horizontal', 'spacing', 'sm', 'contents',
@@ -224,7 +225,8 @@ begin
                  || jsonb_build_array(_lc_btn('看目前人數', _lc_pb('看目前人數', 'up', jsonb_build_object('q', p_queue)), false))),
                jsonb_build_object('type', 'box', 'layout', 'vertical', 'paddingAll', '6px',
                  'action', _lc_pb(v_quit, 'lv', jsonb_build_object('q', p_queue)),
-                 'contents', jsonb_build_array(_lc_t(v_quit, '{"size":"xs","color":"#8B8582","align":"center"}'))))));
+                 'contents', jsonb_build_array(_lc_t(v_quit, '{"size":"xs","color":"#8B8582","align":"center"}')))),
+             to_char(now() at time zone 'Asia/Taipei', 'HH24:MI') || ' 的狀態'));   -- 送出去的卡片不會自己變
 end $$;
 
 -- 這家店正在等人的桌（清單跟 App 同一支：黑名單、還沒開放的都不會出現）
