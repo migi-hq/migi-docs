@@ -69,11 +69,11 @@ returns jsonb language sql immutable set search_path to 'public' as $$
   select jsonb_build_object('type', 'bubble', 'size', 'kilo',
     'header', jsonb_build_object('type', 'box', 'layout', 'vertical', 'backgroundColor', '#FAD6DC',
       'paddingTop', '14px', 'paddingBottom', '14px', 'paddingStart', '16px', 'paddingEnd', '16px',
-      'contents', jsonb_build_array(_lc_t(p_small, '{"size":"xs","color":"#5C5754"}'),
-                                    case when p_aside is null then _lc_t(p_big, '{"size":"xl","weight":"bold"}')
-                                         else jsonb_build_object('type', 'box', 'layout', 'baseline', 'spacing', 'md', 'contents', jsonb_build_array(   -- 大字旁邊的小字
-                                                _lc_t(p_big, '{"size":"xl","weight":"bold","flex":0}'),
-                                                _lc_t(p_aside, '{"size":"xs","color":"#5C5754","wrap":false}'))) end)
+      'contents', jsonb_build_array(case when p_aside is null then _lc_t(p_small)
+                                         else jsonb_build_object('type', 'box', 'layout', 'baseline', 'spacing', 'md', 'contents', jsonb_build_array(   -- 右上角的小字；左邊太長就縮成「…」
+                                                _lc_t(p_small, '{"wrap":false,"flex":1}'),
+                                                _lc_t(p_aside, '{"size":"xs","color":"#5C5754","wrap":false,"flex":0}'))) end,
+                                    _lc_t(p_big, '{"size":"xl","weight":"bold"}'))
                   || case when p_sub is null then '[]'::jsonb else jsonb_build_array(_lc_t(p_sub, '{"size":"xs"}')) end),
     'body', jsonb_build_object('type', 'box', 'layout', 'vertical', 'spacing', 'sm',
       'paddingTop', '14px', 'paddingBottom', '6px', 'paddingStart', '16px', 'paddingEnd', '16px', 'contents', p_body),
@@ -87,7 +87,7 @@ returns jsonb language sql immutable set search_path to 'public' as $$
   select _lc_flex(p_title, jsonb_build_object('type', 'bubble', 'size', 'kilo',
     'body', jsonb_build_object('type', 'box', 'layout', 'vertical', 'spacing', 'sm', 'paddingAll', '14px',
       'contents', jsonb_build_array(_lc_t(p_title, '{"size":"md","weight":"bold"}'))
-                  || case when p_note is null then '[]'::jsonb else jsonb_build_array(_lc_t(p_note, '{"size":"xs","color":"#8B8582"}')) end
+                  || case when p_note is null then '[]'::jsonb else jsonb_build_array(_lc_t(p_note, '{"size":"xs","color":"#726D69"}')) end
                   || p_rows)))
 $$;
 
@@ -126,7 +126,7 @@ returns jsonb language sql stable security definer set search_path to 'public' a
           'url', coalesce(_lc_face(p.member_id), 'https://app.migi.tw/line-card/empty.png')))),
         _lc_t(coalesce(p.display_name, '等待中'), jsonb_build_object('size', 'xxs', 'align', 'center', 'wrap', false, 'margin', 'sm',
           'weight', case when p.member_id is null then 'regular' else 'bold' end,
-          'color', case when p.member_id is null then '#8B8582' else '#2E2B2C' end)))
+          'color', case when p.member_id is null then '#726D69' else '#2E2B2C' end)))
       || case when p.rank is null then '[]'::jsonb else jsonb_build_array(
            jsonb_build_object('type', 'box', 'layout', 'vertical', 'backgroundColor', '#FAD6DC', 'cornerRadius', '9px', 'margin', 'xs',
              'paddingTop', '2px', 'paddingBottom', '2px', 'paddingStart', '4px', 'paddingEnd', '4px',
@@ -199,14 +199,14 @@ begin
     from match_queue_players qp join members m on m.id = qp.member_id where qp.queue_id = p_queue and qp.left_at is null;
   v_when := _push_when_short(q.play_at);
   v_info := jsonb_build_array(_lc_t(q.stake || ' · ' || q.store),
-                              _lc_t(concat_ws(' · ', q.game_type, q.flower, q.rounds), '{"size":"xs","color":"#8B8582"}'));
+                              _lc_t(concat_ws(' · ', q.game_type, q.flower, q.rounds), '{"size":"xs","color":"#726D69"}'));
 
   if q.status <> 'waiting' then
     return _lc_flex(v_name || '，你的牌局成桌了！' || v_when,
       _lc_card(v_name || case when q.activated_at is not null then '，牌局進行中' else '，你的牌局成桌了！' end,
                v_when, coalesce(q.tbl || ' 桌', '到店後櫃檯帶位'),
                v_info || jsonb_build_array(_lc_t('同桌：' || coalesce(v_others, '—')),
-                 _lc_t('請準時到店切勿遲到，本場所禁止賭博或任何非法行為。', '{"size":"xs","color":"#8B8582"}')),
+                 _lc_t('請準時到店切勿遲到，本場所禁止賭博或任何非法行為。', '{"size":"xs","color":"#726D69"}')),
                jsonb_build_array(_lc_btn('查看牌局詳情', _lc_uri('查看牌局詳情', 'https://liff.line.me/2011312117-Zuul0Ndo?tab=match')))));
   end if;
 
@@ -216,17 +216,16 @@ begin
   v_url := 'https://line.me/R/share?text=' || _url_encode('一起打麻將！' || v_when || ' 前開打' || E'\n' || q.store || ' · ' || q.stake
            || E'\n點這裡加入：\nhttps://liff.line.me/2011312117-Zuul0Ndo?q=' || v_token);
   return _lc_flex(v_name || '，還差 ' || (q.seats - v_n) || ' 位',
-    _lc_card(coalesce(p_head, v_name || '，你的桌還在等人'), '還差 ' || (q.seats - v_n) || ' 位', null,
-             jsonb_build_array(_lc_seats(p_queue), _lc_t(v_when || ' 前開打', '{"margin":"md","weight":"bold"}')) || v_info
-               || jsonb_build_array(_lc_t('湊滿會用 LINE 通知你', '{"size":"xs","color":"#8B8582"}')),
+    _lc_card(coalesce(p_head, v_name || '，還在等人'), '還差 ' || (q.seats - v_n) || ' 位', '湊滿會用 LINE 通知你',
+             jsonb_build_array(_lc_seats(p_queue), _lc_t(v_when || ' 前開打', '{"margin":"md","weight":"bold"}')) || v_info,
              jsonb_build_array(
                jsonb_build_object('type', 'box', 'layout', 'horizontal', 'spacing', 'sm', 'contents',
                  case when v_token is null then '[]'::jsonb else jsonb_build_array(_lc_btn('邀朋友', _lc_uri('邀朋友', v_url))) end
                  || jsonb_build_array(_lc_btn('看目前人數', _lc_pb('看目前人數', 'up', jsonb_build_object('q', p_queue)), false))),
                jsonb_build_object('type', 'box', 'layout', 'vertical', 'paddingAll', '6px',
                  'action', _lc_pb(v_quit, 'lv', jsonb_build_object('q', p_queue)),
-                 'contents', jsonb_build_array(_lc_t(v_quit, '{"size":"xs","color":"#8B8582","align":"center"}')))),
-             to_char(now() at time zone 'Asia/Taipei', 'HH24:MI') || ' 的狀態'));   -- 送出去的卡片不會自己變
+                 'contents', jsonb_build_array(_lc_t(v_quit, '{"size":"xs","color":"#726D69","align":"center"}')))),
+             to_char(now() at time zone 'Asia/Taipei', 'HH24:MI') || ' 更新'));   -- 送出去的卡片不會自己變
 end $$;
 
 -- 這家店正在等人的桌（清單跟 App 同一支：黑名單、還沒開放的都不會出現）
@@ -255,7 +254,7 @@ begin
                _lc_t(sl.label || ' · ' || (r ->> 'rounds')),
                -- 還沒有人報名的寫「開放報名」，不寫「還差 4 位」（使用者 2026-12-26）
                _lc_t(case when (r ->> 'player_count')::int = 0 then '開放報名'
-                          else '還差 ' || ((r ->> 'seats')::int - (r ->> 'player_count')::int) || ' 位' end, '{"size":"xs","color":"#8B8582"}'))),
+                          else '還差 ' || ((r ->> 'seats')::int - (r ->> 'player_count')::int) || ' 位' end, '{"size":"xs","color":"#726D69"}'))),
              jsonb_build_object('type', 'box', 'layout', 'vertical', 'width', '60px', 'cornerRadius', '17px', 'borderWidth', '1px',
                'borderColor', '#2E2B2C', 'paddingAll', '7px',
                'action', _lc_pb('報名', 'j', jsonb_build_object('q', r ->> 'id'), '報名 ' || _push_when_short((r ->> 'play_at')::timestamptz) || ' · ' || sl.label),
@@ -263,7 +262,7 @@ begin
       from jsonb_array_elements(v_rooms) with ordinality z(r, o) join stake_levels sl on sl.id = (r ->> 'stake_level_id')::uuid
      where o <= 5) y;
   if v_n > 5 then
-    v_rows := v_rows || jsonb_build_array(_lc_t('還有 ' || (v_n - 5) || ' 桌，到 App 看', '{"size":"xs","color":"#8B8582"}'));
+    v_rows := v_rows || jsonb_build_array(_lc_t('還有 ' || (v_n - 5) || ' 桌，到 App 看', '{"size":"xs","color":"#726D69"}'));
   end if;
   return _lc_flex(v_n || ' 桌在等人', _lc_card(v_name || '，選一桌報名', v_n || ' 桌在等人', v_sub, v_rows, v_foot));
 end $$;
@@ -331,7 +330,7 @@ begin
     return jsonb_build_object('held', v_held, 'messages', jsonb_build_array(_lc_flex('歡迎來到 MIGI，先註冊再配桌',
       _lc_card('歡迎來到 MIGI', '先註冊再配桌', null,
         jsonb_build_array(_lc_t('註冊後就能在這裡報名和開桌，湊滿會用 LINE 通知你。'),
-                          _lc_t('第一次使用要先註冊，大約一分鐘。', '{"size":"xs","color":"#8B8582"}')),
+                          _lc_t('第一次使用要先註冊，大約一分鐘。', '{"size":"xs","color":"#726D69"}')),
         jsonb_build_array(_lc_btn('註冊', _lc_uri('註冊', c_liff || '?tab=match')))))));
   end if;
   if v_hidden then
@@ -406,7 +405,7 @@ begin
         end if;
         perform log_app_event_tx(v_org, v_me, 'match_join', jsonb_build_object('via', 'chat', 'queue_id', v_q, 'store', q.store,
                   'stake', q.stake, 'status', v_res, 'is_recurring', q.source = 'recurring'));
-        v_out := jsonb_build_array(_lc_mine(v_me, v_q, v_name || '，報名好了，開始等人'));
+        v_out := jsonb_build_array(_lc_mine(v_me, v_q, v_name || '，報名好了'));
       exception when raise_exception then
         v_err := sqlerrm;
       end;
@@ -444,12 +443,12 @@ begin
         (select jsonb_agg(_lc_card(case when n = 1 and usual then '你常打的時間' when n = 1 then '最快的時間'
                                         when has_usual then '其他時間' when n = 2 then '晚一點' else '再晚一點' end,
                                    _push_when_short(at), v_last.label,
-                    jsonb_build_array(_lc_t(v_st ->> 'name'), _lc_t(concat_ws(' · ', v_last.game_type, v_last.flower, v_last.rounds), '{"size":"xs","color":"#8B8582"}')),
+                    jsonb_build_array(_lc_t(v_st ->> 'name'), _lc_t(concat_ws(' · ', v_last.game_type, v_last.flower, v_last.rounds), '{"size":"xs","color":"#726D69"}')),
                     jsonb_build_array(_lc_btn('開這一桌', _lc_pb('開這一桌', 'mk', p || jsonb_build_object('t', to_char(at at time zone 'Asia/Taipei', 'YYYYMMDDHH24MI')),
                       '開這一桌：' || _push_when_short(at) || ' · ' || v_last.label)))) order by n)
            from (select tt.at, tt.usual, row_number() over () as n, bool_or(tt.usual) over () as has_usual from _lc_times(v_me, 3, true) tt) z)
         || jsonb_build_array(_lc_card('都不合適？', '自己調整', '積分、時間、玩法',
-             jsonb_build_array(_lc_t('一題一題選，'), _lc_t('大約按 4 下', '{"size":"xs","color":"#8B8582"}')),
+             jsonb_build_array(_lc_t('一題一題選，'), _lc_t('大約按 4 下', '{"size":"xs","color":"#726D69"}')),
              jsonb_build_array(_lc_btn('自己調整', _lc_pb('自己調整', 'xs', p - 's' - 't'))))))));
 
   elsif a in ('new', 'xs') then
@@ -493,7 +492,7 @@ begin
                  p_flower := case p ->> 'f' when '1' then '有花' else '無花' end);
         perform create_queue_invite_link_tx(v_q);
         perform log_app_event_tx(v_org, v_me, 'table_open', jsonb_build_object('via', 'chat', 'store', v_store, 'stake', v_stake));
-        v_out := jsonb_build_array(_lc_mine(v_me, v_q, v_name || '，開好了，開始等人'));
+        v_out := jsonb_build_array(_lc_mine(v_me, v_q, v_name || '，開好了'));
       exception when raise_exception then
         v_out := jsonb_build_array(_lc_say(sqlerrm || '。'))
               || coalesce((select jsonb_agg(_lc_mine(v_me, x) order by o) from unnest(v_ids[1:2]) with ordinality u(x, o)), '[]');
